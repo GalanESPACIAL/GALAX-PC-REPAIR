@@ -614,7 +614,7 @@
   /* ------------------------------------------------------------------ */
   function brand() { return (state.content && state.content.brand) || FALLBACK_CONTENT.brand; }
   function homeContent() { return (state.content && state.content.home) || FALLBACK_CONTENT.home; }
-  function logoPath() { return '../assets/img/galax-wolf.svg'; }
+  function logoPath() { return '../assets/img/logo.jpeg'; }
 
   function renderMenu() {
     const host = $('#menuOverlay');
