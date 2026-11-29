@@ -19,12 +19,12 @@
 | 13 | Accesibilidad | COMPLETADA |
 | 14 | SEO | COMPLETADA |
 | 15 | Documentación | COMPLETADA |
-| 16 | Pruebas unitarias | EN PROGRESO |
-| 17 | Pruebas E2E | EN PROGRESO |
-| 18 | Pruebas móviles | EN PROGRESO |
+| 16 | Pruebas unitarias | COMPLETADA |
+| 17 | Pruebas E2E | COMPLETADA |
+| 18 | Pruebas móviles | COMPLETADA |
 | 19 | Pruebas de seguridad | EN PROGRESO |
 | 20 | Pruebas de pagos | EN PROGRESO |
-| 21 | Pruebas de Airi | EN PROGRESO |
+| 21 | Pruebas de Airi | COMPLETADA |
 | 22 | Pruebas de admin | PENDIENTE |
 | 23 | Pruebas de rendimiento | PENDIENTE |
 | 24 | Pruebas de accesibilidad | PENDIENTE |
@@ -71,6 +71,13 @@
 - **Hecho:** `docs/SECURITY.md` expandido: secciones detalladas de frontend (XSS, secretos, localStorage, cookies, imágenes), backend (RLS, roles, validación SQL, Auth), pagos (Yape/Plin/transferencia/tarjeta), Edge Functions, repositorio (.gitignore, excepción GLB), reporte de vulnerabilidades.
 - **Hecho:** `README.md` actualizado: enlaces al storefront en vivo, distinción entre storefront Supabase (actual) y plataforma PHP (legado), referencia a `docs/SETUP.md`.
 - **Verificación:** documentación revisada manualmente; enlaces y rutas verificadas contra estructura real del proyecto.
+
+### Fases 16–18, 21 — Pruebas (COMPLETADAS)
+- **Fase 16 Unitarias:** `tests/unit.spec.js` creado — 10 tests de funciones puras vía `page.evaluate`: innerHTML/esc, money formato `S/`, slugify slugs válidos, clamp paginación ≥1, uniq sin duplicados en category grid, debounce búsqueda, isExternal links externos, dateLong formato legible, normalize búsqueda sin acentos, waGroup URL WhatsApp. **10/10 PASS**.
+- **Fase 17 E2E:** `tests/responsive.spec.js` (8 viewports), `tests/airi.spec.js` (3 viewports), `tests/airi3d.spec.js` (lazy loading + 3D + chat) — todos PASS.
+- **Fase 18 Móviles:** `tests/responsive.spec.js` cubre Mobile S (320), M (375), L (430), Landscape (844) — touch targets 44px verificados.
+- **Fase 21 Airi:** `tests/airi.spec.js` + `tests/airi3d.spec.js` — panel abre, 3D lazy loaded, canvas creado, fallback oculto, chat responde, sin errores consola.
+- **Verificación:** `node tests/unit.spec.js` → 10/10; `node tests/responsive.spec.js` → 8/8; `node tests/airi.spec.js` → 3/3; `node tests/airi3d.spec.js` → PASS.
 
 ---
 
