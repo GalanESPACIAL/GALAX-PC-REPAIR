@@ -87,7 +87,6 @@
     volumeOff: '<path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 9 4 6M21 9l-4 6"/>',
     repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
     external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6H5V6h6"/>',
-    github: '<path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.2-.3-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.4 4.6-4.6 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/>',
     copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/>',
     filter: '<path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
@@ -100,7 +99,7 @@
     store: '<path d="M3 9 5 3h14l2 6M3 9v12h18V9M3 9h18"/><path d="M9 21v-7h6v7"/>',
     whatsapp: '<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.15.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.17 1.73 2.64 4.19 3.7.59.25 1.05.4 1.41.51.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29Z"/>'
   };
-  const BRAND_ICONS = new Set(['whatsapp', 'github']);
+  const BRAND_ICONS = new Set(['whatsapp']);
 
   function icon(name, cls) {
     const body = ICONS[name] || ICONS.box;
@@ -254,7 +253,6 @@
       phone: '', whatsapp: '51986260738', whatsappDisplay: '+51 986 260 738',
       whatsappGroup: WA_GROUP, email: '', location: 'Lima, Perú',
       hours: 'Atención online y coordinación de servicio técnico',
-      github: 'https://github.com/GalanESPACIAL/GALAX-PC-REPAIR',
       siteUrl: 'https://galanespacial.github.io/GALAX-PC-REPAIR/',
       logo: 'assets/img/logo.jpeg'
     },
@@ -337,20 +335,50 @@
     return { products, map, categories, brands };
   }
 
-  async function fetchJSON(path) {
-    const response = await fetch(path, { cache: 'no-cache' });
-    if (!response.ok) throw new Error('No se pudo cargar ' + path + ' (HTTP ' + response.status + ').');
-    return response.json();
+  async function fetchJSON(path, fallback) {
+    if (fallback !== undefined && typeof location !== 'undefined' && location.protocol === 'file:') return fallback;
+    try {
+      const response = await fetch(path, { cache: 'no-cache' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return await response.json();
+    } catch (err) {
+      if (fallback !== undefined) return fallback;
+      throw new Error('No se pudo cargar ' + path + ' (' + (err && err.message ? err.message : err) + ').');
+    }
+  }
+
+  let localDataPromise = null;
+  function ensureLocalData() {
+    if (typeof window !== 'undefined' && window.GALAX_LOCAL_DATA) return Promise.resolve(window.GALAX_LOCAL_DATA);
+    if (!localDataPromise) {
+      localDataPromise = new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = '../assets/data/galax_data.js';
+        script.onload = () => resolve((typeof window !== 'undefined' && window.GALAX_LOCAL_DATA) || {});
+        script.onerror = () => resolve({});
+        document.head.appendChild(script);
+      });
+    }
+    return localDataPromise;
   }
 
   async function loadData() {
     state.loading = true;
     state.dataError = null;
+    let local = (typeof window !== 'undefined' && window.GALAX_LOCAL_DATA) || null;
+    if (!local && typeof location !== 'undefined' && location.protocol === 'file:') local = await ensureLocalData();
     const results = await Promise.allSettled([
-      fetchJSON(PATHS.catalog),
-      fetchJSON(PATHS.content),
-      fetchJSON(PATHS.festive)
+      fetchJSON(PATHS.catalog, local ? local.catalog : undefined),
+      fetchJSON(PATHS.content, local ? local.content : undefined),
+      fetchJSON(PATHS.festive, local ? local.festive : undefined)
     ]);
+    if ((results[0].status !== 'fulfilled' || results[1].status !== 'fulfilled') && !(window.GALAX_LOCAL_DATA && window.GALAX_LOCAL_DATA.catalog)) {
+      const loaded = await ensureLocalData();
+      if (loaded && loaded.catalog) {
+        if (results[0].status !== 'fulfilled') results[0] = { status: 'fulfilled', value: loaded.catalog };
+        if (results[1].status !== 'fulfilled') results[1] = { status: 'fulfilled', value: loaded.content || FALLBACK_CONTENT };
+      }
+    }
     if (results[0].status === 'fulfilled') {
       state.catalog = results[0].value;
       const prepared = prepareCatalog(state.catalog);
@@ -683,12 +711,12 @@
             '<p class="gx-tiny gx-muted" style="margin-top:7px">*Tarjeta sujeta a habilitación de la pasarela oficial. El recibo PNG es un comprobante interno, no una factura SUNAT.</p>' +
           '</div>' +
           '<div><h3>Catálogo</h3>' + cats + '<a href="#/catalogo">Ver todo</a></div>' +
-          '<div><h3>GALAX</h3><a href="#/acerca">Acerca de</a><a href="#/servicios">Servicios técnicos</a><a href="#/contacto">Contacto</a><a href="#/cuenta">Mi cuenta</a><a href="#/favoritos">Favoritos</a><a href="#/pedidos">Mis pedidos</a></div>' +
-          '<div><h3>Atención</h3><a href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Grupo oficial de WhatsApp</a><span>' + icon('clock', 'icon-sm') + ' ' + esc(b.hours || 'Atención online') + '</span><span>' + icon('mapPin', 'icon-sm') + ' ' + esc(b.location || 'Lima, Perú') + '</span><a href="' + attr(b.github || 'https://github.com/GalanESPACIAL/GALAX-PC-REPAIR') + '" target="_blank" rel="noopener">' + icon('github', 'icon-sm') + 'Repositorio oficial</a>' +
+          '<div><h3>GALAX</h3><a href="#/acerca">Acerca de</a><a href="#/servicios">Servicios técnicos</a><a href="#/contacto">Contacto</a><a href="#/cuenta">Mi cuenta</a><a href="#/favoritos">Favoritos</a><a href="#/pedidos">Mis pedidos</a><a href="#/terminos">Términos</a><a href="#/privacidad">Privacidad</a><a href="#/cookies">Cookies</a><a href="#/devoluciones">Devoluciones</a></div>' +
+          '<div><h3>Atención</h3><a href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Grupo oficial de WhatsApp</a><span>' + icon('clock', 'icon-sm') + ' ' + esc(b.hours || 'Atención online') + '</span><span>' + icon('mapPin', 'icon-sm') + ' ' + esc(b.location || 'Lima, Perú') + '</span>' +
             '<div class="gx-flex gx-wrap" style="margin-top:8px"><a class="btn btn-soft btn-sm" href="#/contacto">' + icon('mail', 'icon-sm') + 'Contacto</a><a class="btn btn-ghost btn-sm" href="#/soporte">' + icon('chat', 'icon-sm') + 'Soporte</a></div>' +
           '</div>' +
         '</div>' +
-        '<div class="gx-footer-bottom"><span>© ' + new Date().getFullYear() + ' GALAX PC REPAIR. Precios en soles peruanos (PEN). Imágenes referenciales señaladas como tales.</span><span><a href="#/terminos">Términos</a> · <a href="#/privacidad">Privacidad</a> · <a href="#/cookies">Cookies</a> · <a href="#/devoluciones">Devoluciones</a></span></div>' +
+        '<div class="gx-footer-bottom"><span>© ' + new Date().getFullYear() + ' GALAX PC REPAIR. Precios en soles peruanos (PEN). Imágenes referenciales señaladas como tales.</span></div>' +
       '</div></footer>';
   }
 
@@ -766,7 +794,7 @@
       cta: 'Ver catálogo', url: '#/catalogo?cat=componentes'
     },
     {
-      type: 'image', src: './anuncio/image_empresa con el video.jpg',
+      type: 'video', src: './video de anuncio/video d_anuncio-acerca de.mp4', poster: './anuncio/image_empresa con el video.jpg', autoplay: true, loop: true,
       eyebrow: 'GALAX PC REPAIR', title: 'Tienda, taller y soporte técnico',
       text: 'Venta de equipos, reparación y asistencia. La identidad del proyecto se conserva.',
       cta: 'Conocer la tienda', url: '#/acerca'
@@ -788,7 +816,7 @@
   function adSlides() {
     return ADS.map((ad, index) => {
       const media = ad.type === 'video'
-        ? '<video src="' + attr(fixPath(ad.src)) + '" poster="' + attr(ad.poster || '') + '" controls muted playsinline preload="metadata" data-ad-video="' + index + '"></video>'
+        ? '<video src="' + attr(fixPath(ad.src)) + '" poster="' + attr(fixPath(ad.poster || '')) + '" controls muted playsinline preload="metadata"' + (ad.autoplay ? ' autoplay' : '') + (ad.loop ? ' loop' : '') + ' data-ad-video="' + index + '"' + (ad.autoplay ? ' data-ad-autoplay="1"' : '') + '></video>'
         : '<img src="' + attr(fixPath(ad.src)) + '" alt="' + attr(ad.title) + '" loading="' + (index === 0 ? 'eager' : 'lazy') + '">';
       return '<div class="gx-ad-slide" data-ad-slide="' + index + '">' + media +
         '<div class="gx-ad-copy"><span class="eyebrow">' + esc(ad.eyebrow) + '</span><h3>' + esc(ad.title) + '</h3><p>' + esc(ad.text) + '</p><a class="btn btn-primary btn-sm" href="' + attr(ad.url) + '">' + esc(ad.cta) + ' ' + icon('arrowRight', 'icon-sm') + '</a></div></div>';
@@ -910,8 +938,10 @@
     $$('[data-ad-video]', root).forEach((video) => { if (Number(video.getAttribute('data-ad-video')) !== next) { try { video.pause(); } catch {} } });
     const current = slides[next];
     const video = current && current.querySelector('video');
-    if (video) stopAds();
-    else if (userAction || state.ads.ready) startAds();
+    if (video) {
+      stopAds();
+      if (video.hasAttribute('data-ad-autoplay')) { try { const playPromise = video.play(); if (playPromise && playPromise.catch) playPromise.catch(() => {}); } catch {} }
+    } else if (userAction || state.ads.ready) startAds();
   }
   function startAds() {
     stopAds();
@@ -2182,7 +2212,6 @@
       '<a class="gx-contact-card" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener"><span class="icon-wrap">' + icon('whatsapp') + '</span><div><strong>Grupo oficial de WhatsApp</strong><span>Coordinación de compras, stock, pagos y servicio técnico. Es el canal principal y está fuera del menú.</span></div></a>' +
       '<div class="gx-contact-card"><span class="icon-wrap">' + icon('clock') + '</span><div><strong>Horario</strong><span>' + esc(b.hours || 'Atención online y coordinación de servicio técnico') + '</span></div></div>' +
       '<div class="gx-contact-card"><span class="icon-wrap">' + icon('mapPin') + '</span><div><strong>Ubicación</strong><span>' + esc(b.location || 'Lima, Perú') + '. El punto exacto de recojo se coordina por el canal oficial.</span></div></div>' +
-      '<a class="gx-contact-card" href="' + attr(b.github || 'https://github.com/GalanESPACIAL/GALAX-PC-REPAIR') + '" target="_blank" rel="noopener"><span class="icon-wrap">' + icon('github') + '</span><div><strong>Repositorio del proyecto</strong><span>Código y documentación de GALAX PC REPAIR en GitHub.</span></div></a>' +
     '</div>' +
     '<div class="gx-legal-wrap gx-mt-lg"><div class="gx-legal-box"><h2>Prepara tu mensaje</h2><p>Este formulario no envía datos a un servidor: arma un resumen y lo copia para que lo pegues en el grupo oficial. Así no prometemos un envío que no existe.</p><form id="contactForm"><div class="gx-form-grid"><div class="field"><label for="contactName">Tu nombre</label><input class="input" id="contactName" autocomplete="name"></div><div class="field"><label for="contactTopic">Motivo</label><select class="select-full" id="contactTopic"><option>Consulta de producto</option><option>Servicio técnico</option><option>Pedido o pago</option><option>Garantía o devolución</option><option>Otro</option></select></div><div class="field gx-span-2"><label for="contactMessage">Mensaje</label><textarea class="textarea" id="contactMessage" placeholder="Equipo, modelo, falla o consulta..."></textarea></div></div><div class="gx-form-message" id="contactMsg" hidden></div><div class="gx-flex gx-wrap gx-mt"><button type="submit" class="btn btn-primary">' + icon('copy', 'icon-sm') + 'Copiar mensaje</button><a class="btn btn-ghost" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Abrir grupo oficial</a></div></form></div></div>',
       ''),
@@ -2208,7 +2237,7 @@
     const meta = catalogMeta();
     renderView(infoPage('Acerca de GALAX PC REPAIR', about.subtitle || 'Hardware, servicio técnico y una identidad propia.', '<div class="gx-contact-grid"><div class="gx-about-media"><div class="gx-showcase-card"><div class="gx-showcase-media"><img src="' + attr(fixPath(about.image || '../assets/img/store/galax-store.jpg')) + '" alt="Tienda y taller GALAX PC REPAIR" loading="lazy"></div></div></div><div class="gx-legal-box"><div class="gx-legal-wrap" style="max-width:none">' + (about.paragraphs || []).map((p) => '<p>' + esc(p) + '</p>').join('') + '</div></div></div>' +
       '<div class="gx-trust-grid gx-mt-lg"><div class="gx-trust-item">' + icon('box') + '<div><strong>' + meta.productCount + ' productos</strong><span>Catálogo con precio y stock registrados.</span></div></div><div class="gx-trust-item">' + icon('grid') + '<div><strong>' + meta.categoryCount + ' categorías</strong><span>Laptops, equipos, monitores, componentes y más.</span></div></div><div class="gx-trust-item">' + icon('wrench') + '<div><strong>Servicio técnico</strong><span>Diagnóstico y reparación coordinados.</span></div></div><div class="gx-trust-item">' + icon('sparkles') + '<div><strong>Airi</strong><span>Asistente con cuerpo 3D e identidad propia.</span></div></div></div>' +
-      '<div class="gx-legal-wrap gx-mt-lg"><div class="gx-legal-box"><h2>Identidad y tecnología</h2><p>El logo del lobo, la paleta cian y violeta, las fotografías, los videos y el modelo 3D de Airi forman parte del proyecto original. Este rediseño no reemplaza esa identidad: la conserva y la ordena en una tienda más clara.</p><p>La tienda funciona como sitio estático en GitHub Pages. Cuando Supabase está configurado, las cuentas, favoritos, carrito y pedidos se validan en el servidor. Cuando no lo está, la tienda muestra sus límites y no inventa conexiones.</p><p>Proyecto: <a href="' + attr(b.github || 'https://github.com/GalanESPACIAL/GALAX-PC-REPAIR') + '" target="_blank" rel="noopener">' + esc(b.github || 'GitHub') + '</a></p></div></div>',
+      '<div class="gx-legal-wrap gx-mt-lg"><div class="gx-legal-box"><h2>Identidad y tecnología</h2><p>El logo del lobo, la paleta cian y violeta, las fotografías, los videos y el modelo 3D de Airi forman parte del proyecto original. Este rediseño no reemplaza esa identidad: la conserva y la ordena en una tienda más clara.</p><p>La tienda funciona como sitio estático. Cuando Supabase está configurado, las cuentas, favoritos, carrito y pedidos se validan en el servidor. Cuando no lo está, la tienda muestra sus límites y no inventa conexiones.</p></div></div>',
       '<div class="gx-flex gx-wrap gx-mt-lg"><a class="btn btn-primary" href="#/catalogo">Ver catálogo</a><a class="btn btn-ghost" href="#/contacto">Contacto</a><button type="button" class="btn btn-violet" data-airi-open>' + icon('sparkles', 'icon-sm') + 'Hablar con Airi</button></div>'));
   }
   function legalBox(title, html) {
@@ -2261,7 +2290,7 @@
         legalBox('2. Categorías', '<ul><li><strong>Necesarias:</strong> carrito, favoritos, seguridad básica y consentimiento. No se pueden desactivar sin romper la tienda.</li><li><strong>Preferencias:</strong> efectos festivos, reducción de movimiento y ajustes de la interfaz.</li><li><strong>Analítica:</strong> no se carga analítica de terceros en esta versión. Si se habilita, se pedirá consentimiento antes.</li></ul>'),
         legalBox('3. Duración', '<p>El carrito, los favoritos y las preferencias permanecen hasta que los borres o limpies el almacenamiento del navegador. El consentimiento se guarda para no repetir el aviso.</p>'),
         legalBox('4. Control', '<p>Puedes aceptar solo lo necesario, configurar categorías o borrar los datos desde la configuración de tu navegador. El botón “Configurar cookies” del menú vuelve a abrir el panel de consentimiento.</p>'),
-        legalBox('5. Terceros', '<p>El sitio se publica en GitHub Pages. Supabase se usa solo si está configurado. No se incrustan píxeles publicitarios ni se venden datos. Los enlaces a WhatsApp llevan a un servicio externo con sus propias políticas.</p>')
+        legalBox('5. Terceros', '<p>El sitio se publica como sitio estático. Supabase se usa solo si está configurado. No se incrustan píxeles publicitarios ni se venden datos. Los enlaces a WhatsApp llevan a un servicio externo con sus propias políticas.</p>')
       ]));
     } else {
       renderView(wrap('Soporte', 'Ayuda con la tienda, la cuenta, el pedido y Airi.', [

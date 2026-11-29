@@ -673,11 +673,11 @@ legend { padding: 0; }
 .local-profile-badge { display: inline-flex; align-items: center; gap: 5px; }
 
 /* ---------- Airi flotante ---------- */
-.airi-fab { position: fixed; right: 20px; bottom: 92px; z-index: 70; display: flex; align-items: center; gap: 8px; padding: 9px 14px 9px 9px; border-radius: 999px; border: 1px solid rgba(91, 47, 201, .45); background: rgba(10, 15, 32, .94); color: #f2eaff; box-shadow: 0 0 30px rgba(91, 47, 201, .3); backdrop-filter: blur(12px); font-weight: 750; font-size: .77rem; transition: .18s; }
+.airi-fab { position: fixed; left: 20px; right: auto; bottom: 92px; z-index: 70; display: flex; align-items: center; gap: 8px; padding: 9px 14px 9px 9px; border-radius: 999px; border: 1px solid rgba(91, 47, 201, .45); background: rgba(10, 15, 32, .94); color: #f2eaff; box-shadow: 0 0 30px rgba(91, 47, 201, .3); backdrop-filter: blur(12px); font-weight: 750; font-size: .77rem; transition: .18s; }
 .airi-fab:hover { transform: translateY(-2px); border-color: var(--gx-violet); box-shadow: 0 0 40px rgba(91, 47, 201, .45); }
 .airi-fab img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: center 24%; border: 1px solid rgba(91, 47, 201, .5); }
 .airi-fab .airi-pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--gx-green); box-shadow: 0 0 9px var(--gx-green); }
-.whatsapp-fab { position: fixed; right: 20px; bottom: 20px; z-index: 70; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #128c7e, #25d366); color: #fff; box-shadow: 0 12px 30px rgba(37, 211, 102, .32); transition: .18s; }
+.whatsapp-fab { position: fixed; left: 20px; right: auto; bottom: 20px; z-index: 70; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #128c7e, #25d366); color: #fff; box-shadow: 0 12px 30px rgba(37, 211, 102, .32); transition: .18s; }
 .whatsapp-fab:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 16px 38px rgba(37, 211, 102, .42); }
 .whatsapp-fab .icon { width: 28px; height: 28px; }
 .airi-panel { position: fixed; right: 18px; bottom: 88px; z-index: 85; width: min(400px, calc(100vw - 24px)); height: min(620px, calc(100vh - 118px)); border: 1px solid rgba(91, 47, 201, .36); border-radius: 18px; background: #080f1e; box-shadow: 0 24px 70px rgba(0, 0, 0, .55), 0 0 60px rgba(91, 47, 201, .12); display: flex; flex-direction: column; overflow: hidden; transform: translateY(12px) scale(.98); opacity: 0; pointer-events: none; transition: .2s; }
@@ -904,9 +904,9 @@ body.reduced-fx *, body.reduced-fx *::before, body.reduced-fx *::after { animati
   .form-grid { grid-template-columns: 1fr; }
   .detail-specs { grid-template-columns: 1fr 1fr; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .airi-fab { right: 14px; bottom: 86px; padding: 7px 12px 7px 7px; font-size: .7rem; }
+  .airi-fab { left: 14px; right: auto; bottom: 86px; padding: 7px 12px 7px 7px; font-size: .7rem; }
   .airi-fab img { width: 31px; height: 31px; }
-  .whatsapp-fab { right: 14px; bottom: 14px; width: 54px; height: 54px; }
+  .whatsapp-fab { left: 14px; right: auto; bottom: 14px; width: 54px; height: 54px; }
   .airi-panel { right: 8px; left: 8px; width: auto; bottom: 78px; height: min(640px, calc(100dvh - 100px)); }
   .search-modal { padding-top: 8vh; }
   .hero-proof { gap: 12px; }

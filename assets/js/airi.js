@@ -185,8 +185,8 @@
     if (/(whatsapp|contacto|telefono|teléfono|llamar|ubicacion|ubicación|direccion|dirección|horario)/.test(t) && !/(precio|stock|equipo|laptop)/.test(t)) {
       return { text: 'La atención principal es por WhatsApp al ' + ((GALAX.content.brand && GALAX.content.brand.whatsappDisplay) || '+51 986 260 738') + '. Coordinamos compras, recojo y servicio técnico por ese canal. La tienda atiende online y el taller está en Lima, Perú; no publicamos una dirección que no esté confirmada.', links: [{ text: 'Abrir contacto', url: 'contacto.html' }] };
     }
-    if (/(xampp|php|mysql|base de datos|supabase|github pages)/.test(t) && !/(precio|stock|equipo|laptop)/.test(t)) {
-      return { text: 'La tienda nueva es un frontend estático publicado en GitHub Pages. El catálogo, las cuentas y los pedidos pueden operar con Supabase; XAMPP ya no es necesario para el visitante. Mientras las credenciales de Supabase no estén configuradas, la navegación y el catálogo usan datos locales reales del proyecto, y los pedidos se guardan en este dispositivo para coordinar por WhatsApp.' };
+    if (/(xampp|php|mysql|base de datos|supabase|sitio estatico)/.test(t) && !/(precio|stock|equipo|laptop)/.test(t)) {
+      return { text: 'La tienda nueva es un frontend estático. El catálogo, las cuentas y los pedidos pueden operar con Supabase; XAMPP ya no es necesario para el visitante. Mientras las credenciales de Supabase no estén configuradas, la navegación y el catálogo usan datos locales reales del proyecto, y los pedidos se guardan en este dispositivo para coordinar por WhatsApp.' };
     }
     if (/(camara|cámara|foto|imagen|reconocer|reconocimiento)/.test(t)) {
       return { text: 'Puedes adjuntar una foto desde el botón de cámara. Si el servicio de búsqueda visual está desplegado, Airi analizará la imagen y solo mostrará coincidencias del catálogo real, indicando su nivel de certeza. En modo local no puedo interpretar el contenido: sería deshonesto afirmar lo contrario. También puedes enviar la foto por WhatsApp para que la revise una persona.' };

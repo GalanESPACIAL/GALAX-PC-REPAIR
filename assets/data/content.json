@@ -11,7 +11,6 @@
     "email": "",
     "location": "Lima, Perú",
     "hours": "Atención online y coordinación de servicio técnico",
-    "github": "https://github.com/GalanESPACIAL/GALAX-PC-REPAIR",
     "siteUrl": "https://galanespacial.github.io/GALAX-PC-REPAIR/",
     "logo": "assets/img/logo.jpeg"
   },
@@ -27,7 +26,7 @@
     "promoTitle": "Equipos para trabajo, estudio y gaming",
     "promoText": "Catálogo con inventario real de GALAX PC REPAIR. Consulta stock y coordina tu compra por WhatsApp o desde tu cuenta.",
     "aboutTitle": "Un taller, una tienda y una comunidad tecnológica",
-    "aboutText": "GALAX PC REPAIR reúne venta de equipos, componentes, reparación y soporte en un solo lugar. Este sitio conserva la identidad gamer del proyecto y ahora funciona sin depender de XAMPP: el catálogo puede operar con Supabase y la tienda se publica como sitio estático en GitHub Pages.",
+    "aboutText": "GALAX PC REPAIR reúne venta de equipos, componentes, reparación y soporte en un solo lugar. Este sitio conserva la identidad gamer del proyecto y ahora funciona sin depender de XAMPP: el catálogo puede operar con Supabase y la tienda se publica como sitio estático.",
     "servicesTitle": "Servicio técnico con seguimiento",
     "servicesText": "Diagnóstico, reparación, mantenimiento y configuración de redes. Cada servicio se coordina con el taller."
   },
@@ -37,7 +36,7 @@
     "paragraphs": [
       "GALAX PC REPAIR nace como un proyecto de tecnología y servicio técnico: venta de computadoras, laptops y componentes, además de reparación, mantenimiento y soporte.",
       "La identidad visual del lobo y el circuito forma parte del proyecto original. Este rediseño conserva el logo, los colores, las fotografías y los videos existentes, y moderniza la experiencia de compra.",
-      "La tienda está preparada para operar con Supabase (catálogo, cuentas, favoritos y pedidos) y publicarse en GitHub Pages sin necesidad de mantener una computadora encendida con XAMPP."
+      "La tienda está preparada para operar con Supabase (catálogo, cuentas, favoritos y pedidos) y publicarse como sitio estático sin necesidad de mantener una computadora encendida con XAMPP."
     ],
     "image": "assets/img/store/galax-store.jpg"
   },
@@ -138,7 +137,7 @@
     },
     {
       "q": "¿Necesito XAMPP?",
-      "a": "No para esta tienda estática. GitHub Pages sirve el frontend y Supabase cubre datos, cuentas y pedidos. El panel PHP heredado se conserva en el repositorio como referencia, pero la tienda nueva no depende de él."
+      "a": "No para esta tienda estática. El hosting estático sirve el frontend y Supabase cubre datos, cuentas y pedidos. El panel PHP heredado se conserva en el proyecto como referencia, pero la tienda nueva no depende de él."
     }
   ]
 }

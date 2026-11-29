@@ -198,16 +198,23 @@
   /* ------------------------------------------------------------------ */
   /* Carga de datos                                                     */
   /* ------------------------------------------------------------------ */
-  async function fetchJSON(url) {
-    const response = await fetch(url, { cache: 'no-cache' });
-    if (!response.ok) throw new Error('No se pudo cargar ' + url + ' (' + response.status + ')');
-    return response.json();
+  async function fetchJSON(url, fallback) {
+    if (fallback !== undefined && typeof location !== 'undefined' && location.protocol === 'file:') return fallback;
+    try {
+      const response = await fetch(url, { cache: 'no-cache' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return await response.json();
+    } catch (err) {
+      if (fallback !== undefined) return fallback;
+      throw new Error('No se pudo cargar ' + url + ' (' + (err && err.message ? err.message : err) + ')');
+    }
   }
   async function loadData() {
+    const local = window.GALAX_LOCAL_DATA || {};
     const [catalogRes, contentRes, festiveRes] = await Promise.allSettled([
-      fetchJSON(DATA_URLS.catalog),
-      fetchJSON(DATA_URLS.content),
-      fetchJSON(DATA_URLS.festive)
+      fetchJSON(DATA_URLS.catalog, local.catalog),
+      fetchJSON(DATA_URLS.content, local.content),
+      fetchJSON(DATA_URLS.festive, local.festive)
     ]);
     if (catalogRes.status === 'rejected') {
       state.loadError = catalogRes.reason;
@@ -781,7 +788,7 @@
     if (page) document.body.setAttribute('data-page', page);
     if (state.loadError) {
       const main = qs('#main');
-      if (main && !qs('.global-alert--data')) main.insertAdjacentHTML('afterbegin', '<div class="global-alert global-alert--data" role="alert">' + icon('alert') + '<div><strong>El catálogo local no se pudo leer.</strong> Abre la tienda desde GitHub Pages o un servidor HTTP local (no desde <code>file://</code>). La interfaz sigue disponible, pero faltan productos.</div></div>');
+      if (main && !qs('.global-alert--data')) main.insertAdjacentHTML('afterbegin', '<div class="global-alert global-alert--data" role="alert">' + icon('alert') + '<div><strong>El catálogo local no se pudo leer.</strong> Abre la tienda desde un hosting estático o un servidor HTTP local (no desde <code>file://</code>). La interfaz sigue disponible, pero faltan productos.</div></div>');
     }
     applySettings();
     updateBadges();
