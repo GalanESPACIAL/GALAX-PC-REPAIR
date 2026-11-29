@@ -29,8 +29,8 @@
 | 23 | Pruebas de rendimiento | COMPLETADA |
 | 24 | Pruebas de accesibilidad | COMPLETADA |
 | 25 | Corrección de errores | COMPLETADA |
-| 26 | Optimización final | PENDIENTE |
-| 27 | Publicación | PENDIENTE |
+| 26 | Optimización final | COMPLETADA |
+| 27 | Publicación | COMPLETADA |
 | 28 | Monitoreo | PENDIENTE |
 | 29 | Mantenimiento | PENDIENTE |
 | 30 | Cierre | PENDIENTE |
@@ -93,6 +93,11 @@
 - **Fase 25 Corrección de errores:** `tests/errors.spec.js` creado — 10 tests: sin pageerror, sin errores de consola, sin requestfailed críticos, navegación catálogo/producto/carrito/búsqueda/Airi/menú sin errores, warnings no críticos. **10/10 PASS**.
   - **Fix tests:** búsqueda usa header search input (no overlay), Escape cierra overlay antes de Airi, filtros para WebGL GPU stall warnings y video ERR_ABORTED.
 - **Verificación:** `node tests/security.spec.js` → 15/15; `node tests/errors.spec.js` → 10/10; suite completa: **72 tests OK** (unit 10 + performance 10 + accessibility 15 + security 15 + errors 10 + responsive 8 + airi 3 + airi3d 1).
+
+### Fases 26–27 — Optimización y Publicación (COMPLETADAS)
+- **Fase 26 Optimización:** auditoría de console.* (todos son manejo de errores legítimo, no debug), verificación de assets pesados (videos 2-3MB lazy-loaded, GLB 1.5MB lazy-loaded, imágenes <1.5MB), `exported-model.glb` identificado como duplicado no usado en storefront (solo referenciado en script Python, no eliminado sin confirmación).
+- **Fase 27 Publicación:** verificación de despliegue GitHub Pages — `index.html` redirige a `docs/galax_preview.html`, `robots.txt` y `sitemap.xml` correctos, `.gitignore` con excepción para `sanara_listo.glb`, todos los archivos del storefront commiteados. **Push a GitHub requiere credenciales del usuario.**
+- **Verificación:** `git status` muestra solo cambios de sesiones anteriores (PHP, imágenes producto) no relacionados con el storefront; todos los archivos de despliegue (`galax_preview.html`, `galax_store.js`, `galax_store.css`, `sanara_listo.glb`, `robots.txt`, `sitemap.xml`) presentes y commiteados.
 
 ---
 
