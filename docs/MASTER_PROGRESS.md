@@ -52,6 +52,13 @@
 - **Pendiente de verificación en navegador real:** render visual, 3D de Airi, voz, carrito/pagos end-to-end (requieren credenciales Supabase/Culqi).
 - **Bloqueadores externos (sin cambios):** `assets/js/config.js` con `supabase.url`/`anonKey` vacíos; migraciones Supabase sin aplicar; rol admin por SQL; Redirect URLs de Auth; credenciales Culqi; endpoint de Gemma/visión; confirmación del número comercial de WhatsApp.
 
+### Fases 11–14 — Seguridad, rendimiento, accesibilidad y SEO
+- **Fase 11 Seguridad (APROBADA):** auditoría XSS en `galax_store.js`: `esc()` escapa `&<>"'` y `attr = esc` se aplica a todos los `href`/`src`/atributos; sin URLs `javascript:`; handlers `onerror` inline usan valores `attr()`-escapados con fallback interno fijo (`imageFallback` devuelve rutas hardcodeadas de `assets/img/placeholders/`); sin secretos en `config.js` (claves vacías); `.env` gitignored; `localStorage` solo para carrito/favoritos/ajustes (no sensible).
+- **Fase 12 Rendimiento (MEJORADA):** `three.module.js` (1.2 MB) + `GLTFLoader.js` (106 KB) ya no se descargan en carga inicial: imports estáticos convertidos a `import()` dinámico dentro de `init3D()` (solo al abrir el panel de Airi por primera vez). Verificado en headless: en carga inicial no se crea canvas de three.js (solo `festiveCanvas`); `node --check` del módulo OK; render completo sin errores JS. Fallback `airiFallback` ahora visible por defecto como placeholder mientras carga el 3D (antes estaba `hidden`, dejando el stage vacío durante la carga diferida).
+- **Fase 13 Accesibilidad (APROBADA):** handler global de `Escape` cierra modal → búsqueda → menú en orden de prioridad; modales con `role="dialog"`, `aria-modal`, `aria-labelledby`, foco inicial y restauración de foco al cerrar; overlay de búsqueda con foco en input y `Escape`; menú con `role="dialog"`; banner de cookies con `role="dialog"` y `aria-live`; botones de solo-icono con `aria-label`; skip-link presente.
+- **Fase 14 SEO (IMPLEMENTADA):** `galax_preview.html`: canonical, Open Graph (type/site_name/locale/url/title/description/image), Twitter Card (summary_large_image), JSON-LD `@graph` con `Organization` (name/url/logo/description/address Lima PE/sameAs WhatsApp) y `WebSite` (url/name/publisher/inLanguage es-PE); validado con `JSON.parse`. `robots.txt` raíz: `Allow: /` + `Sitemap:`. `sitemap.xml` raíz: URL de la tienda (priority 1.0, daily) y raíz (0.8, weekly). Eliminada dependencia de Font Awesome CDN (no se usa; iconos son SVG inline).
+- **Verificación:** headless Edge `--dump-dom` tras cambios: DOM 124 KB, hero 1, 20 tarjetas de producto, 23 enlaces de menú, 0 errores JS. `node --check` OK en todos los JS.
+
 ---
 
 ## Fase 1 — Base y repositorio
