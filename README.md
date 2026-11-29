@@ -3,15 +3,19 @@
 **Enlaces públicos**
 
 - Repositorio del proyecto: https://github.com/GalanESPACIAL/GALAX-PC-REPAIR
-- Demostración en vivo (GitHub Pages): https://galanespacial.github.io/GALAX-PC-REPAIR/
+- Storefront en vivo (GitHub Pages): https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html
+- Demostración estática (raíz): https://galanespacial.github.io/GALAX-PC-REPAIR/
 
-> La demostración en vivo es una vista estática. La tienda completa (PHP +
-> base de datos, carrito, login y panel administrativo) requiere alojamiento
-> con PHP y una base de datos; consulta la sección *Instalación*.
+> **Storefront actual**: `docs/galax_preview.html` es la tienda principal con
+> catálogo real (209 productos), carrito, favoritos, auth Supabase, pedidos,
+> pagos (Yape/Plin/transferencia/tarjeta Culqi) y asistente Airi 3D.
+> Ver `docs/SETUP.md` para configuración completa.
 
-**Estado de migración:** el proyecto se está migrando de MySQL/MariaDB local a
-**Supabase** (PostgreSQL + Auth + Storage). Los scripts PostgreSQL están en
-`database/supabase/` y `database/migrations/005_supabase_page_editor.sql`.
+**Estado de migración:** el proyecto tiene dos sistemas:
+1. **Storefront Supabase** (actual): estático + Supabase Auth/DB + Edge Functions.
+2. **Plataforma PHP** (legado): PHP 8.2 + MySQL/MariaDB en `shop/`, `modules/`,
+   `auth/` — requiere hosting con PHP. Scripts PostgreSQL en `database/supabase/`.
+
 Copia `.env.example` como `.env` y completa las credenciales de tu proyecto
 Supabase. La clave `service_role` solo se usa en el servidor.
 

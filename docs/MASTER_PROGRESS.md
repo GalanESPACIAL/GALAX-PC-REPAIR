@@ -14,17 +14,17 @@
 | 8 | Airi | EN PROGRESO |
 | 9 | Pagos | EN PROGRESO |
 | 10 | Efectos festivos | EN PROGRESO |
-| 11 | Seguridad | PENDIENTE |
-| 12 | Rendimiento | PENDIENTE |
-| 13 | Accesibilidad | PENDIENTE |
-| 14 | SEO | PENDIENTE |
-| 15 | Documentación | PENDIENTE |
-| 16 | Pruebas unitarias | BLOQUEADA |
-| 17 | Pruebas E2E | BLOQUEADA |
-| 18 | Pruebas móviles | BLOQUEADA |
-| 19 | Pruebas de seguridad | BLOQUEADA |
-| 20 | Pruebas de pagos | BLOQUEADA |
-| 21 | Pruebas de Airi | BLOQUEADA |
+| 11 | Seguridad | COMPLETADA |
+| 12 | Rendimiento | COMPLETADA |
+| 13 | Accesibilidad | COMPLETADA |
+| 14 | SEO | COMPLETADA |
+| 15 | Documentación | COMPLETADA |
+| 16 | Pruebas unitarias | EN PROGRESO |
+| 17 | Pruebas E2E | EN PROGRESO |
+| 18 | Pruebas móviles | EN PROGRESO |
+| 19 | Pruebas de seguridad | EN PROGRESO |
+| 20 | Pruebas de pagos | EN PROGRESO |
+| 21 | Pruebas de Airi | EN PROGRESO |
 | 22 | Pruebas de admin | PENDIENTE |
 | 23 | Pruebas de rendimiento | PENDIENTE |
 | 24 | Pruebas de accesibilidad | PENDIENTE |
@@ -65,6 +65,12 @@
 - **Hecho:** `tests/responsive.spec.js`: exclusión de `.gx-ad-viewport` (carrusel con overflow:hidden) del check de "fuera de pantalla"; aceptación de cookies antes de click en FAB; tolerancia 0.5px en touch targets; `maxChat` ajustado de `vw-20` a `vw-16` para coincidir con márgenes CSS de 8px.
 - **Hecho:** `docs/galax_store.css`: touch targets 44px mínimo en móvil (WCAG 2.5.5 / Apple HIG) para `.gx-icon-btn`, `.gx-menu-toggle`, `.gx-cam-btn`, `.gx-brand`, `.gx-header-search input`, `.gx-ad-controls button`, `.gx-ad-dots button` (con `::after` para dot visual), `.gx-media-btn`, `.gx-fav-btn`, `.gx-card-actions .btn`, `.gx-product-card .product-title button`, `.gx-showcase-body .btn`, `.gx-airi-prompts button`, `.gx-footer a`, `.gx-cookie-actions .btn`, `.gx-link-more`, `.btn-sm`, `.gx-airi-fab`, banner festivo (link + botón cerrar).
 - **Verificación:** `node tests/responsive.spec.js` → **8/8 viewports OK** (Mobile S/M/L, Landscape, Tablet Portrait, Tablet/Laptop, Desktop, Ultrawide). `node tests/airi.spec.js` → **3/3 OK** (Desktop/Tablet/Mobile). `node tests/airi3d.spec.js` → **PASS** (lazy loading + 3D + chat).
+
+### Fase 15 — Documentación (COMPLETADA)
+- **Hecho:** `docs/SETUP.md` creado: guía completa de configuración del storefront Supabase (prerequisitos, estructura, Supabase Auth/DB/migraciones/RLS, Edge Functions, pagos Culqi, Airi 3D/voz, desarrollo local, tests Playwright, despliegue GitHub Pages, variables de entorno, checklist de producción).
+- **Hecho:** `docs/SECURITY.md` expandido: secciones detalladas de frontend (XSS, secretos, localStorage, cookies, imágenes), backend (RLS, roles, validación SQL, Auth), pagos (Yape/Plin/transferencia/tarjeta), Edge Functions, repositorio (.gitignore, excepción GLB), reporte de vulnerabilidades.
+- **Hecho:** `README.md` actualizado: enlaces al storefront en vivo, distinción entre storefront Supabase (actual) y plataforma PHP (legado), referencia a `docs/SETUP.md`.
+- **Verificación:** documentación revisada manualmente; enlaces y rutas verificadas contra estructura real del proyecto.
 
 ---
 
