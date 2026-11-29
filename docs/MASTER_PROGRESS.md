@@ -59,6 +59,13 @@
 - **Fase 14 SEO (IMPLEMENTADA):** `galax_preview.html`: canonical, Open Graph (type/site_name/locale/url/title/description/image), Twitter Card (summary_large_image), JSON-LD `@graph` con `Organization` (name/url/logo/description/address Lima PE/sameAs WhatsApp) y `WebSite` (url/name/publisher/inLanguage es-PE); validado con `JSON.parse`. `robots.txt` raíz: `Allow: /` + `Sitemap:`. `sitemap.xml` raíz: URL de la tienda (priority 1.0, daily) y raíz (0.8, weekly). Eliminada dependencia de Font Awesome CDN (no se usa; iconos son SVG inline).
 - **Verificación:** headless Edge `--dump-dom` tras cambios: DOM 124 KB, hero 1, 20 tarjetas de producto, 23 enlaces de menú, 0 errores JS. `node --check` OK en todos los JS.
 
+### Tests actualizados y touch targets 44px (sesión 2026-11-28, continuación)
+- **Hecho:** `tests/airi.spec.js` y `tests/responsive.spec.js` actualizados a los selectores del nuevo storefront (`#airiFab`/`#airiPanel` en lugar de `#assistantBtn`/`#chatPanel`; `.gx-header`/`.gx-hero`/`.gx-section`/`.gx-footer` en lugar de `.site-header`/`.hero`/`.section`/`.site-footer`). URLs por defecto cambiadas de puerto 8099 a 8000.
+- **Hecho:** `tests/airi3d.spec.js` creado: verifica lazy loading de three.js (no cargado en init), apertura del panel, canvas 3D creado, fallback oculto, chat responde, sin errores de consola.
+- **Hecho:** `tests/responsive.spec.js`: exclusión de `.gx-ad-viewport` (carrusel con overflow:hidden) del check de "fuera de pantalla"; aceptación de cookies antes de click en FAB; tolerancia 0.5px en touch targets; `maxChat` ajustado de `vw-20` a `vw-16` para coincidir con márgenes CSS de 8px.
+- **Hecho:** `docs/galax_store.css`: touch targets 44px mínimo en móvil (WCAG 2.5.5 / Apple HIG) para `.gx-icon-btn`, `.gx-menu-toggle`, `.gx-cam-btn`, `.gx-brand`, `.gx-header-search input`, `.gx-ad-controls button`, `.gx-ad-dots button` (con `::after` para dot visual), `.gx-media-btn`, `.gx-fav-btn`, `.gx-card-actions .btn`, `.gx-product-card .product-title button`, `.gx-showcase-body .btn`, `.gx-airi-prompts button`, `.gx-footer a`, `.gx-cookie-actions .btn`, `.gx-link-more`, `.btn-sm`, `.gx-airi-fab`, banner festivo (link + botón cerrar).
+- **Verificación:** `node tests/responsive.spec.js` → **8/8 viewports OK** (Mobile S/M/L, Landscape, Tablet Portrait, Tablet/Laptop, Desktop, Ultrawide). `node tests/airi.spec.js` → **3/3 OK** (Desktop/Tablet/Mobile). `node tests/airi3d.spec.js` → **PASS** (lazy loading + 3D + chat).
+
 ---
 
 ## Fase 1 — Base y repositorio
