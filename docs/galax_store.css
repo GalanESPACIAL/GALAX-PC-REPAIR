@@ -8,6 +8,7 @@
   --gx-home-min: 70px;
   --gx-cyan-soft: #a5f3fc;
   --gx-violet-soft: #c4b5fd;
+  --gx-max: 1200px;
 }
 
 html { scroll-padding-top: calc(var(--gx-header-h) + 18px); }
@@ -485,7 +486,7 @@ body.gx-locked { overflow: hidden; }
 body.airi-open .gx-airi-fab { display: none; }
 
 /* ---------- Airi chat ---------- */
-.airi-panel { position: fixed; right: 18px; bottom: 96px; z-index: 90; width: min(480px, calc(100vw - 24px)); height: min(720px, calc(100dvh - 120px)); display: flex; flex-direction: column; border-radius: 20px; border: 1px solid rgba(139,92,246,.42); background: linear-gradient(165deg,#0a1224,#070c18 62%); box-shadow: 0 28px 80px rgba(0,0,0,.65), 0 0 0 1px rgba(34,211,238,.08), 0 0 70px rgba(124,58,237,.28); overflow: hidden; opacity: 0; transform: translateY(18px) scale(.97); pointer-events: none; transition: opacity .28s ease, transform .28s cubic-bezier(.2,.9,.25,1); }
+.airi-panel { position: fixed; right: 18px; bottom: 96px; z-index: 90; width: min(370px, calc(100vw - 24px)); height: min(520px, calc(100dvh - 120px)); display: flex; flex-direction: column; border-radius: 20px; border: 1px solid rgba(139,92,246,.42); background: linear-gradient(165deg,#0a1224,#070c18 62%); box-shadow: 0 28px 80px rgba(0,0,0,.65), 0 0 0 1px rgba(34,211,238,.08), 0 0 70px rgba(124,58,237,.28); overflow: hidden; opacity: 0; transform: translateY(18px) scale(.97); pointer-events: none; transition: opacity .28s ease, transform .28s cubic-bezier(.2,.9,.25,1); }
 .airi-panel.open { opacity: 1; transform: none; pointer-events: auto; }
 .airi-panel::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(360px 200px at 18% -12%,rgba(34,211,238,.14),transparent 70%), radial-gradient(320px 220px at 100% 0%,rgba(139,92,246,.18),transparent 70%); }
 .airi-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; padding: 13px 14px; border-bottom: 1px solid var(--gx-line); background: linear-gradient(90deg,rgba(34,211,238,.08),rgba(139,92,246,.12)); flex: 0 0 auto; }
@@ -501,7 +502,7 @@ body.airi-open .gx-airi-fab { display: none; }
 .airi-head-actions button.is-active { color: var(--gx-cyan); border-color: rgba(34,211,238,.45); background: rgba(34,211,238,.1); }
 .airi-greet { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 7px; margin: 10px 14px 2px; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(34,211,238,.32); background: rgba(34,211,238,.07); color: var(--gx-cyan-soft); font-size: .71rem; cursor: pointer; transition: .2s; }
 .airi-greet:hover { background: rgba(34,211,238,.16); border-color: rgba(34,211,238,.6); box-shadow: 0 0 18px rgba(34,211,238,.18); }
-.airi-stage { position: relative; z-index: 1; flex: 0 0 auto; height: 218px; overflow: hidden; border-bottom: 1px solid var(--gx-line); background: radial-gradient(circle at 50% 42%,rgba(139,92,246,.42),transparent 58%), radial-gradient(circle at 86% 14%,rgba(34,211,238,.18),transparent 46%), linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px), linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px),#070b1e; background-size: auto,auto,34px 34px,34px 34px,auto; }
+.airi-stage { position: relative; z-index: 1; flex: 0 0 auto; height: 150px; overflow: hidden; border-bottom: 1px solid var(--gx-line); background: radial-gradient(circle at 50% 42%,rgba(139,92,246,.42),transparent 58%), radial-gradient(circle at 86% 14%,rgba(34,211,238,.18),transparent 46%), linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px), linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px),#070b1e; background-size: auto,auto,34px 34px,34px 34px,auto; }
 .stage-canvas { position: absolute; inset: 0; z-index: 1; }
 .stage-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
 .airi-stage::after { content: ''; position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%); width: 180px; height: 180px; border-radius: 50%; border: 2px solid rgba(139,92,246,.8); box-shadow: 0 0 28px rgba(139,92,246,.55),inset 0 0 24px rgba(34,211,238,.26); z-index: 0; pointer-events: none; }
@@ -564,6 +565,10 @@ body.airi-open .gx-airi-fab { display: none; }
 .gx-footer-bottom { border-top: 1px solid rgba(148,163,184,.08); padding: 13px 0; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--gx-dim); font-size: .64rem; }
 .gx-payment-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 7px; }
 .gx-payment-chips span { border: 1px solid var(--gx-line); border-radius: 6px; padding: 2px 6px; font-size: .58rem; color: var(--gx-muted); }
+
+.gx-about-media { max-width: 450px; margin-inline: auto; }
+.gx-about-media .gx-showcase-media { aspect-ratio: 16 / 10; }
+.gx-about-media img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
 
 /* ---------- Festive ---------- */
 #festiveCanvas { position: fixed; inset: 0; z-index: 55; pointer-events: none; width: 100vw; height: 100vh; }
@@ -674,8 +679,8 @@ body.reduced-fx #festiveCanvas, body.reduced-fx .gx-festive-banner { display: no
   .gx-airi-band { grid-template-columns: 1fr; }
   .gx-airi-band img { min-height: 190px; max-height: 220px; }
   .gx-airi-band-copy { padding: 16px; }
-  .airi-panel { left: 8px; right: 8px; width: auto; bottom: 82px; height: min(700px, calc(100dvh - 96px)); border-radius: 17px; }
-  .airi-stage { height: 170px; }
+  .airi-panel { left: 8px; right: 8px; width: auto; bottom: 82px; height: min(520px, calc(100dvh - 96px)); border-radius: 17px; }
+  .airi-stage { height: 130px; }
   .airi-stage::after { width: 140px; height: 140px; top: 40%; }
   .airi-body { padding: 11px 10px; }
   .airi-msg { font-size: .8rem; }
