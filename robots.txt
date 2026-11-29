@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://galanespacial.github.io/GALAX-PC-REPAIR/sitemap.xml
