@@ -108,7 +108,7 @@
     </div>
   </div>
   <button type="button" class="airi-greet" id="greetBtn"><i class="fa-solid fa-volume"></i> Escuchar saludo de Airi</button>
-  <div class="airi-stage" aria-hidden="true"><div class="stage-canvas" id="stageCanvas"></div><img class="airi-fallback" id="airiFallback" src="../assets/img/optimized/airi.jpg" alt="" hidden></div>
+  <div class="airi-stage" aria-hidden="true"><div class="stage-canvas" id="stageCanvas"></div><img class="airi-fallback" id="airiFallback" src="../assets/img/optimized/airi.jpg" alt=""></div>
   <div class="airi-body" id="chatBody" aria-live="polite"></div>
   <div class="airi-quick" id="quickBar">
     <button type="button" data-query="buscar productos con stock real"><i class="fa-solid fa-magnifying-glass"></i> Buscar productos</button>
@@ -138,11 +138,10 @@
 <script src="galax_store.js" defer></script>
 
 <script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
-
 /* ==================================================================
-   1) Modelo 3D de Airi (cuerpo Sanara real) — se inicia al abrir
+   1) Modelo 3D de Airi (cuerpo Sanara real) — three.js se carga de
+      forma diferida (import dinámico) solo al abrir el panel por
+      primera vez, para no penalizar la carga inicial de la tienda.
    ================================================================== */
 const MODEL_URL = new URL('Cuerpo_SANARA%20IA/sanara_listo.glb', import.meta.url).href;
 const panel = document.getElementById('airiPanel');
@@ -160,8 +159,8 @@ const cameraBtn = document.getElementById('cameraBtn');
 const imageInput = document.getElementById('imageInput');
 const suggest = document.getElementById('suggest');
 const bones = {}, basePose = {};
-const AXIS_X = new THREE.Vector3(1,0,0), AXIS_Y = new THREE.Vector3(0,1,0), AXIS_Z = new THREE.Vector3(0,0,1);
-const _pq = new THREE.Quaternion(), _iq = new THREE.Quaternion(), _aq = new THREE.Quaternion(), _dq = new THREE.Quaternion();
+let THREE = null, GLTFLoader = null;
+let AXIS_X, AXIS_Y, AXIS_Z, _pq, _iq, _aq, _dq;
 let renderer, scene, camera, clock, model3d = null, started = false;
 let waveUntil = 0, waveAmount = 0, speakingUntil = 0, typingUntil = 0, waveUp = 1.12, waveLow = -0.45;
 let catalog = null, voiceOut = true, recognition = null, recording = false, lastFocus = null, pendingImage = null, cameraStream = null;
@@ -230,8 +229,14 @@ function onModelLoaded(gltf) {
   if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
   fit(); waveUntil = performance.now() + 3000; window.__AIRI_READY = true;
 }
-function init3D() {
+async function init3D() {
   if (started) return; started = true;
+  try {
+    const [three, gltf] = await Promise.all([import('three'), import('./vendor/loaders/GLTFLoader.js')]);
+    THREE = three; GLTFLoader = gltf.GLTFLoader;
+    AXIS_X = new THREE.Vector3(1,0,0); AXIS_Y = new THREE.Vector3(0,1,0); AXIS_Z = new THREE.Vector3(0,0,1);
+    _pq = new THREE.Quaternion(); _iq = new THREE.Quaternion(); _aq = new THREE.Quaternion(); _dq = new THREE.Quaternion();
+  } catch (e) { console.warn('[Airi] No se pudo cargar el motor 3D', e); if (fallbackImg) fallbackImg.hidden = false; return; }
   try { renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true }); }
   catch (e) { console.warn('[Airi] WebGL no disponible', e); if (fallbackImg) fallbackImg.hidden = false; return; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
