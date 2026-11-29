@@ -236,7 +236,7 @@
     y += 20;
     ctx.fillStyle = '#94a3b8';
     ctx.font = '400 11px "Segoe UI", Arial, sans-serif';
-    ctx.fillText('GALAX PC REPAIR · galanespacial.github.io/GALAX-PC-REPAIR · Lima, Perú', 56, y);
+    ctx.fillText('GALAX PC REPAIR · Lima, Perú', 56, y);
     ctx.textAlign = 'right';
     ctx.fillText('Generado: ' + dateText(new Date()), 944, y);
     ctx.textAlign = 'left';

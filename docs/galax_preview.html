@@ -66,7 +66,7 @@
     </button>
   </form>
   <nav class="gx-header-actions" aria-label="Acciones de la tienda">
-    <a class="gx-icon-btn" id="headerAccount" href="#/login" aria-label="Iniciar sesión" title="Mi cuenta">
+    <a class="gx-account-link" id="headerAccount" href="#/login" aria-label="Iniciar sesión" title="Mi cuenta">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       <span data-account-label>Iniciar sesión</span>
     </a>
@@ -98,21 +98,30 @@
 </button>
 
 <div class="airi-panel" id="airiPanel" role="dialog" aria-labelledby="airiTitle" aria-hidden="true">
-  <div class="airi-head">
-    <img class="airi-avatar" src="../assets/img/optimized/airi.jpg" alt="Airi, asistente virtual de GALAX PC REPAIR" loading="lazy" width="46" height="46">
-    <div class="airi-head-copy"><strong id="airiTitle">Airi</strong><span class="airi-status"><span class="dot"></span>Asistente virtual · En línea</span></div>
-    <div class="airi-head-actions">
-      <button type="button" id="voiceBtn" aria-label="Silenciar audio" title="Silenciar audio"><i class="fa-solid fa-volume-xmark"></i></button>
-      <button type="button" id="clearBtn" aria-label="Borrar chat" title="Borrar chat"><i class="fa-solid fa-trash"></i></button>
-      <button type="button" id="closeChat" aria-label="Cerrar" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+  <div class="airi-top">
+    <div class="airi-stage" aria-hidden="true">
+      <div class="stage-canvas" id="stageCanvas"></div>
+      <img class="airi-fallback" id="airiFallback" src="../assets/img/optimized/airi.jpg" alt="" loading="lazy" width="480" height="218">
+      <div class="airi-stage-grid"></div>
+    </div>
+    <div class="airi-side">
+      <div class="airi-head">
+        <div class="airi-head-copy"><strong id="airiTitle">Airi</strong><span class="airi-status"><span class="dot"></span>Asistente del catálogo real</span></div>
+        <div class="airi-head-actions">
+          <button type="button" id="voiceBtn" aria-label="Silenciar audio" title="Silenciar audio"><i class="fa-solid fa-volume-xmark"></i></button>
+          <button type="button" id="clearBtn" aria-label="Borrar chat" title="Borrar chat"><i class="fa-solid fa-trash"></i></button>
+          <button type="button" id="closeChat" aria-label="Cerrar" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="airi-body" id="chatBody" aria-live="polite"></div>
+      <div class="airi-quick">
+        <button type="button" data-query="PC gamer con GPU dedicada">PC Gamer</button>
+        <button type="button" data-query="Laptops">Laptops</button>
+        <button type="button" data-query="Quiero reparar mi equipo">Reparación</button>
+        <button type="button" data-query="Quiero servicio técnico">Soporte</button>
+      </div>
     </div>
   </div>
-  <div class="airi-stage" aria-hidden="true">
-    <div class="stage-canvas" id="stageCanvas"></div>
-    <img class="airi-fallback" id="airiFallback" src="../assets/img/optimized/airi.jpg" alt="" loading="lazy" width="480" height="218">
-    <button type="button" class="airi-greet" id="greetBtn"><i class="fa-solid fa-volume"></i> Escuchar saludo de Airi</button>
-  </div>
-  <div class="airi-body" id="chatBody" aria-live="polite"></div>
   <div class="airi-compose">
     <div class="airi-suggest" id="suggest" hidden></div>
     <form class="airi-form" id="chatForm">
@@ -120,13 +129,14 @@
       <button type="button" id="importBtn" aria-label="Subir imagen" title="Subir imagen"><i class="fa-solid fa-image"></i></button>
       <button type="button" id="cameraBtn" aria-label="Cámara" title="Cámara"><i class="fa-solid fa-camera"></i></button>
       <button type="button" id="micBtn" aria-label="Micrófono" title="Micrófono"><i class="fa-solid fa-microphone"></i></button>
-      <button type="submit" class="airi-send" aria-label="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
+      <button type="submit" class="airi-send" aria-label="Enviar"><i class="fa-solid fa-paper-plane"></i><span>ENVIAR</span></button>
     </form>
     <div class="airi-footnote">Airi te ayuda a encontrar equipos y precios. Confirma stock y compatibilidad con nuestro equipo. No compartas datos de tarjeta por chat. <a href="https://chat.whatsapp.com/I7Syor85Jia6lfE6oIJ7tX?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">Privacidad</a>.</div>
     <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" hidden aria-label="Subir imagen para análisis">
   </div>
 </div>
 
+<script src="../assets/js/i18n.js" defer></script>
 <script src="../assets/js/config.js" defer></script>
 <script src="../assets/js/supabase-client.js" defer></script>
 <script src="galax_store.js" defer></script>
@@ -137,7 +147,7 @@
       forma diferida (import dinámico) solo al abrir el panel por
       primera vez, para no penalizar la carga inicial de la tienda.
    ================================================================== */
-const MODEL_URL = new URL('Cuerpo_SANARA%20IA/sanara_listo.glb', import.meta.url).href;
+const MODEL_URL = new URL('models/airi/sanara_listo.glb', import.meta.url).href;
 const panel = document.getElementById('airiPanel');
 const airiFab = document.getElementById('airiFab');
 const body = document.getElementById('chatBody');
@@ -146,6 +156,7 @@ const form = document.getElementById('chatForm');
 const stage = document.getElementById('stageCanvas');
 const fallbackImg = document.getElementById('airiFallback');
 const voiceBtn = document.getElementById('voiceBtn');
+const clearBtn = document.getElementById('clearBtn');
 const greetBtn = document.getElementById('greetBtn');
 const micBtn = document.getElementById('micBtn');
 const importBtn = document.getElementById('importBtn');
@@ -157,12 +168,14 @@ let THREE = null, GLTFLoader = null;
 let AXIS_X, AXIS_Y, AXIS_Z, _pq, _iq, _aq, _dq;
 let renderer, scene, camera, clock, model3d = null, started = false;
 let waveUntil = 0, waveAmount = 0, speakingUntil = 0, typingUntil = 0, waveUp = 1.12, waveLow = -0.45;
+let greetStart = 0, greetEnd = 0, pendingGreetMs = 0, mixer = null, idleAction = null, greetAction = null, greetClipActive = false;
 let catalog = null, voiceOut = true, recognition = null, recording = false, lastFocus = null, pendingImage = null, cameraStream = null;
 try { const savedVoice = localStorage.getItem('galax_preview_voice'); if (savedVoice !== null) voiceOut = savedVoice === '1'; } catch {}
 if (voiceOut && voiceBtn) { voiceBtn.innerHTML = '<i class="fa-solid fa-volume"></i>'; voiceBtn.title = 'Silenciar voz'; voiceBtn.setAttribute('aria-label', 'Silenciar voz'); }
 const context = { category:null, brand:null, use:null, max:null, min:null };
 const history = [];
 const WA_GROUP = 'https://chat.whatsapp.com/I7Syor85Jia6lfE6oIJ7tX?s=cl&p=a&iam=2';
+const WELCOME_TEXT = '¡Hola! Soy Airi, tu chatbot asistente oficial de GALAX PC REPAIR.';
 
 function greetingText() {
   const m = (catalog && catalog.meta) || {};
@@ -180,6 +193,22 @@ function applyWorldQuat(bone, worldQ) {
   bone.parent.getWorldQuaternion(_pq); _iq.copy(_pq).invert();
   _dq.copy(_iq).multiply(worldQ).multiply(_pq); bone.quaternion.premultiply(_dq); bone.updateWorldMatrix(false, true);
 }
+function greetRightArm(amount, phase) {
+  const up = bones.upperarm_r, low = bones.lowerarm_r, hand = bones.hand_r;
+  if (!up || !low || amount <= 0.001) return;
+  const s = new THREE.Vector3(), e = new THREE.Vector3(), h = new THREE.Vector3(), dir = new THREE.Vector3();
+  up.getWorldPosition(s); low.getWorldPosition(e);
+  dir.copy(e).sub(s).normalize();
+  const sign = s.x < 0 ? -1 : 1;
+  const sway = Math.sin(phase) * 0.16 * amount;
+  const target = new THREE.Vector3(sign * (0.46 + sway), 0.88, 0.16 + sway * 0.35).normalize();
+  applyWorldQuat(up, new THREE.Quaternion().setFromUnitVectors(dir, target));
+  low.getWorldPosition(e); if (hand) hand.getWorldPosition(h);
+  dir.copy(h).sub(e).normalize();
+  const target2 = new THREE.Vector3(sign * (0.2 + sway * 0.45), 0.74, 0.46).normalize();
+  applyWorldQuat(low, new THREE.Quaternion().setFromUnitVectors(dir, target2));
+  if (hand) rotateWorld(hand, AXIS_Z, sway * 0.45);
+}
 function lowerArms() {
   model3d.updateMatrixWorld(true);
   for (const side of ['l','r']) {
@@ -194,16 +223,60 @@ function lowerArms() {
   model3d.updateMatrixWorld(true);
 }
 function frameModel() {
-  const head = bones.head, hp = new THREE.Vector3();
-  if (head) head.getWorldPosition(hp);
-  const lp = hp.clone(); if (bones.head_leaf) bones.head_leaf.getWorldPosition(lp);
-  const y = Math.max(hp.y, lp.y) + 0.43;
-  camera.fov = 30; camera.position.set(hp.x||0, y, 2.85); camera.lookAt(hp.x||0, y, 0); camera.updateProjectionMatrix();
+  const head = bones.head, pelvis = bones.pelvis, upperL = bones.upperarm_l, upperR = bones.upperarm_r;
+  const hp = new THREE.Vector3(), lp = new THREE.Vector3(), pp = new THREE.Vector3(), al = new THREE.Vector3(), ar = new THREE.Vector3();
+  if (head) head.getWorldPosition(hp); else hp.set(0, 1.35, 0);
+  if (bones.head_leaf) bones.head_leaf.getWorldPosition(lp); else lp.copy(hp);
+  if (pelvis) pelvis.getWorldPosition(pp); else pp.set(hp.x, hp.y - 0.85, hp.z);
+  if (upperL) upperL.getWorldPosition(al); else al.set(hp.x - 0.25, hp.y - 0.35, hp.z);
+  if (upperR) upperR.getWorldPosition(ar); else ar.set(hp.x + 0.25, hp.y - 0.35, hp.z);
+  const top = Math.max(hp.y, lp.y) + 0.1;
+  const bottom = pp.y + (top - pp.y) * 0.22;
+  const centerY = (top + bottom) / 2;
+  const centerX = (hp.x + pp.x) / 2 || 0;
+  const height = Math.max(0.7, top - bottom);
+  const shoulderSpan = Math.max(0.55, al.distanceTo(ar) * 0.82);
+  camera.fov = 30;
+  const vFit = (height / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const aspect = stage && stage.clientWidth && stage.clientHeight ? stage.clientWidth / stage.clientHeight : Math.max(0.4, camera.aspect || 1);
+  const hFit = (shoulderSpan / 2) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(0.4, aspect));
+  const distance = Math.max(vFit, hFit) * 1.12;
+  camera.position.set(centerX, centerY, distance); camera.lookAt(centerX, centerY, 0); camera.updateProjectionMatrix();
 }
 function fit() {
   if (!renderer || !camera) return;
   const w = stage.clientWidth || 46, h = stage.clientHeight || 46;
   renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix();
+}
+function setupAnimations(gltf) {
+  const clips = gltf.animations || [];
+  const idleClip = clips.find((clip) => /idle|levitate|float|breath|respir/i.test(clip.name || '')) || clips[0];
+  const greetClip = clips.find((clip) => /greet|wave|hello|saludo|hi|bye|adios/i.test(clip.name || '') && clip !== idleClip);
+  if (!idleClip && !greetClip) return;
+  mixer = new THREE.AnimationMixer(model3d);
+  if (idleClip) { idleAction = mixer.clipAction(idleClip); idleAction.setLoop(THREE.LoopRepeat, Infinity); idleAction.play(); }
+  if (greetClip) { greetAction = mixer.clipAction(greetClip); greetAction.setLoop(THREE.LoopOnce, 1); greetAction.clampWhenFinished = true; }
+}
+function playGreetingClip() {
+  if (!greetAction || !mixer || greetClipActive) return greetClipActive;
+  greetClipActive = true;
+  if (idleAction) idleAction.stop();
+  greetAction.reset().setLoop(THREE.LoopOnce, 1).clampWhenFinished = true;
+  greetAction.play();
+  const onFinished = (event) => {
+    if (event.action !== greetAction) return;
+    greetClipActive = false; greetAction.stop();
+    if (idleAction) idleAction.reset().play();
+    mixer.removeEventListener('finished', onFinished);
+  };
+  mixer.addEventListener('finished', onFinished);
+  return true;
+}
+function requestArmGreeting(ms = 2500) {
+  if (playGreetingClip()) return;
+  if (!model3d) { pendingGreetMs = ms; return; }
+  greetClipActive = false;
+  greetStart = performance.now(); greetEnd = greetStart + ms;
 }
 function onModelLoaded(gltf) {
   model3d = gltf.scene; scene.add(model3d);
@@ -219,9 +292,15 @@ function onModelLoaded(gltf) {
   });
   model3d.updateMatrixWorld(true); lowerArms();
   for (const n of ['upperarm_l','lowerarm_l','hand_l','upperarm_r','lowerarm_r','hand_r','head','spine_02','spine_03']) if (bones[n]) basePose[n] = bones[n].quaternion.clone();
-  frameModel(); if (fallbackImg) fallbackImg.hidden = true;
+  frameModel(); setupAnimations(gltf); if (fallbackImg) fallbackImg.hidden = true;
   if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
-  fit(); waveUntil = performance.now() + 3000; window.__AIRI_READY = true;
+  fit();
+  if (pendingGreetMs) {
+    if (greetAction) playGreetingClip();
+    else { greetStart = performance.now(); greetEnd = greetStart + pendingGreetMs; }
+    pendingGreetMs = 0;
+  }
+  window.__AIRI_READY = true;
 }
 async function init3D() {
   if (started) return; started = true;
@@ -248,7 +327,9 @@ async function init3D() {
     if (!renderer || !scene || !camera) return;
     const dt = Math.min(clock.getDelta(),.05), t = clock.elapsedTime, now = performance.now();
     if (model3d) {
-      for (const n in basePose) bones[n].quaternion.copy(basePose[n]);
+      if (mixer) mixer.update(dt); else for (const n in basePose) bones[n].quaternion.copy(basePose[n]);
+      const greeting = !greetClipActive && now >= greetStart && now < greetEnd;
+      const gp = greeting ? Math.min(1, (now - greetStart) / Math.max(1, greetEnd - greetStart)) : 0;
       rotateWorld(bones.head, AXIS_Y, Math.sin(t*.65)*.10 + (now<typingUntil?.08:0));
       rotateWorld(bones.head, AXIS_X, Math.sin(t*.9)*.03 + (now<speakingUntil?.05:0));
       rotateWorld(bones.spine_02, AXIS_Y, Math.sin(t*.45)*.024);
@@ -260,6 +341,13 @@ async function init3D() {
         rotateWorld(bones.upperarm_l, AXIS_Z, (waveUp+sw*.6)*waveAmount);
         rotateWorld(bones.lowerarm_l, AXIS_Z, (waveLow+sw*1.2)*waveAmount);
         rotateWorld(bones.hand_l, AXIS_Z, Math.sin(t*8.5+.5)*.18*waveAmount);
+      }
+      if (greeting) {
+        const ease = (x) => x*x*(3-2*x);
+        const raise = ease(Math.min(1, gp/0.16));
+        const lower = ease(Math.max(0, (gp-0.84)/0.16));
+        const amount = raise * (1-lower);
+        greetRightArm(amount, gp*Math.PI*4);
       }
     }
     if (panel.classList.contains('open') && !document.hidden) renderer.render(scene, camera);
@@ -281,12 +369,15 @@ const Y540 = {
   description:'Equipo documentado con foto real. Precio y disponibilidad se confirman con el equipo.'
 };
 async function loadCatalog() {
+  const local = (window.GALAX_LOCAL_DATA && window.GALAX_LOCAL_DATA.catalog) || null;
+  const useLocal = () => { catalog = local ? JSON.parse(JSON.stringify(local)) : { products:[], categories:[], brands:[], meta:{} }; catalog.products.push(Y540); };
+  if (local && typeof location !== 'undefined' && location.protocol === 'file:') { useLocal(); return; }
   try {
     const r = await fetch('../assets/data/catalog.json');
     catalog = await r.json();
     catalog.products.push(Y540);
   }
-  catch (e) { console.warn('[Airi] No se pudo cargar el catálogo real', e); catalog = { products:[Y540], categories:[], brands:[], meta:{} }; }
+  catch (e) { if (local) useLocal(); else { console.warn('[Airi] No se pudo cargar el catálogo real', e); catalog = { products:[Y540], categories:[], brands:[], meta:{} }; } }
 }
 const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const money = v => 'S/ ' + Number(v||0).toLocaleString('es-PE');
@@ -535,7 +626,7 @@ function openPanel() {
   panel.classList.add('open'); panel.setAttribute('aria-hidden','false');
   document.body.classList.add('airi-open');
   if (airiFab) airiFab.setAttribute('aria-expanded','true');
-  init3D(); waveUntil = performance.now()+2800;
+  init3D(); requestArmGreeting(2500);
   setTimeout(()=>input.focus(),140); greetOnce();
 }
 function closePanel() {
@@ -550,6 +641,7 @@ airiFab.addEventListener('click', () => {
   if (panel.classList.contains('open')) closePanel(); else { lastFocus=document.activeElement; openPanel(); }
 });
 document.getElementById('closeChat').addEventListener('click', closePanel);
+if (clearBtn) clearBtn.addEventListener('click', () => { clearChat(); greetOnce(); });
 
 /* Puente para el storefront (GALAX_STORE) */
 window.GALAX_AIRI = {
@@ -560,13 +652,16 @@ window.GALAX_AIRI = {
 };
 
 let greeted = false;
+function welcomeMarkup() { return '<div class="airi-welcome"><strong>¡Hola!</strong><span>Soy Airi, tu chatbot asistente oficial de GALAX PC REPAIR.</span></div>'; }
 function showGreeting() {
-  const g = greetingText();
-  appendMsg('assistant', esc(g), g);
-  if (voiceOut) speak(g);
+  if (greeted) return;
+  greeted = true;
+  body.insertAdjacentHTML('beforeend', welcomeMarkup());
+  body.scrollTop = body.scrollHeight;
+  if (voiceOut) speak(WELCOME_TEXT);
 }
 function greetOnce() { if (greeted || history.length) return; setTimeout(showGreeting, 650); }
-greetBtn.addEventListener('click', showGreeting);
+if (greetBtn) greetBtn.addEventListener('click', showGreeting);
 voiceBtn.addEventListener('click', ()=>{
   voiceOut=!voiceOut;
   try { localStorage.setItem('galax_preview_voice', voiceOut?'1':'0'); } catch {}
