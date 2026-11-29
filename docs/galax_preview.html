@@ -100,35 +100,29 @@
 <div class="airi-panel" id="airiPanel" role="dialog" aria-labelledby="airiTitle" aria-hidden="true">
   <div class="airi-head">
     <img class="airi-avatar" src="../assets/img/optimized/airi.jpg" alt="Airi, asistente virtual de GALAX PC REPAIR" loading="lazy" width="46" height="46">
-    <div class="airi-head-copy"><strong id="airiTitle">Airi</strong><span class="airi-status"><span class="dot"></span>Asistente del catálogo real · en línea</span></div>
+    <div class="airi-head-copy"><strong id="airiTitle">Airi</strong><span class="airi-status"><span class="dot"></span>Asistente virtual · En línea</span></div>
     <div class="airi-head-actions">
-      <button type="button" id="voiceBtn" aria-label="Lectura en voz alta" title="Lectura en voz alta"><i class="fa-solid fa-volume-xmark"></i></button>
-      <button type="button" id="clearBtn" aria-label="Borrar historial" title="Borrar historial"><i class="fa-solid fa-trash"></i></button>
-      <button type="button" id="closeChat" aria-label="Cerrar Airi"><i class="fa-solid fa-xmark"></i></button>
+      <button type="button" id="voiceBtn" aria-label="Silenciar audio" title="Silenciar audio"><i class="fa-solid fa-volume-xmark"></i></button>
+      <button type="button" id="clearBtn" aria-label="Borrar chat" title="Borrar chat"><i class="fa-solid fa-trash"></i></button>
+      <button type="button" id="closeChat" aria-label="Cerrar" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
     </div>
   </div>
-  <button type="button" class="airi-greet" id="greetBtn"><i class="fa-solid fa-volume"></i> Escuchar saludo de Airi</button>
-  <div class="airi-stage" aria-hidden="true"><div class="stage-canvas" id="stageCanvas"></div><img class="airi-fallback" id="airiFallback" src="../assets/img/optimized/airi.jpg" alt="" loading="lazy" width="480" height="218"></div>
-  <div class="airi-body" id="chatBody" aria-live="polite"></div>
-  <div class="airi-quick" id="quickBar">
-    <button type="button" data-query="buscar productos con stock real"><i class="fa-solid fa-magnifying-glass"></i> Buscar productos</button>
-    <button type="button" data-query="laptop para estudiar hasta 3500"><i class="fa-solid fa-graduation-cap"></i> Laptop para estudiar</button>
-    <button type="button" data-query="computadora gaming"><i class="fa-solid fa-gamepad"></i> Computadoras gaming</button>
-    <button type="button" data-query="precios y presupuestos"><i class="fa-solid fa-tags"></i> Precios y presupuestos</button>
-    <button type="button" data-query="disponibilidad y stock"><i class="fa-solid fa-boxes-stacked"></i> Disponibilidad y stock</button>
-    <button type="button" data-query="envíos a provincias"><i class="fa-solid fa-truck"></i> Envíos</button>
-    <button type="button" data-query="reparaciones y servicio técnico"><i class="fa-solid fa-screwdriver-wrench"></i> Reparaciones</button>
+  <div class="airi-stage" aria-hidden="true">
+    <div class="stage-canvas" id="stageCanvas"></div>
+    <img class="airi-fallback" id="airiFallback" src="../assets/img/optimized/airi.jpg" alt="" loading="lazy" width="480" height="218">
+    <button type="button" class="airi-greet" id="greetBtn"><i class="fa-solid fa-volume"></i> Escuchar saludo de Airi</button>
   </div>
+  <div class="airi-body" id="chatBody" aria-live="polite"></div>
   <div class="airi-compose">
     <div class="airi-suggest" id="suggest" hidden></div>
     <form class="airi-form" id="chatForm">
       <input type="text" id="chatInput" placeholder="Pregunta por un equipo, precio o stock…" aria-label="Mensaje para Airi" autocomplete="off">
-      <button type="button" id="importBtn" aria-label="Importar imagen" title="Importar imagen"><i class="fa-solid fa-image"></i></button>
-      <button type="button" id="cameraBtn" aria-label="Tomar fotografía" title="Tomar fotografía"><i class="fa-solid fa-camera"></i></button>
-      <button type="button" id="micBtn" aria-label="Dictar mensaje" title="Dictar mensaje"><i class="fa-solid fa-microphone"></i></button>
-      <button type="submit" class="airi-send" aria-label="Enviar mensaje"><i class="fa-solid fa-paper-plane"></i></button>
+      <button type="button" id="importBtn" aria-label="Subir imagen" title="Subir imagen"><i class="fa-solid fa-image"></i></button>
+      <button type="button" id="cameraBtn" aria-label="Cámara" title="Cámara"><i class="fa-solid fa-camera"></i></button>
+      <button type="button" id="micBtn" aria-label="Micrófono" title="Micrófono"><i class="fa-solid fa-microphone"></i></button>
+      <button type="submit" class="airi-send" aria-label="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
     </form>
-    <div class="airi-footnote">Airi usa solo el catálogo real de GALAX PC REPAIR y puede equivocarse. Confirma stock y precio antes de comprar. <a href="https://chat.whatsapp.com/I7Syor85Jia6lfE6oIJ7tX?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">Hablar con una persona</a>.</div>
+    <div class="airi-footnote">Airi te ayuda a encontrar equipos y precios. Confirma stock y compatibilidad con nuestro equipo. No compartas datos de tarjeta por chat. <a href="https://chat.whatsapp.com/I7Syor85Jia6lfE6oIJ7tX?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">Privacidad</a>.</div>
     <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" hidden aria-label="Subir imagen para análisis">
   </div>
 </div>
