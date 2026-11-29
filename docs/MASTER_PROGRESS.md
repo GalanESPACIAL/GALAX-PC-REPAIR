@@ -22,13 +22,13 @@
 | 16 | Pruebas unitarias | COMPLETADA |
 | 17 | Pruebas E2E | COMPLETADA |
 | 18 | Pruebas móviles | COMPLETADA |
-| 19 | Pruebas de seguridad | EN PROGRESO |
+| 19 | Pruebas de seguridad | COMPLETADA |
 | 20 | Pruebas de pagos | EN PROGRESO |
 | 21 | Pruebas de Airi | COMPLETADA |
 | 22 | Pruebas de admin | PENDIENTE |
 | 23 | Pruebas de rendimiento | COMPLETADA |
 | 24 | Pruebas de accesibilidad | COMPLETADA |
-| 25 | Corrección de errores | PENDIENTE |
+| 25 | Corrección de errores | COMPLETADA |
 | 26 | Optimización final | PENDIENTE |
 | 27 | Publicación | PENDIENTE |
 | 28 | Monitoreo | PENDIENTE |
@@ -87,6 +87,12 @@
 - **Fase 24 Accesibilidad:** `tests/accessibility.spec.js` creado — 15 tests: skip link presente/focusable, aria-labels en botones icono, role=dialog en overlays, Escape cierra búsqueda, focus visible, contraste, alt en imágenes, labels en inputs (incluyendo wrapping labels), navegación teclado, aria-expanded, elemento main, headings jerárquicos, prefers-reduced-motion, lang="es". **15/15 PASS**.
   - **Fix file input:** `aria-label` añadido a `#imageInput` oculto.
 - **Verificación:** `node tests/performance.spec.js` → 10/10; `node tests/accessibility.spec.js` → 15/15; suite completa: unit 10/10 + performance 10/10 + accessibility 15/15 + responsive 8/8 + airi 3/3 + airi3d PASS = **46 tests OK**.
+
+### Fases 19 y 25 — Seguridad y Corrección de errores (COMPLETADAS)
+- **Fase 19 Seguridad:** `tests/security.spec.js` creado — 15 tests: sin URLs javascript:, esc() previene XSS, sin eval()/Function(), config.js sin secretos, localStorage/cookies sin datos sensibles, búsqueda sanitiza XSS, atributos href escapados, sin iframes externos, headers de seguridad, sin Service Worker inesperado, imágenes de dominios confiables, links externos con rel=noopener, checkout no envía a terceros, Airi no expone datos sensibles. **15/15 PASS**.
+- **Fase 25 Corrección de errores:** `tests/errors.spec.js` creado — 10 tests: sin pageerror, sin errores de consola, sin requestfailed críticos, navegación catálogo/producto/carrito/búsqueda/Airi/menú sin errores, warnings no críticos. **10/10 PASS**.
+  - **Fix tests:** búsqueda usa header search input (no overlay), Escape cierra overlay antes de Airi, filtros para WebGL GPU stall warnings y video ERR_ABORTED.
+- **Verificación:** `node tests/security.spec.js` → 15/15; `node tests/errors.spec.js` → 10/10; suite completa: **72 tests OK** (unit 10 + performance 10 + accessibility 15 + security 15 + errors 10 + responsive 8 + airi 3 + airi3d 1).
 
 ---
 
