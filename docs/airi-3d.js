@@ -9,7 +9,7 @@ import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
 const MODEL_PATH = './Cuerpo_SANARA IA/sanara_listo.glb';
 const GREET_MS = 2500;
-const MAX_ARM_ANGLE = 0.35; // límite duro por hueso, en radianes
+const MAX_ARM_ANGLE = 0.2; // saludo sutil: ±0.15–0.25 rad respecto a la pose de reposo
 
 const AXIS_X = new THREE.Vector3(1, 0, 0);
 const AXIS_Y = new THREE.Vector3(0, 1, 0);
@@ -108,6 +108,23 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     camera.near = Math.max(0.01, distance * 0.02);
     camera.far = Math.max(20, distance * 12);
     camera.updateProjectionMatrix();
+  }
+
+  /**
+   * Aplica una rotación sobre UN SOLO eje local del hueso.
+   * Se restaura la quaternion inicial de reposo y se añade un pequeño delta
+   * alrededor del eje natural; los otros dos ejes no reciben rotación extra.
+   * No se usa eje mundial: evita torsión en hombro/codo/muñeca.
+   */
+  function applyLocalDelta(bone, baseQuaternion, axis, angle) {
+    if (!bone || !baseQuaternion) return;
+    if (Math.abs(angle) < 1e-5) {
+      bone.quaternion.copy(baseQuaternion);
+      return;
+    }
+    const clamped = THREE.MathUtils.clamp(angle, -MAX_ARM_ANGLE, MAX_ARM_ANGLE);
+    _deltaQ.setFromAxisAngle(axis, clamped);
+    bone.quaternion.copy(baseQuaternion).multiply(_deltaQ).normalize();
   }
 
   /**
@@ -229,23 +246,25 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
       bones.head.quaternion.multiply(_tmpQ);
     }
 
-    // Saludo: brazo y antebrazo derechos, cada uno dentro de ±0.35 rad.
-    // El brazo sube hacia fuera y el antebrazo oscila para que el gesto
-    // se lea como un saludo sin retorcer el hombro ni la malla.
+    // Saludo sutil: brazo derecho + antebrazo derecho.
+    // Nombre en este esqueleto: upperarm_r + lowerarm_r; no hay RightArm/RightForeArm.
+    // Se rota SOLO el eje local natural de elevación lateral (Z local).
+    // Los otros dos ejes se dejan exactamente en su quaternion inicial de reposo.
+    // No se toca la muñeca: hand_r no recibe ninguna rotación.
     if (greetEnd > now && basePose.upperarm_r) {
       const progress = Math.min(1, (now - greetStart) / Math.max(1, greetEnd - greetStart));
-      const envelope = smoothstep(0, 0.14, progress) * (1 - smoothstep(0.86, 1, progress));
-      const phase = progress * Math.PI * 2 * 1.9;
+      const envelope = smoothstep(0, 0.18, progress) * (1 - smoothstep(0.86, 1, progress));
+      const phase = progress * Math.PI * 2 * 1.35;
 
-      const lift = MAX_ARM_ANGLE * envelope * (0.7 + 0.3 * Math.sin(phase));
-      const elbow = MAX_ARM_ANGLE * envelope * Math.sin(phase + 0.25);
-      const wrist = 0.18 * envelope * Math.sin(phase + 0.9);
+      // Brazo derecho en pantalla (upperarm_r): elevación lateral sutil ±0.20 rad.
+      const shoulder = MAX_ARM_ANGLE * envelope * (0.48 + 0.30 * Math.sin(phase));
+      // Antebrazo derecho (lowerarm_r): vaivén menor, dentro del mismo eje local.
+      const forearm = MAX_ARM_ANGLE * 0.55 * envelope * Math.sin(phase + 0.25);
 
-      // El personaje mira hacia +Z: el brazo derecho está en X negativa.
-      // Un giro negativo en Z lo eleva hacia fuera; el codo acompaña.
-      applyWorldDelta(bones.upperarm_r, basePose.upperarm_r, AXIS_Z, -lift);
-      applyWorldDelta(bones.lowerarm_r, basePose.lowerarm_r, AXIS_Z, -elbow);
-      applyWorldDelta(bones.hand_r, basePose.hand_r, AXIS_Z, wrist);
+      applyLocalDelta(bones.upperarm_r, basePose.upperarm_r, AXIS_Z, -shoulder);
+      applyLocalDelta(bones.lowerarm_r, basePose.lowerarm_r, AXIS_Z, -forearm);
+      // Muñeca fija: no se llama a applyLocalDelta/applyWorldDelta para hand_r.
+      resetBone('hand_r');
     } else if (greetEnd && now >= greetEnd) {
       greetEnd = 0;
       resetBone('upperarm_r');
