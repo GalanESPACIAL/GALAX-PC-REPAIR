@@ -26,8 +26,8 @@
 | 20 | Pruebas de pagos | EN PROGRESO |
 | 21 | Pruebas de Airi | COMPLETADA |
 | 22 | Pruebas de admin | PENDIENTE |
-| 23 | Pruebas de rendimiento | PENDIENTE |
-| 24 | Pruebas de accesibilidad | PENDIENTE |
+| 23 | Pruebas de rendimiento | COMPLETADA |
+| 24 | Pruebas de accesibilidad | COMPLETADA |
 | 25 | Corrección de errores | PENDIENTE |
 | 26 | Optimización final | PENDIENTE |
 | 27 | Publicación | PENDIENTE |
@@ -78,6 +78,15 @@
 - **Fase 18 Móviles:** `tests/responsive.spec.js` cubre Mobile S (320), M (375), L (430), Landscape (844) — touch targets 44px verificados.
 - **Fase 21 Airi:** `tests/airi.spec.js` + `tests/airi3d.spec.js` — panel abre, 3D lazy loaded, canvas creado, fallback oculto, chat responde, sin errores consola.
 - **Verificación:** `node tests/unit.spec.js` → 10/10; `node tests/responsive.spec.js` → 8/8; `node tests/airi.spec.js` → 3/3; `node tests/airi3d.spec.js` → PASS.
+
+### Fases 23–24 — Rendimiento y Accesibilidad (COMPLETADAS)
+- **Fase 23 Rendimiento:** `tests/performance.spec.js` creado — 10 tests: LCP < 2.5s, CLS < 0.1, FCP < 1.8s, JS inicial < 500KB, recursos pesados lazy-loaded, three.js no cargado en init, DCL < 1.5s, Load < 3s, recursos < 100, imágenes lazy loading. **10/10 PASS**.
+  - **Fix CLS crítico:** selector CSS `#festive-canvas` no coincidía con `id="festiveCanvas"` del HTML → canvas festivo no estaba posicionado como fixed/inset:0, causando CLS=0.528. Corregido a `#festiveCanvas` con `width:100vw; height:100vh`. CLS bajó a 0.003.
+  - **Fix imágenes:** `fetchpriority="high"` en hero image (LCP), `width`/`height` en airi band, about, showcase, airi-avatar, airi-fallback para prevenir CLS.
+  - **Fix lazy loading:** `loading="lazy"` + `aria-label` en airi-avatar y airi-fallback del panel.
+- **Fase 24 Accesibilidad:** `tests/accessibility.spec.js` creado — 15 tests: skip link presente/focusable, aria-labels en botones icono, role=dialog en overlays, Escape cierra búsqueda, focus visible, contraste, alt en imágenes, labels en inputs (incluyendo wrapping labels), navegación teclado, aria-expanded, elemento main, headings jerárquicos, prefers-reduced-motion, lang="es". **15/15 PASS**.
+  - **Fix file input:** `aria-label` añadido a `#imageInput` oculto.
+- **Verificación:** `node tests/performance.spec.js` → 10/10; `node tests/accessibility.spec.js` → 15/15; suite completa: unit 10/10 + performance 10/10 + accessibility 15/15 + responsive 8/8 + airi 3/3 + airi3d PASS = **46 tests OK**.
 
 ---
 
