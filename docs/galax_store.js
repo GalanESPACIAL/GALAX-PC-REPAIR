@@ -1,0 +1,2895 @@
+/* =====================================================================
+   GALAX PC REPAIR — Storefront oficial (docs/galax_preview.html)
+   Catálogo local verificado + Supabase cuando esté configurado.
+   Sin frameworks, sin datos inventados y sin pagos simulados.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  const CFG = window.GALAX_CONFIG || {};
+  const CLOUD = window.GalaxCloud || null;
+  const WA_GROUP = 'https://chat.whatsapp.com/I7Syor85Jia6lfE6oIJ7tX?s=cl&p=a&iam=2';
+  const HOME_MIN = 70;
+  const SHIPPING_LIMA = Number((CFG.commerce && CFG.commerce.shippingLima) || 12) || 12;
+  const MAX_QTY = Number((CFG.commerce && CFG.commerce.maxQtyPerLine) || 10) || 10;
+  const PAGE_SIZE = 30;
+  const SEARCH_PAGE_SIZE = 24;
+  const PATHS = {
+    catalog: '../assets/data/catalog.json',
+    content: '../assets/data/content.json',
+    festive: '../assets/data/festive.json'
+  };
+  const LS = {
+    cartGuest: 'galax_store_cart_guest_v1',
+    favsGuest: 'galax_store_favs_guest_v1',
+    cartSession: 'galax_store_cart_session_v1',
+    favsSession: 'galax_store_favs_session_v1',
+    settings: 'galax_store_settings_v1',
+    consent: 'galax_store_cookie_consent_v1',
+    localOrders: 'galax_store_local_orders_v1',
+    voice: 'galax_airi_voice_out_v1'
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Iconos SVG inline                                                  */
+  /* ------------------------------------------------------------------ */
+  const ICONS = {
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+    cart: '<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 3h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"/>',
+    heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/>',
+    video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+    play: '<path d="m8 5 11 7-11 7Z"/>',
+    pause: '<path d="M9 5v14M15 5v14"/>',
+    chevronLeft: '<path d="M15 6l-6 6 6 6"/>',
+    chevronRight: '<path d="M9 6l6 6-6 6"/>',
+    chevronDown: '<path d="M6 9l6 6 6-6"/>',
+    arrowRight: '<path d="M4 12h16M14 6l6 6-6 6"/>',
+    arrowLeft: '<path d="M20 12H4M10 6l-6 6 6 6"/>',
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.7 19.7 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.7 19.7 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    mapPin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    shield: '<path d="M12 3 4 6v5c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+    truck: '<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+    creditCard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+    wrench: '<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6l-2.5 2.5-3-3 2.5-2.5Z"/>',
+    sparkles: '<path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15ZM5 14l.7 1.8L7.5 16l-1.8.7L5 18.5l-.7-1.8L2.5 16l1.8-.2L5 14Z"/>',
+    check: '<path d="m5 12 4 4L19 6"/>',
+    checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    alert: '<path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5M12 17h.01"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    laptop: '<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20l-2-4H4l-2 4Z"/>',
+    desktop: '<rect x="3" y="3" width="18" height="12" rx="2"/><path d="M8 21h8M12 15v6"/>',
+    monitor: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    cpu: '<rect x="7" y="7" width="10" height="10" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+    keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    wifi: '<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
+    headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="13" width="4" height="7" rx="1"/><rect x="18" y="13" width="4" height="7" rx="1"/>',
+    box: '<path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
+    lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1v4H21a1.7 1.7 0 0 0-1.6 1Z"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    logout: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    send: '<path d="m3 11 18-8-8 18-2-8-8-2Z"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+    volume: '<path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M17 8a5 5 0 0 1 0 8M20 5a9 9 0 0 1 0 14"/>',
+    volumeOff: '<path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 9 4 6M21 9l-4 6"/>',
+    repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+    external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6H5V6h6"/>',
+    github: '<path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.2-.3-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.4 4.6-4.6 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/>',
+    filter: '<path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="m3 3 18 18M10.6 5.2A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.2 6.2A17.6 17.6 0 0 0 2 12s3.5 7 10 7a10.5 10.5 0 0 0 4.2-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.7-4M4 4v5h5M4 13a8 8 0 0 0 14.7 4M20 20v-5h-5"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5M4 19h16"/>',
+    home: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/>',
+    package: '<path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-8 8H5l-3 3V12a8 8 0 0 1 8-8h3a8 8 0 0 1 8 8Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+    store: '<path d="M3 9 5 3h14l2 6M3 9v12h18V9M3 9h18"/><path d="M9 21v-7h6v7"/>',
+    whatsapp: '<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.15.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.17 1.73 2.64 4.19 3.7.59.25 1.05.4 1.41.51.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29Z"/>'
+  };
+  const BRAND_ICONS = new Set(['whatsapp', 'github']);
+
+  function icon(name, cls) {
+    const body = ICONS[name] || ICONS.box;
+    const brand = BRAND_ICONS.has(name);
+    return '<svg class="icon ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ' +
+      (brand ? 'fill="currentColor" stroke="none"' : 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"') +
+      '>' + body + '</svg>';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Utilidades                                                         */
+  /* ------------------------------------------------------------------ */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const esc = (value) => String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const attr = esc;
+  const money = (value) => {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return 'Consultar';
+    const decimals = Math.abs(n % 1) > 0.001 ? 2 : 0;
+    return 'S/ ' + new Intl.NumberFormat('es-PE', { minimumFractionDigits: decimals, maximumFractionDigits: 2 }).format(n);
+  };
+  const dateLong = (value) => {
+    try { return new Intl.DateTimeFormat('es-PE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Lima' }).format(new Date(value)); }
+    catch { return String(value || ''); }
+  };
+  const dateShort = (value) => {
+    try { return new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeZone: 'America/Lima' }).format(new Date(value)); }
+    catch { return String(value || ''); }
+  };
+  const normalize = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const slugify = (value) => normalize(value).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  function debounce(fn, wait) {
+    let timer;
+    return function debounced() {
+      const args = arguments, ctx = this;
+      clearTimeout(timer);
+      timer = setTimeout(() => fn.apply(ctx, args), wait);
+    };
+  }
+  function readJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  }
+  function writeJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { console.warn('[GALAX] Almacenamiento local no disponible:', error.message); }
+  }
+  function removeKey(key) { try { localStorage.removeItem(key); } catch {} }
+  function fixPath(path) {
+    if (!path) return '';
+    let p = String(path).trim().replace(/\\/g, '/');
+    if (/^(https?:)?\/\//i.test(p) || /^data:/i.test(p)) return p;
+    if (p.startsWith('docs/')) p = './' + p.slice(5);
+    else if (p.startsWith('assets/')) p = '../' + p;
+    else if (!p.startsWith('./') && !p.startsWith('../') && !p.startsWith('/')) p = '../' + p;
+    return p.replace(/ /g, '%20').replace(/#/g, '%23');
+  }
+  function uniq(list) { return Array.from(new Set((list || []).filter(Boolean))); }
+  function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+  function isExternal(url) { return /^(https?:)?\/\//i.test(String(url || '')); }
+  function waGroup() { return WA_GROUP; }
+  function scrollTop(smooth) {
+    try { window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' }); } catch { window.scrollTo(0, 0); }
+  }
+
+  function toast(message, type) {
+    let stack = $('#toastStack');
+    if (!stack) { stack = document.createElement('div'); stack.id = 'toastStack'; stack.className = 'toast-stack'; stack.setAttribute('aria-live', 'polite'); document.body.appendChild(stack); }
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type || '');
+    el.innerHTML = icon(type === 'error' ? 'alert' : type === 'info' ? 'info' : 'checkCircle') + '<span>' + esc(message) + '</span>';
+    stack.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(6px)'; setTimeout(() => el.remove(), 260); }, 3800);
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      try {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        return ok;
+      } catch { return false; }
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Estado                                                             */
+  /* ------------------------------------------------------------------ */
+  const state = {
+    catalog: null,
+    content: null,
+    festive: null,
+    products: [],
+    productMap: new Map(),
+    categories: [],
+    brands: [],
+    dataError: null,
+    loading: true,
+    route: { name: 'inicio', params: new URLSearchParams(), path: '' },
+    routeToken: 0,
+    cloudConfigured: false,
+    cloudReady: false,
+    user: null,
+    profile: null,
+    isAdmin: false,
+    favorites: readJSON(LS.favsGuest, []),
+    guestFavorites: readJSON(LS.favsGuest, []),
+    cart: readJSON(LS.cartGuest, []),
+    guestCart: readJSON(LS.cartGuest, []),
+    localOrders: readJSON(LS.localOrders, []),
+    settings: Object.assign({ effects: true, motion: true }, readJSON(LS.settings, {})),
+    consent: readJSON(LS.consent, null),
+    shipping: 'lima',
+    lastOrder: null,
+    productModal: null,
+    catalog: { page: 1, items: [], total: 0, loading: false, error: null, source: 'local', notice: '' },
+    catalogFilters: { q: '', category: '', brand: '', min: '', max: '', inStock: false, sort: 'relevance' },
+    search: { page: 1, items: [], total: 0, loading: false, error: null, query: '', filters: { category: '', brand: '', min: '', max: '', inStock: false, sort: 'relevance' } },
+    overlaySearch: { query: '', items: [], loading: false, error: null, source: 'local', token: 0 },
+    ads: { index: 0, paused: false, timer: null, ready: false },
+    menuOpen: false,
+    searchOpen: false,
+    modalOpen: false,
+    lastFocus: null,
+    busy: false
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Datos reales                                                       */
+  /* ------------------------------------------------------------------ */
+  const FALLBACK_CONTENT = {
+    version: 'fallback',
+    brand: {
+      name: 'GALAX PC REPAIR',
+      tagline: 'Tecnología que funciona. Servicio en el que confía.',
+      description: 'Tienda de computadoras, laptops y componentes; reparación técnica, diagnóstico y asistencia con Airi.',
+      phone: '', whatsapp: '51986260738', whatsappDisplay: '+51 986 260 738',
+      whatsappGroup: WA_GROUP, email: '', location: 'Lima, Perú',
+      hours: 'Atención online y coordinación de servicio técnico',
+      github: 'https://github.com/GalanESPACIAL/GALAX-PC-REPAIR',
+      siteUrl: 'https://galanespacial.github.io/GALAX-PC-REPAIR/',
+      logo: 'assets/img/logo.jpeg'
+    },
+    home: {
+      kicker: 'Venta · Reparación · Asistencia',
+      title: 'Tecnología que', highlight: 'sí funciona',
+      text: 'Equipos con stock real, componentes seleccionados y servicio técnico especializado. Airi te ayuda a elegir con datos del catálogo, sin inventar precios ni disponibilidad.',
+      primaryText: 'Explorar catálogo', secondaryText: 'Reparar mi equipo',
+      promoTitle: 'Equipos para trabajo, estudio y gaming',
+      promoText: 'Catálogo con inventario real de GALAX PC REPAIR.',
+      aboutTitle: 'Un taller, una tienda y una comunidad tecnológica',
+      aboutText: 'GALAX PC REPAIR reúne venta de equipos, componentes, reparación y soporte en un solo lugar.',
+      servicesTitle: 'Servicio técnico con seguimiento',
+      servicesText: 'Diagnóstico, reparación, mantenimiento y configuración de redes.'
+    },
+    about: {
+      title: 'Sobre GALAX PC REPAIR',
+      subtitle: 'Hardware, servicio técnico y una identidad propia',
+      paragraphs: [
+        'GALAX PC REPAIR nace como un proyecto de tecnología y servicio técnico: venta de computadoras, laptops y componentes, además de reparación, mantenimiento y soporte.',
+        'La identidad visual del lobo y el circuito forma parte del proyecto original. Este rediseño conserva el logo, los colores, las fotografías y los videos existentes, y moderniza la experiencia de compra.',
+        'La tienda está preparada para operar con Supabase y publicarse en GitHub Pages sin depender de XAMPP.'
+      ],
+      image: 'assets/img/store/galax-store.jpg'
+    },
+    payments: { methods: ['Yape', 'Plin', 'Transferencia bancaria', 'Tarjeta (Culqi, cuando esté habilitado)'], note: 'Los pagos con tarjeta se procesan mediante una pasarela oficial cuando las credenciales comerciales estén configuradas. GALAX PC REPAIR nunca solicita el número completo de tarjeta ni el CVV por chat.', yapePlinNote: 'Para Yape o Plin, el pedido queda pendiente hasta que el equipo confirme la transferencia. No se marca como pagado por presionar un botón.' },
+    shipping: { note: 'Envíos coordinados a todo el Perú. En Lima, el costo de envío a domicilio configurado es S/ 12. Para otras regiones se cotiza según destino y courier.', pickup: 'Recojo coordinado en el taller (sin costo de envío).', time: 'El plazo se confirma al validar stock y destino.' },
+    policies: {
+      terms: 'El uso de esta tienda implica aceptar las condiciones comerciales de GALAX PC REPAIR. Los precios están expresados en soles peruanos (PEN) e incluyen IGV cuando corresponde. La disponibilidad se valida al confirmar el pedido. Las imágenes referenciales no sustituyen una verificación del producto.',
+      privacy: 'Usamos los datos que proporcionas (nombre, contacto, dirección y datos del pedido) para gestionar la compra, la entrega y el soporte. No vendemos datos personales. El historial de Airi se mantiene en memoria y se limpia al cerrar el chat.',
+      returns: 'Los cambios y devoluciones se evalúan según el estado del producto, la garantía del fabricante y la normativa peruana aplicable. Coordina cualquier caso por WhatsApp o desde tu cuenta con el número de pedido.',
+      warranty: 'La garantía depende del fabricante y del producto. GALAX PC REPAIR brinda soporte para canalizar la garantía; no se promete una cobertura distinta a la ofrecida por el fabricante.',
+      receipt: 'El recibo PNG es un comprobante comercial interno generado con los datos del pedido. No sustituye automáticamente una factura electrónica SUNAT.'
+    },
+    services: [],
+    faq: []
+  };
+
+  const EXTRA_MEDIA = {
+    'PC-001': {
+      images: ['assets/img/productos/LAP-001.png', 'assets/img/optimized/laptop-hp.jpg'],
+      video: 'docs/producto/Laptop/Laptop-HP-Pavilion-15/Laptop-HP-Pavilion-15_video01.mp4'
+    },
+    'PC-041': {
+      images: ['assets/img/productos/LAP-002.png', 'assets/img/optimized/laptop-lenovo.jpg', 'docs/producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3_01.png', 'docs/producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3_02.jpg'],
+      video: null
+    }
+  };
+
+  function normalizeProduct(raw) {
+    const p = Object.assign({}, raw);
+    const extra = EXTRA_MEDIA[p.code] || null;
+    const images = uniq([].concat(extra && extra.images ? extra.images : [], p.images && p.images.length ? p.images : [], p.image ? [p.image] : []).map(fixPath));
+    p.images = images.length ? images : [fixPath('../assets/img/placeholders/' + (p.category === 'computadoras' ? 'desktop' : p.category === 'monitores' ? 'monitor' : 'laptop') + '.svg')];
+    p.image = p.images[0];
+    p.video = fixPath(extra && extra.video ? extra.video : (p.video || ''));
+    p.price = Number(p.price) || 0;
+    p.compareAt = p.compareAt != null && Number(p.compareAt) > p.price ? Number(p.compareAt) : null;
+    p.stock = Number(p.stock) || 0;
+    p.stockMin = Number(p.stockMin) || 0;
+    p.published = p.published !== false;
+    p.available = p.stock > 0 && p.published;
+    p.specList = Array.isArray(p.specList) ? p.specList.filter((s) => s && s.label && s.value) : [];
+    if (!p.specList.length && p.specs && typeof p.specs === 'object') {
+      p.specList = Object.keys(p.specs).filter((k) => p.specs[k]).map((k) => ({ label: k, value: String(p.specs[k]) }));
+    }
+    p.searchBlob = normalize([p.name, p.brand, p.model, p.code, p.description, p.specText, p.categoryName, p.specList.map((s) => s.label + ' ' + s.value).join(' ')].join(' '));
+    return p;
+  }
+
+  function prepareCatalog(catalog) {
+    const products = (catalog.products || []).map(normalizeProduct).filter((p) => p.published);
+    const map = new Map(products.map((p) => [String(p.code), p]));
+    const categories = (catalog.categories || []).map((c) => Object.assign({}, c, {
+      count: products.filter((p) => p.category === c.slug).length || Number(c.count) || 0
+    }));
+    const brands = (catalog.brands || []).map((b) => Object.assign({}, b, {
+      count: products.filter((p) => p.brand === b.name).length || Number(b.count) || 0
+    })).filter((b) => b.name);
+    return { products, map, categories, brands };
+  }
+
+  async function fetchJSON(path) {
+    const response = await fetch(path, { cache: 'no-cache' });
+    if (!response.ok) throw new Error('No se pudo cargar ' + path + ' (HTTP ' + response.status + ').');
+    return response.json();
+  }
+
+  async function loadData() {
+    state.loading = true;
+    state.dataError = null;
+    const results = await Promise.allSettled([
+      fetchJSON(PATHS.catalog),
+      fetchJSON(PATHS.content),
+      fetchJSON(PATHS.festive)
+    ]);
+    if (results[0].status === 'fulfilled') {
+      state.catalog = results[0].value;
+      const prepared = prepareCatalog(state.catalog);
+      state.products = prepared.products;
+      state.productMap = prepared.map;
+      state.categories = prepared.categories;
+      state.brands = prepared.brands;
+    } else {
+      state.dataError = results[0].reason && results[0].reason.message ? results[0].reason.message : 'No se pudo cargar el catálogo local.';
+      state.catalog = { meta: { productCount: 0, priceMin: 0, priceMax: 0 }, products: [], categories: [], brands: [], showcase: [] };
+      state.products = [];
+      state.productMap = new Map();
+      state.categories = [];
+      state.brands = [];
+    }
+    state.content = results[1].status === 'fulfilled' ? results[1].value : FALLBACK_CONTENT;
+    state.festive = results[2].status === 'fulfilled' ? results[2].value : { events: [] };
+    state.festive.events = (state.festive.events || []).map(normalizeFestiveEvent);
+    state.loading = false;
+  }
+
+  function normalizeFestiveEvent(event) {
+    const cta = event.cta || {};
+    let url = cta.url || '';
+    if (/^tienda\.html/i.test(url)) url = '#/catalogo';
+    else if (/^nosotros\.html/i.test(url)) url = '#/acerca';
+    else if (/^servicios\.html/i.test(url)) url = '#/servicios';
+    else if (/^contacto\.html/i.test(url)) url = '#/contacto';
+    else if (url && !/^#\//.test(url) && !isExternal(url)) url = '#/catalogo';
+    return Object.assign({}, event, { cta: { text: cta.text || '', url: url } });
+  }
+
+  function getProduct(code) { return state.productMap.get(String(code || '')) || null; }
+  function productImage(p) { return p && p.images && p.images.length ? p.images[0] : '../assets/img/placeholders/laptop.svg'; }
+  function productSpecs(p) {
+    if (!p) return [];
+    if (p.specList && p.specList.length) return p.specList.slice(0, 3).map((s) => s.value);
+    const labels = ['cpu', 'ram', 'storage', 'gpu', 'screen'];
+    return labels.map((k) => p.specs && p.specs[k]).filter(Boolean).slice(0, 3);
+  }
+  function stockInfo(p) {
+    if (!p || p.stock <= 0) return { text: 'Agotado', cls: 'is-out', raw: 'Agotado' };
+    if (p.stock <= 3) return { text: 'Últimas ' + p.stock + ' unidades', cls: 'is-low', raw: 'Últimas ' + p.stock + ' unidades' };
+    return { text: 'Stock: ' + p.stock, cls: '', raw: 'Stock disponible: ' + p.stock };
+  }
+  function categoryName(slug) {
+    const c = state.categories.find((x) => x.slug === slug);
+    return c ? c.name : (slug || '');
+  }
+  function catalogMeta() {
+    const prices = state.products.map((p) => p.price).filter((n) => Number.isFinite(n) && n > 0);
+    return {
+      productCount: state.products.length,
+      categoryCount: state.categories.length,
+      brandCount: state.brands.length,
+      priceMin: prices.length ? Math.min.apply(null, prices) : 0,
+      priceMax: prices.length ? Math.max.apply(null, prices) : 0
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Carrito y favoritos (persistencia local + nube opcional)           */
+  /* ------------------------------------------------------------------ */
+  function isLoggedIn() { return Boolean(state.user); }
+  function cartKey() { return isLoggedIn() ? LS.cartSession : LS.cartGuest; }
+  function favKey() { return isLoggedIn() ? LS.favsSession : LS.favsGuest; }
+  function saveCart() {
+    writeJSON(cartKey(), state.cart);
+    if (!isLoggedIn()) state.guestCart = state.cart.slice();
+    updateBadges();
+    if (isLoggedIn()) pushCloudCart();
+  }
+  function saveFavorites() {
+    writeJSON(favKey(), state.favorites);
+    if (!isLoggedIn()) state.guestFavorites = state.favorites.slice();
+    updateBadges();
+    refreshFavButtons();
+  }
+  function cartLines() {
+    return state.cart.map((item) => {
+      const p = getProduct(item.code);
+      return p ? { product: p, qty: item.qty, subtotal: p.price * item.qty } : null;
+    }).filter(Boolean);
+  }
+  function cartCount() { return state.cart.reduce((n, item) => n + (Number(item.qty) || 0), 0); }
+  function cartSubtotal() { return cartLines().reduce((n, line) => n + line.subtotal, 0); }
+  function isFavorite(code) { return state.favorites.includes(String(code)); }
+  function shippingCost() {
+    if (state.shipping === 'lima') return SHIPPING_LIMA;
+    if (state.shipping === 'pickup') return 0;
+    return null;
+  }
+  function cartTotals() {
+    const subtotal = cartSubtotal();
+    const shipping = shippingCost();
+    return { subtotal, shipping, total: shipping == null ? null : subtotal + shipping, minimum: HOME_MIN, meetsMinimum: subtotal >= HOME_MIN };
+  }
+  function addToCart(code, qty) {
+    const p = getProduct(code);
+    if (!p) { toast('Producto no encontrado en el catálogo.', 'error'); return false; }
+    if (!p.available || p.stock <= 0) { toast('Este producto está agotado. Consulta disponibilidad en el grupo de WhatsApp.', 'error'); return false; }
+    const existing = state.cart.find((x) => String(x.code) === String(code));
+    const add = Math.max(1, Number(qty) || 1);
+    const next = (existing ? Number(existing.qty) : 0) + add;
+    if (next > p.stock) { toast('Solo hay ' + p.stock + ' unidades disponibles de este producto.', 'error'); return false; }
+    if (next > MAX_QTY) { toast('Puedes agregar hasta ' + MAX_QTY + ' unidades por producto.', 'error'); return false; }
+    if (existing) existing.qty = next;
+    else state.cart.push({ code: String(code), qty: add });
+    saveCart();
+    toast((p.model || p.name).split(' — ')[0] + ' se agregó al carrito.', 'success');
+    return true;
+  }
+  function setCartQty(code, qty) {
+    const p = getProduct(code);
+    const item = state.cart.find((x) => String(x.code) === String(code));
+    if (!p || !item) return;
+    const next = clamp(Number(qty) || 0, 0, Math.min(p.stock, MAX_QTY));
+    if (next <= 0) state.cart = state.cart.filter((x) => String(x.code) !== String(code));
+    else item.qty = next;
+    saveCart();
+    if (state.route.name === 'carrito' || state.route.name === 'checkout') renderRoute();
+  }
+  function removeFromCart(code) {
+    state.cart = state.cart.filter((x) => String(x.code) !== String(code));
+    saveCart();
+    toast('Producto retirado del carrito.', 'info');
+    if (state.route.name === 'carrito' || state.route.name === 'checkout') renderRoute();
+  }
+  function clearCart() {
+    state.cart = [];
+    saveCart();
+    if (isLoggedIn() && CLOUD && CLOUD.configured()) { try { CLOUD.clearCloudCart(); } catch {} }
+  }
+  function toggleFavorite(code) {
+    const p = getProduct(code);
+    if (!p) return;
+    const adding = !isFavorite(code);
+    if (adding) state.favorites.unshift(String(code));
+    else state.favorites = state.favorites.filter((x) => x !== String(code));
+    saveFavorites();
+    if (isLoggedIn() && CLOUD && CLOUD.configured()) {
+      const call = adding ? CLOUD.addFavorite(String(code)) : CLOUD.removeFavorite(String(code));
+      Promise.resolve(call).catch((error) => {
+        console.warn('[GALAX] Favoritos en la nube:', error.message);
+        toast('Se guardó en este dispositivo. No se pudo sincronizar con la nube.', 'info');
+      });
+    }
+    toast(adding ? 'Agregado a favoritos.' : 'Retirado de favoritos.', adding ? 'success' : 'info');
+  }
+  function refreshFavButtons() {
+    $$('[data-fav]').forEach((btn) => {
+      const code = btn.getAttribute('data-fav');
+      const active = isFavorite(code);
+      btn.classList.toggle('is-fav', active);
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+      btn.setAttribute('aria-label', active ? 'Quitar de favoritos' : 'Agregar a favoritos');
+      btn.title = active ? 'Quitar de favoritos' : 'Agregar a favoritos';
+    });
+  }
+  function updateBadges() {
+    const count = cartCount();
+    $$('[data-cart-count]').forEach((el) => { el.textContent = String(count); el.classList.toggle('is-empty', count === 0); });
+    $$('[data-fav-count]').forEach((el) => { el.textContent = String(state.favorites.length); el.classList.toggle('is-empty', state.favorites.length === 0); });
+  }
+  async function pushCloudCart() {
+    if (!isLoggedIn() || !CLOUD || !CLOUD.configured()) return;
+    try { await CLOUD.pushCart(state.cart.map((x) => ({ code: x.code, qty: x.qty }))); }
+    catch (error) { console.warn('[GALAX] Carrito en la nube:', error.message); }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Búsqueda local                                                     */
+  /* ------------------------------------------------------------------ */
+  function localSearch(query, options) {
+    const opts = options || {};
+    const q = normalize(query);
+    const tokens = q.split(/\s+/).filter(Boolean);
+    let list = state.products.filter((p) => p.published);
+    if (opts.category) list = list.filter((p) => p.category === opts.category);
+    if (opts.brand) list = list.filter((p) => p.brand === opts.brand);
+    if (opts.min != null && opts.min !== '') list = list.filter((p) => p.price >= Number(opts.min));
+    if (opts.max != null && opts.max !== '') list = list.filter((p) => p.price <= Number(opts.max));
+    if (opts.inStock) list = list.filter((p) => p.stock > 0);
+    if (tokens.length) {
+      list = list.filter((p) => tokens.every((token) => p.searchBlob.includes(token)));
+    }
+    const sort = opts.sort || 'relevance';
+    if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+    else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+    else if (sort === 'name') list.sort((a, b) => normalize(a.name).localeCompare(normalize(b.name), 'es'));
+    else if (sort === 'stock') list.sort((a, b) => b.stock - a.stock);
+    else if (sort === 'newest') list.sort((a, b) => Number(b.isNew) - Number(a.isNew) || b.id - a.id);
+    else {
+      list.sort((a, b) => {
+        const score = (p) => {
+          let n = 0;
+          if (normalize(p.code) === q) n += 60;
+          if (normalize(p.name) === q) n += 50;
+          if (normalize(p.name).includes(q)) n += 18;
+          if (normalize(p.model).includes(q)) n += 14;
+          if (normalize(p.brand) === q) n += 10;
+          if (p.featured) n += 4;
+          if (p.stock > 0) n += 3;
+          return n;
+        };
+        return score(b) - score(a) || a.price - b.price;
+      });
+    }
+    return list;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Enrutado                                                           */
+  /* ------------------------------------------------------------------ */
+  const ROUTE_ALIASES = {
+    '': 'inicio', inicio: 'inicio', home: 'inicio',
+    catalogo: 'catalogo', tienda: 'catalogo',
+    buscar: 'buscar', producto: 'producto', product: 'producto',
+    carrito: 'carrito', checkout: 'checkout',
+    favoritos: 'favoritos', cuenta: 'cuenta', login: 'login', 'iniciar-sesion': 'login',
+    'crear-cuenta': 'registro', registro: 'registro', recuperar: 'recuperar',
+    pedidos: 'pedidos', pedido: 'pedido', pagos: 'pagos', 'metodos-de-pago': 'pagos',
+    servicios: 'servicios', 'servicios-tecnicos': 'servicios', contacto: 'contacto',
+    acerca: 'acerca', nosotros: 'acerca', terminos: 'terminos', privacidad: 'privacidad',
+    devoluciones: 'devoluciones', envios: 'envios', cookies: 'cookies', soporte: 'soporte',
+    admin: 'admin'
+  };
+  const ROUTE_TITLES = {
+    inicio: 'Inicio', catalogo: 'Catálogo', buscar: 'Buscar productos', carrito: 'Carrito de compras',
+    checkout: 'Finalizar compra', favoritos: 'Favoritos', cuenta: 'Mi cuenta', login: 'Iniciar sesión',
+    registro: 'Crear cuenta', recuperar: 'Recuperar contraseña', pedidos: 'Mis pedidos', pedido: 'Detalle del pedido',
+    pagos: 'Métodos de pago', servicios: 'Servicios técnicos', contacto: 'Contacto', acerca: 'Acerca de GALAX PC REPAIR',
+    terminos: 'Términos y condiciones', privacidad: 'Política de privacidad', devoluciones: 'Cambios y devoluciones',
+    envios: 'Política de envíos', cookies: 'Política de cookies', soporte: 'Soporte', admin: 'Panel administrativo', producto: 'Producto'
+  };
+
+  function parseRoute() {
+    const raw = location.hash.replace(/^#\/?/, '');
+    const split = raw.split('?');
+    const path = split[0] || '';
+    const params = new URLSearchParams(split.slice(1).join('?') || '');
+    const parts = path.split('/').filter(Boolean);
+    const key = parts[0] || '';
+    const name = ROUTE_ALIASES[key] || 'inicio';
+    if (name === 'producto') return { name: 'producto', code: decodeURIComponent(parts[1] || ''), params, path: raw };
+    if (name === 'pedido') return { name: 'pedido', code: decodeURIComponent(parts[1] || ''), params, path: raw };
+    return { name, params, path: raw, sub: parts[1] || '' };
+  }
+  function navigate(path) {
+    const next = '#/' + String(path || 'inicio').replace(/^#?\/?/, '');
+    if (location.hash === next) { renderRoute(); return; }
+    location.hash = next;
+  }
+  function routeLink(path, label, cls, attrs) {
+    return '<a href="#/' + esc(path) + '" class="' + (cls || '') + '" ' + (attrs || '') + '>' + label + '</a>';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Shell: menú, pie y utilidades visuales                             */
+  /* ------------------------------------------------------------------ */
+  function brand() { return (state.content && state.content.brand) || FALLBACK_CONTENT.brand; }
+  function homeContent() { return (state.content && state.content.home) || FALLBACK_CONTENT.home; }
+  function logoPath() { return '../assets/img/galax-wolf.svg'; }
+
+  function renderMenu() {
+    const host = $('#menuOverlay');
+    if (!host) return;
+    const userLine = state.user
+      ? '<button type="button" class="gx-menu-link" data-action="logout">' + icon('logout') + 'Cerrar sesión<span class="gx-menu-badge">' + esc(state.user.email || '') + '</span></button>'
+      : '<a class="gx-menu-link" href="#/login">' + icon('user') + 'Iniciar sesión</a><a class="gx-menu-link" href="#/registro">' + icon('user') + 'Crear cuenta</a>';
+    const adminLink = state.isAdmin ? '<a class="gx-menu-link" href="#/admin">' + icon('lock') + 'Panel administrativo<span class="gx-menu-badge">Admin</span></a>' : '';
+    host.innerHTML =
+      '<div class="gx-menu-card" role="dialog" aria-modal="true" aria-labelledby="menuTitle">' +
+        '<div class="gx-menu-head"><div><h2 id="menuTitle">Menú de GALAX PC REPAIR</h2><p>Tienda, cuenta, servicio técnico y políticas en un solo lugar.</p></div><button type="button" class="gx-icon-btn" data-menu-close aria-label="Cerrar menú">' + icon('close') + '</button></div>' +
+        '<div class="gx-menu-grid">' +
+          '<div class="gx-menu-section"><h3>Tienda</h3>' +
+            '<a class="gx-menu-link" href="#/inicio">' + icon('home') + 'Inicio</a>' +
+            '<a class="gx-menu-link" href="#/catalogo">' + icon('grid') + 'Catálogo<span class="gx-menu-badge">' + state.products.length + '</span></a>' +
+            '<button type="button" class="gx-menu-link" data-search-open>' + icon('search') + 'Buscar productos</button>' +
+            '<a class="gx-menu-link" href="#/carrito">' + icon('cart') + 'Carrito de compras<span class="gx-menu-badge" data-cart-count>0</span></a>' +
+            '<a class="gx-menu-link" href="#/favoritos">' + icon('heart') + 'Favoritos<span class="gx-menu-badge" data-fav-count>0</span></a>' +
+          '</div>' +
+          '<div class="gx-menu-section"><h3>Tu cuenta</h3>' +
+            '<a class="gx-menu-link" href="#/cuenta">' + icon('user') + 'Mi cuenta</a>' +
+            '<a class="gx-menu-link" href="#/registro">' + icon('user') + 'Crear cuenta</a>' +
+            '<a class="gx-menu-link" href="#/login">' + icon('lock') + 'Iniciar sesión</a>' +
+            '<a class="gx-menu-link" href="#/pedidos">' + icon('receipt') + 'Mis pedidos</a>' +
+            userLine + adminLink +
+          '</div>' +
+          '<div class="gx-menu-section"><h3>Información</h3>' +
+            '<a class="gx-menu-link" href="#/pagos">' + icon('creditCard') + 'Métodos de pago</a>' +
+            '<a class="gx-menu-link" href="#/servicios">' + icon('wrench') + 'Servicios técnicos</a>' +
+            '<a class="gx-menu-link" href="#/contacto">' + icon('phone') + 'Contacto</a>' +
+            '<a class="gx-menu-link" href="#/acerca">' + icon('store') + 'Acerca de GALAX PC REPAIR</a>' +
+            '<a class="gx-menu-link" href="#/soporte">' + icon('chat') + 'Soporte</a>' +
+          '</div>' +
+          '<div class="gx-menu-section"><h3>Políticas</h3>' +
+            '<a class="gx-menu-link" href="#/terminos">' + icon('receipt') + 'Términos y condiciones</a>' +
+            '<a class="gx-menu-link" href="#/privacidad">' + icon('shield') + 'Política de privacidad</a>' +
+            '<a class="gx-menu-link" href="#/devoluciones">' + icon('refresh') + 'Cambios y devoluciones</a>' +
+            '<a class="gx-menu-link" href="#/envios">' + icon('truck') + 'Política de envíos</a>' +
+            '<a class="gx-menu-link" href="#/cookies">' + icon('info') + 'Cookies</a>' +
+          '</div>' +
+          '<div class="gx-menu-contact">' +
+            '<strong>¿Necesitas ayuda ahora?</strong><p>El grupo oficial de WhatsApp está fuera del menú, siempre visible. Airi también puede ayudarte con el catálogo real.</p>' +
+            '<div class="gx-flex gx-wrap"><a class="btn btn-primary btn-sm" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Grupo oficial</a><button type="button" class="btn btn-ghost btn-sm" data-airi-open>' + icon('sparkles', 'icon-sm') + 'Hablar con Airi</button></div>' +
+          '</div>' +
+          '<div class="gx-menu-section"><h3>Preferencias</h3><div class="gx-menu-settings">' +
+            '<label class="gx-switch"><span>Efectos festivos</span><input type="checkbox" data-setting="effects" ' + (state.settings.effects ? 'checked' : '') + '></label>' +
+            '<label class="gx-switch"><span>Reducir movimiento</span><input type="checkbox" data-setting="motion" ' + (state.settings.motion ? 'checked' : '') + '></label>' +
+            '<button type="button" class="gx-menu-link" data-cookie-config>' + icon('settings') + 'Configurar cookies</button>' +
+            '<a class="gx-menu-link" href="#/soporte">' + icon('info') + 'Ayuda y soporte</a>' +
+          '</div></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderFooter() {
+    const host = $('#site-footer');
+    if (!host) return;
+    const b = brand();
+    const cats = state.categories.map((c) => '<a href="#/catalogo?cat=' + encodeURIComponent(c.slug) + '">' + esc(c.name) + ' <span class="gx-muted">(' + c.count + ')</span></a>').join('');
+    host.innerHTML =
+      '<footer class="gx-footer"><div class="container">' +
+        '<div class="gx-footer-grid">' +
+          '<div><div class="gx-footer-brand"><img src="' + attr(logoPath()) + '" alt="Logo GALAX PC REPAIR" width="40" height="40"><strong>GALAX PC REPAIR</strong></div>' +
+            '<p class="gx-tiny gx-muted" style="line-height:1.6;max-width:340px">' + esc(b.description || '') + '</p>' +
+            '<div class="gx-payment-chips"><span>Yape</span><span>Plin</span><span>Transferencia</span><span>Tarjeta*</span></div>' +
+            '<p class="gx-tiny gx-muted" style="margin-top:7px">*Tarjeta sujeta a habilitación de la pasarela oficial. El recibo PNG es un comprobante interno, no una factura SUNAT.</p>' +
+          '</div>' +
+          '<div><h3>Catálogo</h3>' + cats + '<a href="#/catalogo">Ver todo</a></div>' +
+          '<div><h3>GALAX</h3><a href="#/acerca">Acerca de</a><a href="#/servicios">Servicios técnicos</a><a href="#/contacto">Contacto</a><a href="#/cuenta">Mi cuenta</a><a href="#/favoritos">Favoritos</a><a href="#/pedidos">Mis pedidos</a></div>' +
+          '<div><h3>Atención</h3><a href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Grupo oficial de WhatsApp</a><span>' + icon('clock', 'icon-sm') + ' ' + esc(b.hours || 'Atención online') + '</span><span>' + icon('mapPin', 'icon-sm') + ' ' + esc(b.location || 'Lima, Perú') + '</span><a href="' + attr(b.github || 'https://github.com/GalanESPACIAL/GALAX-PC-REPAIR') + '" target="_blank" rel="noopener">' + icon('github', 'icon-sm') + 'Repositorio oficial</a>' +
+            '<div class="gx-flex gx-wrap" style="margin-top:8px"><a class="btn btn-soft btn-sm" href="#/contacto">' + icon('mail', 'icon-sm') + 'Contacto</a><a class="btn btn-ghost btn-sm" href="#/soporte">' + icon('chat', 'icon-sm') + 'Soporte</a></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="gx-footer-bottom"><span>© ' + new Date().getFullYear() + ' GALAX PC REPAIR. Precios en soles peruanos (PEN). Imágenes referenciales señaladas como tales.</span><span><a href="#/terminos">Términos</a> · <a href="#/privacidad">Privacidad</a> · <a href="#/cookies">Cookies</a> · <a href="#/devoluciones">Devoluciones</a></span></div>' +
+      '</div></footer>';
+  }
+
+  function setDocumentTitle(name) {
+    const title = ROUTE_TITLES[name] || 'Tienda';
+    document.title = title + ' — GALAX PC REPAIR';
+  }
+
+  function renderView(html, after) {
+    const app = $('#app');
+    if (!app) return;
+    app.className = 'gx-view is-active';
+    app.innerHTML = html;
+    updateBadges();
+    refreshFavButtons();
+    if (typeof after === 'function') after();
+  }
+
+  function imageFallback(p) {
+    const map = { laptops: 'laptop', computadoras: 'desktop', monitores: 'monitor', componentes: 'components', perifericos: 'peripherals', redes: 'network', accesorios: 'accessories' };
+    return '../assets/img/placeholders/' + (map[p && p.category] || 'laptop') + '.svg';
+  }
+
+  function productCard(p) {
+    if (!p) return '';
+    const stock = stockInfo(p);
+    const active = isFavorite(p.code);
+    const specs = productSpecs(p);
+    const compare = p.compareAt ? '<del>' + money(p.compareAt) + '</del>' : '';
+    const photoBadge = p.imageKind === 'foto' ? 'Foto real' : 'Imagen referencial';
+    const photoClass = p.imageKind === 'foto' ? 'badge-green' : '';
+    const disabled = !p.available;
+    return '<article class="product-card gx-product-card" data-code="' + attr(p.code) + '">' +
+      '<div class="product-media">' +
+        '<button type="button" class="gx-media-open" data-open-product="' + attr(p.code) + '" aria-label="Ver ficha de ' + attr(p.name) + '">' +
+          '<img src="' + attr(productImage(p)) + '" alt="' + attr(p.name) + '" loading="lazy" width="600" height="500" onerror="this.onerror=null;this.src=\'' + attr(imageFallback(p)) + '\'">' +
+        '</button>' +
+        '<div class="gx-media-badges">' +
+          '<button type="button" class="gx-media-btn" data-open-product="' + attr(p.code) + '" title="' + p.images.length + ' imagen(es) disponible(s)" aria-label="Ver ' + p.images.length + ' imágenes">' + icon('camera') + '<span>' + p.images.length + '</span></button>' +
+          (p.video ? '<button type="button" class="gx-media-btn gx-video-btn" data-open-product="' + attr(p.code) + '" data-media="video" title="Ver video del producto" aria-label="Ver video">' + icon('video') + '<span>Video</span></button>' : '') +
+        '</div>' +
+        '<button type="button" class="gx-fav-btn ' + (active ? 'is-fav' : '') + '" data-fav="' + attr(p.code) + '" aria-pressed="' + active + '" aria-label="' + (active ? 'Quitar de favoritos' : 'Agregar a favoritos') + '" title="' + (active ? 'Quitar de favoritos' : 'Agregar a favoritos') + '">' + icon('heart') + '</button>' +
+      '</div>' +
+      '<div class="product-body">' +
+        '<div class="gx-brand-line">' + esc(p.brand || 'GALAX') + ' · ' + esc(p.categoryName || categoryName(p.category)) + '</div>' +
+        '<h3 class="product-title"><button type="button" data-open-product="' + attr(p.code) + '">' + esc(p.name) + '</button></h3>' +
+        '<div class="gx-spec-line">' + esc(specs.join(' · ') || p.specText || 'Consulta especificaciones con el equipo.') + '</div>' +
+        '<div class="gx-price-row"><div class="price"><small>Precio</small><strong>' + money(p.price) + '</strong>' + compare + '</div><span class="gx-stock ' + stock.cls + '">' + esc(stock.text) + '</span></div>' +
+        '<div class="gx-badge-row"><span class="badge ' + photoClass + '">' + photoBadge + '</span>' + (p.isNew ? '<span class="badge badge-cyan">Nuevo</span>' : '') + (p.featured ? '<span class="badge badge-violet">Destacado</span>' : '') + '</div>' +
+        '<div class="gx-card-actions"><button type="button" class="btn btn-primary btn-sm" data-add="' + attr(p.code) + '" ' + (disabled ? 'disabled' : '') + '>' + icon('cart', 'icon-sm') + (disabled ? 'Agotado' : 'Añadir') + '</button><button type="button" class="btn btn-ghost btn-sm" data-open-product="' + attr(p.code) + '">Ver ficha</button></div>' +
+      '</div></article>';
+  }
+
+  function productGrid(list, extraClass) {
+    if (!list || !list.length) return '';
+    return '<div class="gx-product-grid ' + (extraClass || '') + '">' + list.map(productCard).join('') + '</div>';
+  }
+
+  function featuredProducts(limit) {
+    const chosen = [];
+    const seen = new Set();
+    state.products.filter((p) => p.featured && p.available).forEach((p) => { if (chosen.length < limit && !seen.has(p.code)) { chosen.push(p); seen.add(p.code); } });
+    state.products.filter((p) => p.available).forEach((p) => { if (chosen.length < limit && !seen.has(p.code)) { chosen.push(p); seen.add(p.code); } });
+    return chosen;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Portada                                                            */
+  /* ------------------------------------------------------------------ */
+  const ADS = [
+    {
+      type: 'image', src: './anuncio/anuncio_trajeta grafica oferta.jpeg',
+      eyebrow: 'Campaña real', title: 'Componentes y equipos para tu setup',
+      text: 'Revisa el catálogo con precios y stock registrados. Consulta disponibilidad antes de comprar.',
+      cta: 'Ver catálogo', url: '#/catalogo?cat=componentes'
+    },
+    {
+      type: 'image', src: './anuncio/image_empresa con el video.jpg',
+      eyebrow: 'GALAX PC REPAIR', title: 'Tienda, taller y soporte técnico',
+      text: 'Venta de equipos, reparación y asistencia. La identidad del proyecto se conserva.',
+      cta: 'Conocer la tienda', url: '#/acerca'
+    },
+    {
+      type: 'video', src: './video de anuncio/video d_anuncio-acerca de.mp4', poster: '../assets/img/optimized/promo.jpg',
+      eyebrow: 'Video del proyecto', title: 'Conoce GALAX PC REPAIR',
+      text: 'Material audiovisual real del proyecto. No reemplazamos tus anuncios.',
+      cta: 'Servicios técnicos', url: '#/servicios'
+    },
+    {
+      type: 'video', src: './producto/Laptop/Laptop-HP-Pavilion-15/Laptop-HP-Pavilion-15_video01.mp4', poster: '../assets/img/optimized/laptop-hp.jpg',
+      eyebrow: 'Producto real', title: 'HP Pavilion 15',
+      text: 'Video del equipo documentado. Precio y stock en la ficha del catálogo.',
+      cta: 'Ver producto', url: '#/producto/PC-001'
+    }
+  ];
+
+  function adSlides() {
+    return ADS.map((ad, index) => {
+      const media = ad.type === 'video'
+        ? '<video src="' + attr(fixPath(ad.src)) + '" poster="' + attr(ad.poster || '') + '" controls muted playsinline preload="metadata" data-ad-video="' + index + '"></video>'
+        : '<img src="' + attr(fixPath(ad.src)) + '" alt="' + attr(ad.title) + '" loading="' + (index === 0 ? 'eager' : 'lazy') + '">';
+      return '<div class="gx-ad-slide" data-ad-slide="' + index + '">' + media +
+        '<div class="gx-ad-copy"><span class="eyebrow">' + esc(ad.eyebrow) + '</span><h3>' + esc(ad.title) + '</h3><p>' + esc(ad.text) + '</p><a class="btn btn-primary btn-sm" href="' + attr(ad.url) + '">' + esc(ad.cta) + ' ' + icon('arrowRight', 'icon-sm') + '</a></div></div>';
+    }).join('');
+  }
+
+  function renderHome() {
+    const home = homeContent();
+    const meta = catalogMeta();
+    const cats = state.categories;
+    const featured = featuredProducts(8);
+    const realPhotos = state.products.filter((p) => p.imageKind === 'foto').slice(0, 4);
+    const showcaseRaw = state.catalog && state.catalog.showcase && state.catalog.showcase[0];
+    const services = (state.content.services || []).slice(0, 6);
+    const faq = (state.content.faq || []).slice(0, 6);
+    const b = brand();
+    const showcase = showcaseRaw ? {
+      name: showcaseRaw.name,
+      brand: showcaseRaw.brand,
+      description: showcaseRaw.description,
+      images: (showcaseRaw.images || []).map(fixPath),
+      video: fixPath(showcaseRaw.video || ''),
+      specs: showcaseRaw.specs || []
+    } : null;
+    const heroImage = fixPath('../assets/img/store/galax-store.jpg');
+    const airiImage = fixPath('../assets/img/optimized/airi.jpg');
+    const aboutImage = fixPath((state.content.about && state.content.about.image) || '../assets/img/store/galax-store.jpg');
+    renderView(
+      '<section class="gx-home-hero"><div class="container"><div class="gx-hero-grid">' +
+        '<div class="gx-hero-copy"><span class="eyebrow">' + esc(home.kicker || 'Venta · Reparación · Asistencia') + '</span>' +
+          '<h1>' + esc(home.title || 'Tecnología que') + ' <span>' + esc(home.highlight || 'sí funciona') + '</span></h1>' +
+          '<p>' + esc(home.text || '') + '</p>' +
+          '<div class="gx-hero-actions"><a class="btn btn-primary btn-lg" href="#/catalogo">' + icon('grid', 'icon-sm') + esc(home.primaryText || 'Explorar catálogo') + '</a><a class="btn btn-ghost btn-lg" href="#/servicios">' + icon('wrench', 'icon-sm') + esc(home.secondaryText || 'Servicio técnico') + '</a></div>' +
+          '<div class="gx-hero-stats"><div class="gx-hero-stat"><strong>' + meta.productCount + '</strong><span>productos con stock registrado</span></div><div class="gx-hero-stat"><strong>' + meta.categoryCount + '</strong><span>categorías reales</span></div><div class="gx-hero-stat"><strong>' + money(meta.priceMin) + '</strong><span>precio mínimo del catálogo</span></div><div class="gx-hero-stat"><strong>Lima</strong><span>Perú · atención online</span></div></div>' +
+        '</div>' +
+        '<div class="gx-hero-media"><img src="' + attr(heroImage) + '" alt="Interior de la tienda y taller GALAX PC REPAIR" width="900" height="620"><div class="gx-hero-media-copy"><span class="badge badge-cyan">Tienda y taller</span><h2>' + esc(home.promoTitle || 'Equipos para trabajo, estudio y gaming') + '</h2><p>' + esc(home.promoText || '') + '</p><div class="gx-flex gx-wrap" style="margin-top:10px"><a class="btn btn-soft btn-sm" href="#/catalogo">Ver catálogo</a><a class="btn btn-ghost btn-sm" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Grupo oficial</a></div></div></div>' +
+      '</div></div></section>' +
+      '<div class="container"><div class="gx-ads" id="gxAds" aria-label="Anuncios de GALAX PC REPAIR"><div class="gx-ad-viewport"><div class="gx-ad-track" data-ad-track>' + adSlides() + '</div></div>' +
+        '<div class="gx-ad-controls"><button type="button" data-ad-prev aria-label="Anuncio anterior">' + icon('chevronLeft') + '</button><button type="button" data-ad-pause aria-label="Pausar anuncios" aria-pressed="false">' + icon('pause') + '</button><button type="button" data-ad-next aria-label="Anuncio siguiente">' + icon('chevronRight') + '</button></div>' +
+        '<div class="gx-ad-dots" data-ad-dots>' + ADS.map((ad, i) => '<button type="button" data-ad-dot="' + i + '" class="' + (i === 0 ? 'is-active' : '') + '" aria-label="Ir al anuncio ' + (i + 1) + '"></button>').join('') + '</div>' +
+      '</div>' +
+      '<div class="gx-section-tight"><div class="gx-trust-grid">' +
+        '<div class="gx-trust-item">' + icon('truck') + '<div><strong>Envíos coordinados</strong><span>Lima y provincias · costo según destino</span></div></div>' +
+        '<div class="gx-trust-item">' + icon('shield') + '<div><strong>Stock y precio validados</strong><span>Catálogo real, sin inventar disponibilidad</span></div></div>' +
+        '<div class="gx-trust-item">' + icon('wrench') + '<div><strong>Servicio técnico</strong><span>Diagnóstico, reparación y mantenimiento</span></div></div>' +
+        '<div class="gx-trust-item">' + icon('whatsapp') + '<div><strong>Grupo oficial</strong><span>Atención y coordinación por WhatsApp</span></div></div>' +
+      '</div></div></div>' +
+      '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Catálogo real</span><h2>Compra por categoría</h2><p>' + meta.productCount + ' productos publicados con precio y stock registrados. Cada tarjeta indica si la imagen es real o referencial.</p></div><a class="gx-link-more" href="#/catalogo">Ver todo el catálogo ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
+        '<div class="gx-category-grid">' + cats.map((c) => '<a class="gx-cat-card" href="#/catalogo?cat=' + encodeURIComponent(c.slug) + '"><span class="gx-cat-count">' + c.count + '</span><span class="icon-wrap">' + icon(categoryIcon(c.slug)) + '</span><h3>' + esc(c.name) + '</h3><p>' + esc(c.blurb || 'Productos de la categoría ' + c.name) + '</p></a>').join('') + '</div></div></section>' +
+      '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Selección del catálogo</span><h2>Productos destacados</h2><p>Precios y stock tomados del inventario real. Las imágenes referenciales están señaladas; no se presentan como fotos del producto.</p></div><a class="gx-link-more" href="#/catalogo?sort=relevance">Explorar más ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
+        productGrid(featured, '') + '</div></section>' +
+      (realPhotos.length ? '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Material real</span><h2>Productos con foto real</h2><p>Solo los productos que tienen una fotografía real registrada en el proyecto muestran la etiqueta <strong>Foto real</strong>. Los demás usan una imagen referencial claramente identificada.</p></div></div>' + productGrid(realPhotos, '') + '</div></section>' : '') +
+      (showcase ? '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Documentado en el proyecto</span><h2>' + esc(showcase.name) + '</h2><p>' + esc(showcase.description) + '</p></div><button type="button" class="btn btn-soft btn-sm" data-open-showcase>' + icon('camera', 'icon-sm') + 'Ver fotos y video</button></div>' +
+        '<div class="gx-showcase-grid"><article class="gx-showcase-card"><div class="gx-showcase-media"><img src="' + attr(showcase.images[0] || '') + '" alt="' + attr(showcase.name) + '" loading="lazy"><div class="gx-media-badges"><span class="gx-media-btn">' + icon('camera') + '<span>' + showcase.images.length + '</span></span>' + (showcase.video ? '<span class="gx-media-btn gx-video-btn">' + icon('video') + '<span>Video</span></span>' : '') + '</div></div><div class="gx-showcase-body"><h3>' + esc(showcase.name) + '</h3><p>' + esc(showcase.brand || 'Samsung') + ' · ' + esc((showcase.specs || []).join(' · ')) + '</p><div class="gx-showcase-actions"><button type="button" class="btn btn-primary btn-sm" data-open-showcase>Ver ficha</button><a class="btn btn-ghost btn-sm" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">Consultar</a></div></div></article></div></div></section>' : '') +
+      '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Servicio técnico</span><h2>' + esc(home.servicesTitle || 'Servicio técnico con seguimiento') + '</h2><p>' + esc(home.servicesText || '') + '</p></div><a class="gx-link-more" href="#/servicios">Ver servicios ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
+        '<div class="gx-service-grid">' + services.map((s) => '<article class="gx-service-card"><span class="icon-wrap">' + icon(serviceIcon(s)) + '</span><h3>' + esc(s.name) + '</h3><p>' + esc(s.description) + '</p><a class="btn btn-ghost btn-sm" href="#/servicios">Solicitar información ' + icon('arrowRight', 'icon-sm') + '</a></article>').join('') + '</div></div></section>' +
+      '<section class="gx-section"><div class="container"><div class="gx-airi-band"><img src="' + attr(airiImage) + '" alt="Airi, asistente de GALAX PC REPAIR" loading="lazy"><div class="gx-airi-band-copy"><span class="eyebrow">Asistente del catálogo</span><h2>Habla con Airi</h2><p>Airi conserva su identidad y su cuerpo 3D. Consulta productos reales, precios y stock. Si no encuentra una coincidencia, lo dice y te deriva al grupo oficial. No inventa productos ni pagos.</p><div class="gx-airi-prompts"><button type="button" data-airi-ask="laptop para estudiar hasta 3500">Laptop para estudiar</button><button type="button" data-airi-ask="computadora gaming">Computadora gaming</button><button type="button" data-airi-ask="envíos y recojo">Envíos y recojo</button><button type="button" data-airi-ask="servicio técnico">Servicio técnico</button></div><div class="gx-flex gx-wrap"><button type="button" class="btn btn-violet" data-airi-open>' + icon('sparkles', 'icon-sm') + 'Abrir chat de Airi</button><a class="btn btn-ghost" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Grupo oficial</a></div></div></div></div></section>' +
+      '<section class="gx-section gx-section-band"><div class="container"><div class="gx-contact-grid"><div><span class="eyebrow">Identidad y taller</span><h2 style="font-size:clamp(1.5rem,2.6vw,2.2rem);margin:6px 0 8px">' + esc((state.content.about && state.content.about.title) || home.aboutTitle) + '</h2><p class="gx-muted" style="font-size:.86rem;line-height:1.7">' + esc(home.aboutText || '') + '</p><div class="gx-flex gx-wrap" style="margin-top:14px"><a class="btn btn-primary btn-sm" href="#/acerca">Acerca de GALAX</a><a class="btn btn-ghost btn-sm" href="#/contacto">Contacto y horarios</a></div></div><div class="gx-showcase-card"><div class="gx-showcase-media"><img src="' + attr(aboutImage) + '" alt="Tienda y taller GALAX PC REPAIR" loading="lazy"></div></div></div></div></section>' +
+      '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Antes de comprar</span><h2>Preguntas frecuentes</h2><p>Respuestas basadas en la operación real del proyecto y en las políticas publicadas.</p></div><a class="gx-link-more" href="#/soporte">Centro de soporte ' + icon('arrowRight', 'icon-sm') + '</a></div><div class="gx-faq-list">' + faq.map((f) => '<details class="gx-faq-item"><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>').join('') + '</div></div></section>' +
+      '<section class="gx-section gx-section-band"><div class="container" style="text-align:center"><span class="eyebrow">Siguiente paso</span><h2 style="font-size:clamp(1.5rem,3vw,2.4rem);margin:8px 0">¿Listo para tu próximo equipo?</h2><p class="gx-muted" style="max-width:640px;margin:0 auto 16px">Explora el catálogo real, guarda tus favoritos y consulta stock. Si necesitas una cotización o servicio técnico, usa el grupo oficial de WhatsApp.</p><div class="gx-flex gx-center gx-wrap"><a class="btn btn-primary btn-lg" href="#/catalogo">' + icon('grid', 'icon-sm') + 'Explorar catálogo</a><a class="btn btn-ghost btn-lg" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Grupo oficial</a></div></div></section>',
+      initAds
+    );
+  }
+
+  function categoryIcon(slug) {
+    const map = { laptops: 'laptop', computadoras: 'desktop', monitores: 'monitor', componentes: 'cpu', perifericos: 'keyboard', redes: 'wifi', accesorios: 'headphones' };
+    return map[slug] || 'box';
+  }
+  function serviceIcon(service) {
+    const name = normalize((service && service.name) || '');
+    if (name.includes('micro')) return 'cpu';
+    if (name.includes('red')) return 'wifi';
+    if (name.includes('diagn')) return 'shield';
+    if (name.includes('manten')) return 'settings';
+    if (name.includes('formateo') || name.includes('instal')) return 'desktop';
+    return 'wrench';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Anuncios                                                           */
+  /* ------------------------------------------------------------------ */
+  function initAds() {
+    const root = $('#gxAds');
+    if (!root) return;
+    const track = $('[data-ad-track]', root);
+    if (!track) return;
+    state.ads.index = 0;
+    state.ads.paused = false;
+    state.ads.ready = true;
+    setAd(0, false);
+    root.addEventListener('click', (event) => {
+      const prev = event.target.closest('[data-ad-prev]');
+      const next = event.target.closest('[data-ad-next]');
+      const pause = event.target.closest('[data-ad-pause]');
+      const dot = event.target.closest('[data-ad-dot]');
+      if (prev) { event.preventDefault(); setAd(state.ads.index - 1); }
+      if (next) { event.preventDefault(); setAd(state.ads.index + 1); }
+      if (dot) { event.preventDefault(); setAd(Number(dot.getAttribute('data-ad-dot'))); }
+      if (pause) { event.preventDefault(); toggleAds(); }
+    });
+    $$('[data-ad-video]', root).forEach((video) => {
+      video.addEventListener('play', () => stopAds());
+      video.addEventListener('pause', () => { if (!state.ads.paused && !document.hidden) startAds(); });
+      video.addEventListener('ended', () => { if (!state.ads.paused) startAds(); });
+    });
+    startAds();
+  }
+  function setAd(index, userAction) {
+    const root = $('#gxAds');
+    if (!root) return;
+    const slides = $$('.gx-ad-slide', root);
+    if (!slides.length) return;
+    const total = slides.length;
+    const next = ((Number(index) || 0) % total + total) % total;
+    state.ads.index = next;
+    const track = $('[data-ad-track]', root);
+    if (track) track.style.transform = 'translateX(-' + (next * 100) + '%)';
+    $$('[data-ad-dot]', root).forEach((dot, i) => dot.classList.toggle('is-active', i === next));
+    $$('[data-ad-video]', root).forEach((video) => { if (Number(video.getAttribute('data-ad-video')) !== next) { try { video.pause(); } catch {} } });
+    const current = slides[next];
+    const video = current && current.querySelector('video');
+    if (video) stopAds();
+    else if (userAction || state.ads.ready) startAds();
+  }
+  function startAds() {
+    stopAds();
+    if (!state.ads.ready || state.ads.paused) return;
+    if (!state.settings.motion || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const root = $('#gxAds');
+    if (!root) return;
+    const current = $$('.gx-ad-slide', root)[state.ads.index];
+    if (current && current.querySelector('video')) return;
+    state.ads.timer = setInterval(() => setAd(state.ads.index + 1), 6500);
+  }
+  function stopAds() {
+    if (state.ads.timer) { clearInterval(state.ads.timer); state.ads.timer = null; }
+  }
+  function toggleAds() {
+    state.ads.paused = !state.ads.paused;
+    const btn = $('[data-ad-pause]');
+    if (btn) {
+      btn.innerHTML = icon(state.ads.paused ? 'play' : 'pause');
+      btn.setAttribute('aria-pressed', String(state.ads.paused));
+      btn.setAttribute('aria-label', state.ads.paused ? 'Reanudar anuncios' : 'Pausar anuncios');
+    }
+    if (state.ads.paused) stopAds();
+    else startAds();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Ficha de showcase (material real, no producto inventado)           */
+  /* ------------------------------------------------------------------ */
+  function openShowcase() {
+    const raw = state.catalog && state.catalog.showcase && state.catalog.showcase[0];
+    if (!raw) { toast('No hay material de showcase disponible.', 'info'); return; }
+    const images = (raw.images || []).map(fixPath);
+    const video = fixPath(raw.video || '');
+    const media = images[0] ? '<img src="' + attr(images[0]) + '" alt="' + attr(raw.name) + '">' : '';
+    const thumbs = images.map((src, i) => '<button type="button" data-showcase-media="' + i + '"><img src="' + attr(src) + '" alt=""></button>').join('') + (video ? '<button type="button" data-showcase-media="video">' + icon('video') + '</button>' : '');
+    openModal(
+      '<div class="modal gx-product-modal" role="dialog" aria-modal="true" aria-labelledby="showcaseTitle"><div class="backdrop is-open" data-close-modal></div><div class="modal-card"><button type="button" class="icon-btn modal-close" data-close-modal aria-label="Cerrar">' + icon('close') + '</button>' +
+        '<div class="gx-product-layout"><div class="gx-product-gallery"><div class="gx-gallery-main" id="showcaseMain">' + media + '</div><div class="gx-gallery-thumbs">' + thumbs + '</div></div>' +
+        '<div class="gx-product-info"><span class="gx-brand-line">Material real del proyecto</span><h2 id="showcaseTitle">' + esc(raw.name) + '</h2><p class="gx-product-desc">' + esc(raw.description || '') + '</p><div class="gx-product-price-row"><div><span class="gx-muted gx-tiny">Precio y stock</span><strong style="display:block;font-size:1.05rem">Se confirman por WhatsApp</strong></div><span class="badge badge-amber">No publicado como producto</span></div>' +
+          '<div class="gx-spec-table">' + (raw.specs || []).map((s) => '<div class="gx-spec-row"><span>Característica</span><strong>' + esc(s) + '</strong></div>').join('') + '</div>' +
+          '<p class="gx-product-note">Este material documenta un equipo real del proyecto, pero no se publica como producto con precio o stock inventado. Consulta disponibilidad con el equipo.</p>' +
+          '<div class="gx-product-buy"><a class="btn btn-primary" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Consultar por WhatsApp</a><button type="button" class="btn btn-ghost" data-close-modal>Volver</button></div>' +
+        '</div></div></div></div>'
+    );
+    const main = $('#showcaseMain');
+    $$('[data-showcase-media]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const value = btn.getAttribute('data-showcase-media');
+        if (value === 'video' && video) main.innerHTML = '<video src="' + attr(video) + '" controls playsinline preload="metadata"></video>';
+        else if (images[Number(value)]) main.innerHTML = '<img src="' + attr(images[Number(value)]) + '" alt="' + attr(raw.name) + '">';
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Catálogo                                                           */
+  /* ------------------------------------------------------------------ */
+  function catalogStateFromParams(params) {
+    return {
+      q: params.get('q') || '',
+      category: params.get('cat') || '',
+      brand: params.get('brand') || '',
+      min: params.get('min') || '',
+      max: params.get('max') || '',
+      inStock: params.get('stock') === '1',
+      sort: params.get('sort') || 'relevance',
+      page: Math.max(1, Number(params.get('page')) || 1)
+    };
+  }
+  function catalogParamsFromState(filters, page) {
+    const params = new URLSearchParams();
+    if (filters.q) params.set('q', filters.q);
+    if (filters.category) params.set('cat', filters.category);
+    if (filters.brand) params.set('brand', filters.brand);
+    if (filters.min !== '' && filters.min != null) params.set('min', filters.min);
+    if (filters.max !== '' && filters.max != null) params.set('max', filters.max);
+    if (filters.inStock) params.set('stock', '1');
+    if (filters.sort && filters.sort !== 'relevance') params.set('sort', filters.sort);
+    if (page > 1) params.set('page', String(page));
+    const text = params.toString();
+    return text ? '?' + text : '';
+  }
+  function applyCatalogFilters(filters, page, push) {
+    const query = catalogParamsFromState(filters, page || 1);
+    const hash = '#/catalogo' + query;
+    if (push === false) history.replaceState(null, '', hash);
+    else location.hash = hash;
+  }
+
+  function filterOptions(selected, items, placeholder) {
+    return '<option value="">' + esc(placeholder) + '</option>' + items.map((item) => {
+      const value = typeof item === 'string' ? item : item.value;
+      const label = typeof item === 'string' ? item : item.label;
+      return '<option value="' + attr(value) + '"' + (String(selected) === String(value) ? ' selected' : '') + '>' + esc(label) + '</option>';
+    }).join('');
+  }
+
+  function filtersMarkup(filters, idPrefix) {
+    const prefix = idPrefix || 'cat';
+    return '<aside class="gx-filters" id="gxFilters" aria-label="Filtros de catálogo">' +
+      '<div class="gx-between"><h2>' + icon('filter') + 'Filtros</h2><button type="button" class="gx-icon-btn" data-filter-close aria-label="Cerrar filtros">' + icon('close') + '</button></div>' +
+      '<div class="gx-filter-group"><label for="' + prefix + 'Q">Buscar</label><input class="input" id="' + prefix + 'Q" type="search" data-filter="q" value="' + attr(filters.q || '') + '" placeholder="Marca, modelo o código" autocomplete="off"></div>' +
+      '<div class="gx-filter-group"><label for="' + prefix + 'Cat">Categoría</label><select class="select-full" id="' + prefix + 'Cat" data-filter="category">' + filterOptions(filters.category, state.categories.map((c) => ({ value: c.slug, label: c.name + ' (' + c.count + ')' })), 'Todas las categorías') + '</select></div>' +
+      '<div class="gx-filter-group"><label for="' + prefix + 'Brand">Marca</label><select class="select-full" id="' + prefix + 'Brand" data-filter="brand">' + filterOptions(filters.brand, state.brands.map((b) => ({ value: b.name, label: b.name + ' (' + b.count + ')' })), 'Todas las marcas') + '</select></div>' +
+      '<div class="gx-filter-group"><span class="gx-filter-label">Precio (S/)</span><div class="price-range"><input type="number" min="0" inputmode="numeric" data-filter="min" value="' + attr(filters.min || '') + '" placeholder="Mín." aria-label="Precio mínimo"><span>—</span><input type="number" min="0" inputmode="numeric" data-filter="max" value="' + attr(filters.max || '') + '" placeholder="Máx." aria-label="Precio máximo"></div></div>' +
+      '<label class="gx-filter-check"><input type="checkbox" data-filter="inStock"' + (filters.inStock ? ' checked' : '') + '> Solo con stock</label>' +
+      '<div class="gx-filter-group"><label for="' + prefix + 'Sort">Ordenar por</label><select class="select-full" id="' + prefix + 'Sort" data-filter="sort">' + filterOptions(filters.sort, [
+        { value: 'relevance', label: 'Relevancia' }, { value: 'price-asc', label: 'Menor precio' },
+        { value: 'price-desc', label: 'Mayor precio' }, { value: 'name', label: 'Nombre A-Z' },
+        { value: 'stock', label: 'Mayor stock' }, { value: 'newest', label: 'Novedades' }
+      ], 'Relevancia') + '</select></div>' +
+      '<div class="gx-filter-actions"><button type="button" class="btn btn-primary btn-sm" data-filter-apply>Ver resultados</button><button type="button" class="btn btn-ghost btn-sm" data-filter-reset>Limpiar</button></div>' +
+      '<p class="gx-tiny gx-muted" style="margin-top:9px">El catálogo local está verificado. Si Supabase está configurado, la paginación y el stock se validan en el servidor.</p>' +
+      '</aside>';
+  }
+
+  function paginationMarkup(page, totalPages) {
+    if (totalPages <= 1) return '';
+    const pages = [];
+    const push = (n) => { if (!pages.includes(n)) pages.push(n); };
+    push(1);
+    for (let n = page - 1; n <= page + 1; n++) if (n > 1 && n < totalPages) push(n);
+    push(totalPages);
+    pages.sort((a, b) => a - b);
+    let last = 0;
+    const buttons = pages.map((n) => {
+      const gap = n - last > 1 ? '<span class="gx-page-ellipsis">…</span>' : '';
+      last = n;
+      return gap + '<button type="button" class="gx-page-btn ' + (n === page ? 'is-active' : '') + '" data-page="' + n + '" aria-label="Página ' + n + '"' + (n === page ? ' aria-current="page"' : '') + '>' + n + '</button>';
+    }).join('');
+    return '<nav class="gx-pagination" aria-label="Paginación del catálogo">' +
+      '<button type="button" class="gx-page-btn" data-page="1" aria-label="Primera página"' + (page === 1 ? ' disabled' : '') + '>' + icon('chevronLeft') + icon('chevronLeft') + '</button>' +
+      '<button type="button" class="gx-page-btn" data-page="' + (page - 1) + '" aria-label="Página anterior"' + (page === 1 ? ' disabled' : '') + '>Anterior</button>' +
+      buttons +
+      '<button type="button" class="gx-page-btn" data-page="' + (page + 1) + '" aria-label="Página siguiente"' + (page === totalPages ? ' disabled' : '') + '>Siguiente</button>' +
+      '<button type="button" class="gx-page-btn" data-page="' + totalPages + '" aria-label="Última página"' + (page === totalPages ? ' disabled' : '') + '>' + icon('chevronRight') + icon('chevronRight') + '</button>' +
+      '<span class="gx-page-info">Página ' + page + ' de ' + totalPages + '</span></nav>';
+  }
+
+  function skeletonGrid(count) {
+    return '<div class="gx-skeleton-grid">' + Array.from({ length: count || 6 }).map(() => '<div class="gx-skeleton" style="height:290px"></div>').join('') + '</div>';
+  }
+
+  function catalogError(message) {
+    return '<div class="gx-state"><span class="icon-wrap">' + icon('alert') + '</span><h3>No se pudo cargar el catálogo</h3><p>' + esc(message || 'Error desconocido.') + '</p><button type="button" class="btn btn-primary btn-sm" data-reload-catalog>' + icon('refresh', 'icon-sm') + 'Reintentar</button></div>';
+  }
+
+  function renderCatalog() {
+    const params = state.route.params || new URLSearchParams();
+    const filters = catalogStateFromParams(params);
+    const page = filters.page;
+    const all = localSearch(filters.q, filters);
+    const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+    const safePage = clamp(page, 1, totalPages);
+    const items = all.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+    state.catalogFilters = filters;
+    state.catalog.page = safePage;
+    state.catalog.items = items;
+    state.catalog.total = all.length;
+    state.catalog.source = 'local';
+    state.catalog.error = null;
+    const meta = catalogMeta();
+    const activeCat = state.categories.find((c) => c.slug === filters.category);
+    const heading = activeCat ? activeCat.name : (filters.q ? 'Resultados para “' + filters.q + '”' : 'Catálogo completo');
+    const subtitle = activeCat ? activeCat.blurb : 'Precios y stock del inventario real. La disponibilidad se valida antes de confirmar el pedido.';
+    const chips = [];
+    if (filters.q) chips.push('<button type="button" class="badge badge-cyan" data-clear-filter="q">Búsqueda: ' + esc(filters.q) + ' ' + icon('close', 'icon-sm') + '</button>');
+    if (filters.category) chips.push('<button type="button" class="badge badge-violet" data-clear-filter="category">' + esc(categoryName(filters.category)) + ' ' + icon('close', 'icon-sm') + '</button>');
+    if (filters.brand) chips.push('<button type="button" class="badge badge-amber" data-clear-filter="brand">' + esc(filters.brand) + ' ' + icon('close', 'icon-sm') + '</button>');
+    if (filters.inStock) chips.push('<button type="button" class="badge badge-green" data-clear-filter="inStock">Solo con stock ' + icon('close', 'icon-sm') + '</button>');
+    if (filters.min !== '' || filters.max !== '') chips.push('<button type="button" class="badge badge-red" data-clear-filter="price">Precio ' + (filters.min || '0') + '–' + (filters.max || '∞') + ' ' + icon('close', 'icon-sm') + '</button>');
+
+    renderView(
+      '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs" aria-label="Ruta"><a href="#/inicio">Inicio</a><span>/</span><span>Catálogo</span></nav>' +
+        '<div class="gx-between gx-wrap"><div><h1>' + esc(heading) + '</h1><p>' + esc(subtitle) + '</p></div><div class="gx-flex gx-wrap"><button type="button" class="btn btn-soft btn-sm gx-filter-toggle" data-filter-open>' + icon('filter', 'icon-sm') + 'Filtros</button><a class="btn btn-ghost btn-sm" href="#/buscar">' + icon('search', 'icon-sm') + 'Búsqueda avanzada</a></div></div>' +
+        '<div class="gx-catalog-toolbar"><span class="gx-result-count"><strong>' + all.length + '</strong> producto(s) · página ' + safePage + ' de ' + totalPages + '</span><div class="gx-toolbar-actions">' +
+          (chips.length ? '<div class="gx-flex gx-wrap">' + chips.join('') + '</div>' : '') +
+          '<select class="select" data-catalog-sort aria-label="Ordenar catálogo">' + filterOptions(filters.sort, [
+            { value: 'relevance', label: 'Relevancia' }, { value: 'price-asc', label: 'Menor precio' },
+            { value: 'price-desc', label: 'Mayor precio' }, { value: 'name', label: 'Nombre A-Z' },
+            { value: 'stock', label: 'Mayor stock' }, { value: 'newest', label: 'Novedades' }
+          ], 'Relevancia') + '</select></div></div></div>' +
+        '<div class="gx-catalog-layout">' + filtersMarkup(filters, 'cat') +
+          '<div class="gx-catalog-main">' +
+            (items.length ? '<div class="gx-product-grid gx-catalog-grid">' + items.map(productCard).join('') + '</div>' : '<div class="gx-state"><span class="icon-wrap">' + icon('search') + '</span><h3>Sin resultados</h3><p>No encontramos productos con esos filtros. Prueba con otra categoría, marca o rango de precio.</p><button type="button" class="btn btn-primary btn-sm" data-filter-reset>Limpiar filtros</button></div>') +
+            paginationMarkup(safePage, totalPages) +
+          '</div>' +
+        '</div></div>',
+      function afterCatalog() {
+        const f = $('#gxFilters');
+        if (f) {
+          f.addEventListener('change', onFilterChange);
+          f.addEventListener('input', debounce(onFilterChange, 420));
+        }
+        $$('[data-catalog-sort]').forEach((select) => select.addEventListener('change', function () {
+          const next = Object.assign({}, state.catalogFilters, { sort: select.value });
+          applyCatalogFilters(next, 1);
+        }));
+        $$('[data-page]').forEach((btn) => btn.addEventListener('click', function () {
+          if (btn.disabled) return;
+          const nextPage = Number(btn.getAttribute('data-page')) || 1;
+          applyCatalogFilters(state.catalogFilters, nextPage);
+          scrollTop(true);
+        }));
+        $$('[data-clear-filter]').forEach((btn) => btn.addEventListener('click', function () {
+          const key = btn.getAttribute('data-clear-filter');
+          const next = Object.assign({}, state.catalogFilters);
+          if (key === 'price') { next.min = ''; next.max = ''; }
+          else next[key] = '';
+          applyCatalogFilters(next, 1);
+        }));
+        $$('[data-filter-reset]').forEach((btn) => btn.addEventListener('click', function () { applyCatalogFilters({ q: '', category: '', brand: '', min: '', max: '', inStock: false, sort: 'relevance' }, 1); }));
+        $$('[data-filter-open]').forEach((btn) => btn.addEventListener('click', function () { const panel = $('#gxFilters'); if (panel) panel.classList.add('is-open'); document.body.classList.add('gx-filter-open'); }));
+        $$('[data-filter-close]').forEach((btn) => btn.addEventListener('click', function () { const panel = $('#gxFilters'); if (panel) panel.classList.remove('is-open'); document.body.classList.remove('gx-filter-open'); }));
+      }
+    );
+  }
+
+  function onFilterChange(event) {
+    const target = event.target.closest('[data-filter]');
+    if (!target) return;
+    const key = target.getAttribute('data-filter');
+    const next = Object.assign({}, state.catalogFilters);
+    if (key === 'inStock') next.inStock = target.checked;
+    else if (key === 'min' || key === 'max') next[key] = target.value;
+    else if (key === 'q') next.q = target.value;
+    else next[key] = target.value;
+    applyCatalogFilters(next, 1, false);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Búsqueda en vivo                                                   */
+  /* ------------------------------------------------------------------ */
+  function searchResultRow(p, compact) {
+    const active = isFavorite(p.code);
+    const stock = stockInfo(p);
+    return '<div class="gx-search-result" data-code="' + attr(p.code) + '">' +
+      '<img src="' + attr(productImage(p)) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + attr(imageFallback(p)) + '\'">' +
+      '<div><h4>' + esc(p.name) + '</h4><div class="gx-sr-meta">' + esc(p.brand || '') + ' · ' + esc(p.code) + ' · <span class="gx-stock ' + stock.cls + '">' + esc(stock.text) + '</span></div><div class="gx-sr-price">' + money(p.price) + '</div></div>' +
+      '<div class="gx-sr-actions"><button type="button" data-open-product="' + attr(p.code) + '" aria-label="Ver ficha" title="Ver ficha">' + icon('eye') + '</button><button type="button" data-add="' + attr(p.code) + '" aria-label="Agregar al carrito" title="Agregar al carrito"' + (p.available ? '' : ' disabled') + '>' + icon('cart') + '</button><button type="button" class="' + (active ? 'is-fav' : '') + '" data-fav="' + attr(p.code) + '" aria-label="Favorito" title="Favorito">' + icon('heart') + '</button></div></div>';
+  }
+
+  function openSearch(prefill) {
+    const host = $('#searchOverlay');
+    if (!host) return;
+    state.searchOpen = true;
+    document.body.classList.add('gx-overlay-open');
+    host.hidden = false;
+    host.innerHTML = '<div class="gx-search-card" role="dialog" aria-modal="true" aria-labelledby="searchOverlayTitle">' +
+      '<div class="gx-search-row">' + icon('search') +
+        '<label class="sr-only" for="overlaySearchInput">Buscar productos</label>' +
+        '<input id="overlaySearchInput" type="search" placeholder="Busca laptop, HP, monitor, SSD…" autocomplete="off" value="' + attr(prefill || '') + '">' +
+        '<button type="button" class="gx-icon-btn" id="overlayCamBtn" aria-label="Buscar con cámara" title="Buscar con cámara">' + icon('camera') + '</button>' +
+        '<button type="button" class="gx-icon-btn" data-search-close aria-label="Cerrar búsqueda">' + icon('close') + '</button>' +
+      '</div>' +
+      '<div class="gx-search-meta"><span id="overlaySearchMeta">Escribe para buscar en ' + state.products.length + ' productos reales.</span><span>Búsqueda por texto</span></div>' +
+      '<div class="gx-search-results" id="overlaySearchResults"></div>' +
+      '<div class="gx-flex gx-wrap" style="padding:10px 14px;border-top:1px solid rgba(148,163,184,.1)"><a class="btn btn-ghost btn-sm" href="#/buscar" data-search-full>' + icon('search', 'icon-sm') + 'Búsqueda avanzada con filtros</a><span class="gx-tiny gx-muted" style="margin-left:auto">La búsqueda por cámara aún no está disponible; no simulamos resultados.</span></div>' +
+    '</div>';
+    const input = $('#overlaySearchInput');
+    if (input) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+    const run = debounce(function () {
+      const query = input ? input.value : '';
+      const results = localSearch(query, {}).slice(0, 12);
+      const box = $('#overlaySearchResults');
+      const meta = $('#overlaySearchMeta');
+      if (!box) return;
+      if (!query.trim()) {
+        if (meta) meta.textContent = 'Escribe para buscar en ' + state.products.length + ' productos reales.';
+        box.innerHTML = '<div class="gx-search-empty">' + icon('search') + '<p>Busca por nombre, marca, modelo, código o especificación.</p><div class="gx-flex gx-wrap gx-center" style="margin-top:10px">' + ['laptop', 'HP', 'monitor', 'SSD', 'gaming'].map((q) => '<button type="button" class="badge badge-cyan" data-search-suggest="' + attr(q) + '">' + esc(q) + '</button>').join('') + '</div></div>';
+        return;
+      }
+      if (meta) meta.textContent = results.length + ' resultado(s) para “' + query.trim() + '”';
+      box.innerHTML = results.length ? results.map((p) => searchResultRow(p)).join('') : '<div class="gx-search-empty">' + icon('search') + '<p>No hay coincidencias reales para “' + esc(query.trim()) + '”. Prueba otra palabra o revisa el catálogo completo.</p><a class="btn btn-soft btn-sm" href="#/catalogo" data-search-full>Ver catálogo completo</a></div>';
+    }, 220);
+    if (input) {
+      input.addEventListener('input', run);
+      input.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') { event.preventDefault(); closeSearch(); }
+        if (event.key === 'Enter') { event.preventDefault(); const q = input.value.trim(); closeSearch(); navigate('buscar' + (q ? '?q=' + encodeURIComponent(q) : '')); }
+      });
+      run();
+    }
+    host.onclick = function (event) {
+      if (event.target === host) closeSearch();
+      const close = event.target.closest('[data-search-close]');
+      if (close) { event.preventDefault(); closeSearch(); }
+      const full = event.target.closest('[data-search-full]');
+      if (full) { event.preventDefault(); closeSearch(); navigate('buscar' + (input && input.value.trim() ? '?q=' + encodeURIComponent(input.value.trim()) : '')); }
+      const suggest = event.target.closest('[data-search-suggest]');
+      if (suggest && input) { input.value = suggest.getAttribute('data-search-suggest'); run(); input.focus(); }
+      const cam = event.target.closest('#overlayCamBtn');
+      if (cam) { event.preventDefault(); showCameraInfo(); }
+      const add = event.target.closest('[data-add]');
+      if (add) { event.preventDefault(); addToCart(add.getAttribute('data-add'), 1); refreshSearchFavs(); }
+      const fav = event.target.closest('[data-fav]');
+      if (fav) { event.preventDefault(); toggleFavorite(fav.getAttribute('data-fav')); fav.classList.toggle('is-fav', isFavorite(fav.getAttribute('data-fav'))); }
+      const open = event.target.closest('[data-open-product]');
+      if (open) { event.preventDefault(); closeSearch(); openProduct(open.getAttribute('data-open-product')); }
+    };
+  }
+  function refreshSearchFavs() {
+    $$('#overlaySearchResults [data-fav]').forEach((btn) => {
+      const active = isFavorite(btn.getAttribute('data-fav'));
+      btn.classList.toggle('is-fav', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+  function closeSearch() {
+    const host = $('#searchOverlay');
+    if (host) { host.hidden = true; host.innerHTML = ''; }
+    state.searchOpen = false;
+    document.body.classList.remove('gx-overlay-open');
+  }
+  function showCameraInfo() {
+    openModal('<div class="modal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle"><div class="backdrop is-open" data-close-modal></div><div class="modal-card"><button type="button" class="icon-btn modal-close" data-close-modal aria-label="Cerrar">' + icon('close') + '</button><span class="icon-wrap">' + icon('camera') + '</span><h2 id="cameraTitle">Búsqueda por cámara</h2><p>La búsqueda visual no está habilitada en esta versión. No mostramos resultados simulados ni identificamos productos sin un servicio real de reconocimiento de imágenes.</p><p class="gx-mt">Mientras tanto, puedes buscar por nombre, marca, modelo o código, o enviar una foto al grupo oficial de WhatsApp para que el equipo la revise.</p><div class="gx-flex gx-wrap gx-mt"><a class="btn btn-primary btn-sm" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Consultar en WhatsApp</a><button type="button" class="btn btn-ghost btn-sm" data-close-modal>Entendido</button></div></div></div>');
+  }
+
+  function renderSearch() {
+    const params = state.route.params || new URLSearchParams();
+    const q = params.get('q') || '';
+    const category = params.get('cat') || '';
+    const sort = params.get('sort') || 'relevance';
+    const inStock = params.get('stock') === '1';
+    const page = Math.max(1, Number(params.get('page')) || 1);
+    const filters = { q, category, brand: '', min: '', max: '', inStock, sort };
+    const all = localSearch(q, filters);
+    const totalPages = Math.max(1, Math.ceil(all.length / SEARCH_PAGE_SIZE));
+    const safePage = clamp(page, 1, totalPages);
+    const items = all.slice((safePage - 1) * SEARCH_PAGE_SIZE, safePage * SEARCH_PAGE_SIZE);
+    state.search = { page: safePage, items, total: all.length, loading: false, error: null, query: q, filters };
+    renderView(
+      '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs"><a href="#/inicio">Inicio</a><span>/</span><span>Buscar</span></nav><h1>Buscar productos</h1><p>Búsqueda en vivo sobre el catálogo real. Sin resultados inventados ni coincidencias falsas.</p>' +
+        '<div class="gx-search-row" style="margin-top:14px;border:1px solid rgba(34,211,238,.3);border-radius:12px;background:rgba(8,17,31,.7)">' + icon('search') + '<label class="sr-only" for="searchPageInput">Buscar</label><input id="searchPageInput" type="search" value="' + attr(q) + '" placeholder="Busca laptop, HP, monitor, SSD…" autocomplete="off"><button type="button" class="gx-icon-btn" id="searchPageCam" aria-label="Buscar con cámara">' + icon('camera') + '</button><button type="button" class="btn btn-primary btn-sm" id="searchPageGo">Buscar</button></div>' +
+      '</div>' +
+      '<div class="gx-catalog-toolbar"><span class="gx-result-count"><strong>' + all.length + '</strong> resultado(s)' + (q ? ' para “' + esc(q) + '”' : '') + '</span><div class="gx-toolbar-actions"><select class="select" id="searchPageCat" aria-label="Categoría">' + filterOptions(category, state.categories.map((c) => ({ value: c.slug, label: c.name })), 'Todas las categorías') + '</select><select class="select" id="searchPageSort" aria-label="Ordenar">' + filterOptions(sort, [
+        { value: 'relevance', label: 'Relevancia' }, { value: 'price-asc', label: 'Menor precio' },
+        { value: 'price-desc', label: 'Mayor precio' }, { value: 'name', label: 'Nombre A-Z' }
+      ], 'Relevancia') + '</select><label class="gx-filter-check"><input type="checkbox" id="searchPageStock"' + (inStock ? ' checked' : '') + '> Solo stock</label></div></div>' +
+      (items.length ? '<div class="gx-product-grid gx-catalog-grid">' + items.map(productCard).join('') + '</div>' : '<div class="gx-state"><span class="icon-wrap">' + icon('search') + '</span><h3>' + (q ? 'Sin coincidencias' : 'Empieza a buscar') + '</h3><p>' + (q ? 'No encontramos productos reales para “' + esc(q) + '”. Revisa la ortografía o prueba con otra marca o modelo.' : 'Escribe el nombre, marca, modelo o código de un producto.') + '</p><a class="btn btn-primary btn-sm" href="#/catalogo">Ver catálogo completo</a></div>') +
+      paginationMarkup(safePage, totalPages) +
+      '</div>',
+      function afterSearch() {
+        const input = $('#searchPageInput');
+        const go = () => {
+          const value = input ? input.value.trim() : '';
+          const paramsNext = new URLSearchParams();
+          if (value) paramsNext.set('q', value);
+          if (category) paramsNext.set('cat', category);
+          if (sort !== 'relevance') paramsNext.set('sort', sort);
+          if (inStock) paramsNext.set('stock', '1');
+          navigate('buscar' + (paramsNext.toString() ? '?' + paramsNext.toString() : ''));
+        };
+        if (input) {
+          input.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); go(); } });
+          input.addEventListener('input', debounce(go, 600));
+          input.focus();
+        }
+        const goBtn = $('#searchPageGo');
+        if (goBtn) goBtn.addEventListener('click', go);
+        const cam = $('#searchPageCam');
+        if (cam) cam.addEventListener('click', showCameraInfo);
+        const cat = $('#searchPageCat');
+        if (cat) cat.addEventListener('change', function () {
+          const next = new URLSearchParams(location.hash.split('?')[1] || '');
+          if (cat.value) next.set('cat', cat.value); else next.delete('cat');
+          next.delete('page');
+          navigate('buscar?' + next.toString());
+        });
+        const sortSelect = $('#searchPageSort');
+        if (sortSelect) sortSelect.addEventListener('change', function () {
+          const next = new URLSearchParams(location.hash.split('?')[1] || '');
+          if (sortSelect.value !== 'relevance') next.set('sort', sortSelect.value); else next.delete('sort');
+          next.delete('page');
+          navigate('buscar?' + next.toString());
+        });
+        const stock = $('#searchPageStock');
+        if (stock) stock.addEventListener('change', function () {
+          const next = new URLSearchParams(location.hash.split('?')[1] || '');
+          if (stock.checked) next.set('stock', '1'); else next.delete('stock');
+          next.delete('page');
+          navigate('buscar?' + next.toString());
+        });
+        $$('[data-page]').forEach((btn) => btn.addEventListener('click', function () {
+          if (btn.disabled) return;
+          const next = new URLSearchParams(location.hash.split('?')[1] || '');
+          next.set('page', btn.getAttribute('data-page'));
+          navigate('buscar?' + next.toString());
+          scrollTop(true);
+        }));
+      }
+    );
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Modal genérico y ficha de producto                                 */
+  /* ------------------------------------------------------------------ */
+  function openModal(html) {
+    let root = $('#modalRoot');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'modalRoot';
+      document.body.appendChild(root);
+    }
+    root.innerHTML = html;
+    state.modalOpen = true;
+    state.lastFocus = document.activeElement;
+    document.body.classList.add('gx-modal-open');
+    const focusable = root.querySelector('button, [href], input, select, textarea');
+    if (focusable) setTimeout(() => focusable.focus(), 30);
+  }
+  function closeModal() {
+    const root = $('#modalRoot');
+    if (root) root.innerHTML = '';
+    state.modalOpen = false;
+    document.body.classList.remove('gx-modal-open');
+    if (state.lastFocus && typeof state.lastFocus.focus === 'function') { try { state.lastFocus.focus(); } catch {} }
+    state.lastFocus = null;
+  }
+
+  function galleryMarkup(p) {
+    const images = p.images || [];
+    return '<div class="gx-product-gallery">' +
+      '<div class="gx-gallery-main" id="galleryMain"><img src="' + attr(images[0] || imageFallback(p)) + '" alt="' + attr(p.name) + '" onerror="this.onerror=null;this.src=\'' + attr(imageFallback(p)) + '\'">' +
+        (p.video ? '<button type="button" class="gx-media-btn gx-video-btn" data-gallery-video style="position:absolute;right:10px;bottom:10px">' + icon('video') + '<span>Ver video</span></button>' : '') + '</div>' +
+      '<div class="gx-gallery-thumbs">' + images.map((src, i) => '<button type="button" class="' + (i === 0 ? 'is-active' : '') + '" data-gallery-image="' + i + '" aria-label="Ver imagen ' + (i + 1) + '"><img src="' + attr(src) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + attr(imageFallback(p)) + '\'"></button>').join('') +
+        (p.video ? '<button type="button" class="gx-video-thumb" data-gallery-video aria-label="Ver video del producto">' + icon('video') + '</button>' : '') +
+      '</div>' +
+      '<p class="gx-tiny gx-muted" style="margin-top:6px">' + (p.imageKind === 'foto' ? 'Fotografía real registrada en el proyecto.' : 'Imagen referencial del catálogo. No es una foto del producto físico.') + '</p>' +
+    '</div>';
+  }
+
+  function openProduct(code, options) {
+    const p = getProduct(code);
+    if (!p) { toast('Producto no encontrado en el catálogo.', 'error'); return; }
+    const stock = stockInfo(p);
+    const specs = p.specList && p.specList.length ? p.specList : [];
+    const active = isFavorite(p.code);
+    const compare = p.compareAt ? '<del>' + money(p.compareAt) + '</del>' : '';
+    const maxQty = Math.max(1, Math.min(p.stock, MAX_QTY));
+    openModal('<div class="modal gx-product-modal" role="dialog" aria-modal="true" aria-labelledby="productTitle"><div class="backdrop is-open" data-close-modal></div><div class="modal-card"><button type="button" class="icon-btn modal-close" data-close-modal aria-label="Cerrar ficha">' + icon('close') + '</button>' +
+      '<div class="gx-product-layout">' + galleryMarkup(p) +
+        '<div class="gx-product-info"><span class="gx-brand-line">' + esc(p.brand || 'GALAX') + ' · ' + esc(p.categoryName || categoryName(p.category)) + ' · ' + esc(p.code) + '</span><h2 id="productTitle">' + esc(p.name) + '</h2><p class="gx-product-desc">' + esc(p.description || p.specText || '') + '</p>' +
+          '<div class="gx-product-price-row"><div class="price"><small>Precio</small><strong>' + money(p.price) + '</strong>' + compare + '</div><span class="gx-stock ' + stock.cls + '">' + esc(stock.raw) + '</span></div>' +
+          '<div class="gx-spec-table">' + (specs.length ? specs.map((s) => '<div class="gx-spec-row"><span>' + esc(s.label) + '</span><strong>' + esc(s.value) + '</strong></div>').join('') : '<div class="gx-spec-row"><span>Especificaciones</span><strong>Consulta con el equipo</strong></div>') + '</div>' +
+          '<div class="gx-product-buy"><div class="qty" aria-label="Cantidad"><button type="button" data-qty="-1" aria-label="Menos">' + icon('minus', 'icon-sm') + '</button><span id="productQty">1</span><button type="button" data-qty="1" aria-label="Más">' + icon('plus', 'icon-sm') + '</button></div><button type="button" class="btn btn-primary" data-modal-add="' + attr(p.code) + '"' + (p.available ? '' : ' disabled') + '>' + icon('cart', 'icon-sm') + (p.available ? 'Añadir al carrito' : 'Agotado') + '</button><button type="button" class="btn btn-violet" data-modal-buy="' + attr(p.code) + '"' + (p.available ? '' : ' disabled') + '>Comprar ahora</button></div>' +
+          '<div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-ghost btn-sm ' + (active ? 'is-fav' : '') + '" data-fav="' + attr(p.code) + '" aria-pressed="' + active + '">' + icon('heart', 'icon-sm') + '<span>' + (active ? 'En favoritos' : 'Guardar en favoritos') + '</span></button><a class="btn btn-ghost btn-sm" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Consultar stock</a></div>' +
+          '<p class="gx-product-note">' + (p.available ? 'Stock registrado: ' + p.stock + ' unidades. El pedido se valida contra el inventario antes de confirmarse. Envío a domicilio desde S/ ' + HOME_MIN + ' de compra.' : 'Producto sin stock registrado. Consulta disponibilidad real por WhatsApp; no se aceptan pedidos sin stock.') + '</p>' +
+          (options && options.fromSearch ? '<p class="gx-tiny gx-muted">Resultado de búsqueda del catálogo real.</p>' : '') +
+        '</div>' +
+      '</div></div></div>');
+    const qtyEl = $('#productQty');
+    const setQty = (value) => { if (qtyEl) qtyEl.textContent = String(clamp(value, 1, maxQty)); };
+    $$('[data-qty]').forEach((btn) => btn.addEventListener('click', function () {
+      setQty(Number(qtyEl.textContent) + Number(btn.getAttribute('data-qty')));
+    }));
+    $$('[data-gallery-image]').forEach((btn) => btn.addEventListener('click', function () {
+      const index = Number(btn.getAttribute('data-gallery-image')) || 0;
+      const main = $('#galleryMain');
+      if (main && p.images[index]) {
+        main.innerHTML = '<img src="' + attr(p.images[index]) + '" alt="' + attr(p.name) + '" onerror="this.onerror=null;this.src=\'' + attr(imageFallback(p)) + '\'">' + (p.video ? '<button type="button" class="gx-media-btn gx-video-btn" data-gallery-video style="position:absolute;right:10px;bottom:10px">' + icon('video') + '<span>Ver video</span></button>' : '');
+        bindGalleryVideo();
+      }
+      $$('[data-gallery-image]').forEach((b) => b.classList.toggle('is-active', b === btn));
+    }));
+    function bindGalleryVideo() {
+      $$('[data-gallery-video]').forEach((btn) => btn.addEventListener('click', function (event) {
+        event.preventDefault();
+        const main = $('#galleryMain');
+        if (main) main.innerHTML = '<video src="' + attr(p.video) + '" controls playsinline autoplay preload="metadata"></video>';
+      }));
+    }
+    bindGalleryVideo();
+    const addBtn = $('[data-modal-add]');
+    if (addBtn) addBtn.addEventListener('click', function () {
+      if (addToCart(p.code, Number(qtyEl.textContent))) { closeModal(); }
+    });
+    const buyBtn = $('[data-modal-buy]');
+    if (buyBtn) buyBtn.addEventListener('click', function () {
+      if (addToCart(p.code, Number(qtyEl.textContent))) { closeModal(); navigate('checkout'); }
+    });
+    $$('[data-fav]', $('#modalRoot')).forEach((btn) => btn.addEventListener('click', function () {
+      toggleFavorite(p.code);
+      const on = isFavorite(p.code);
+      btn.classList.toggle('is-fav', on);
+      btn.setAttribute('aria-pressed', String(on));
+      const label = btn.querySelector('span');
+      if (label) label.textContent = on ? 'En favoritos' : 'Guardar en favoritos';
+    }));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Carrito                                                            */
+  /* ------------------------------------------------------------------ */
+  function cartSavings() {
+    return cartLines().reduce((n, line) => {
+      const diff = line.product.compareAt ? (line.product.compareAt - line.product.price) : 0;
+      return n + (diff > 0 ? diff * line.qty : 0);
+    }, 0);
+  }
+  function cartLineMarkup(line) {
+    const p = line.product;
+    const max = Math.max(1, Math.min(p.stock, MAX_QTY));
+    return '<div class="gx-cart-line" data-code="' + attr(p.code) + '">' +
+      '<img src="' + attr(productImage(p)) + '" alt="' + attr(p.name) + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + attr(imageFallback(p)) + '\'">' +
+      '<div><h3><button type="button" data-open-product="' + attr(p.code) + '">' + esc(p.name) + '</button></h3><div class="gx-cart-meta">' + esc(p.brand || '') + ' · ' + esc(p.code) + ' · ' + esc(stockInfo(p).raw) + '</div>' +
+        '<div class="gx-cart-controls"><div class="qty"><button type="button" data-cart-qty="-1" aria-label="Menos">' + icon('minus', 'icon-sm') + '</button><span>' + line.qty + '</span><button type="button" data-cart-qty="1" aria-label="Más"' + (line.qty >= max ? ' disabled' : '') + '>' + icon('plus', 'icon-sm') + '</button></div><button type="button" class="gx-cart-remove" data-cart-remove aria-label="Quitar del carrito">' + icon('trash', 'icon-sm') + ' Quitar</button></div></div>' +
+      '<div class="gx-cart-price">' + money(line.subtotal) + '<small>' + money(p.price) + ' c/u</small></div></div>';
+  }
+  function summaryMarkup(totals, options) {
+    const opts = options || {};
+    const savings = cartSavings();
+    return '<aside class="gx-summary-card"><h2>Resumen del pedido</h2><div class="gx-summary-list">' +
+      '<div class="gx-summary-line"><span>Subtotal (' + cartCount() + ' artículo(s))</span><strong>' + money(totals.subtotal) + '</strong></div>' +
+      (savings > 0 ? '<div class="gx-summary-line"><span>Ahorro referencial</span><strong class="gx-green">− ' + money(savings) + '</strong></div>' : '') +
+      '<div class="gx-summary-line"><span>Descuento aplicado</span><strong>' + money(0) + '</strong></div>' +
+      '<div class="gx-summary-line"><span>Envío</span><strong>' + (totals.shipping == null ? 'Por cotizar' : totals.shipping === 0 ? 'Gratis / recojo' : money(totals.shipping)) + '</strong></div>' +
+      '<div class="gx-summary-line total"><span>Total</span><strong>' + (totals.total == null ? 'Por cotizar' : money(totals.total)) + '</strong></div></div>' +
+      (opts.shippingChoice === 'lima' ? '<p class="gx-min-note ' + (totals.meetsMinimum ? 'is-ok' : '') + '">' + (totals.meetsMinimum ? icon('check', 'icon-sm') + ' Compra mínima para envío a domicilio cumplida.' : icon('info', 'icon-sm') + ' Envío a domicilio disponible desde S/ ' + HOME_MIN + '. Te faltan ' + money(Math.max(0, HOME_MIN - totals.subtotal)) + '.') + '</p>' : '') +
+      (opts.shippingChoice === 'pickup' ? '<p class="gx-min-note is-ok">' + icon('check', 'icon-sm') + ' Recojo coordinado sin costo de envío. No aplica mínimo de compra.</p>' : '') +
+      (opts.shippingChoice === 'provincia' ? '<p class="gx-min-note">' + icon('info', 'icon-sm') + ' Envío a provincia: el costo se cotiza según destino y courier. Coordina por WhatsApp.</p>' : '') +
+      '<div class="gx-summary-actions">' + (opts.actions || '') + '</div>' +
+      '<p class="gx-tiny gx-muted" style="margin-top:10px">Precios en soles (PEN). El stock y el precio se validan antes de confirmar. No se solicita número de tarjeta ni CVV por chat.</p></aside>';
+  }
+
+  function renderCart() {
+    const lines = cartLines();
+    const totals = cartTotals();
+    renderView(
+      '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs"><a href="#/inicio">Inicio</a><span>/</span><span>Carrito</span></nav><h1>Carrito de compras</h1><p>Revisa cantidades y stock antes de continuar. Los productos agotados no se agregan.</p></div>' +
+        (lines.length ? '<div class="gx-cart-layout"><div><div class="gx-cart-lines"><div class="gx-cart-lines-head"><h2>' + cartCount() + ' artículo(s)</h2><button type="button" class="btn btn-danger btn-sm" data-cart-clear>' + icon('trash', 'icon-sm') + 'Vaciar carrito</button></div>' + lines.map(cartLineMarkup).join('') + '</div>' +
+          '<div class="gx-flex gx-wrap gx-mt"><a class="btn btn-ghost btn-sm" href="#/catalogo">' + icon('arrowLeft', 'icon-sm') + 'Seguir comprando</a><a class="btn btn-soft btn-sm" href="#/favoritos">' + icon('heart', 'icon-sm') + 'Ver favoritos</a></div></div>' +
+          summaryMarkup(totals, { shippingChoice: state.shipping, actions: '<a class="btn btn-primary btn-block" href="#/checkout">' + icon('lock', 'icon-sm') + 'Continuar al checkout</a><a class="btn btn-ghost btn-block" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Consultar por WhatsApp</a>' }) + '</div>'
+          : '<div class="gx-state"><span class="icon-wrap">' + icon('cart') + '</span><h3>Tu carrito está vacío</h3><p>Explora el catálogo real y agrega productos con stock disponible. Puedes guardar favoritos para revisarlos después.</p><div class="gx-flex gx-wrap gx-center"><a class="btn btn-primary" href="#/catalogo">Explorar catálogo</a><a class="btn btn-ghost" href="#/favoritos">Ver favoritos</a></div></div>') +
+      '</div>',
+      function afterCart() {
+        $$('[data-cart-qty]').forEach((btn) => btn.addEventListener('click', function () {
+          const line = btn.closest('[data-code]');
+          const code = line && line.getAttribute('data-code');
+          const item = state.cart.find((x) => x.code === code);
+          if (code && item) setCartQty(code, item.qty + Number(btn.getAttribute('data-cart-qty')));
+        }));
+        $$('[data-cart-remove]').forEach((btn) => btn.addEventListener('click', function () {
+          const line = btn.closest('[data-code]');
+          if (line) removeFromCart(line.getAttribute('data-code'));
+        }));
+        $$('[data-cart-clear]').forEach((btn) => btn.addEventListener('click', function () {
+          if (!state.cart.length) return;
+          openModal('<div class="modal" role="dialog" aria-modal="true" aria-labelledby="clearTitle"><div class="backdrop is-open" data-close-modal></div><div class="modal-card"><button type="button" class="icon-btn modal-close" data-close-modal aria-label="Cerrar">' + icon('close') + '</button><h2 id="clearTitle">¿Vaciar el carrito?</h2><p>Se quitarán todos los productos del carrito. Esta acción no borra tus favoritos, pedidos ni tu cuenta.</p><div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-danger" id="confirmClearCart">Sí, vaciar carrito</button><button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button></div></div></div>');
+          const confirm = $('#confirmClearCart');
+          if (confirm) confirm.addEventListener('click', function () { clearCart(); closeModal(); toast('Carrito vaciado.', 'info'); renderRoute(); });
+        }));
+      }
+    );
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Checkout                                                           */
+  /* ------------------------------------------------------------------ */
+  function paymentOptions() {
+    const cardEnabled = Boolean(CFG.culqiPublicKey);
+    return [
+      { id: 'yape', name: 'Yape', desc: 'Pago móvil. El pedido queda pendiente hasta confirmar la transferencia.', disabled: false },
+      { id: 'plin', name: 'Plin', desc: 'Pago móvil. El pedido queda pendiente hasta confirmar la transferencia.', disabled: false },
+      { id: 'transferencia', name: 'Transferencia bancaria', desc: 'Se comparten los datos por el canal oficial. Sin confirmación automática.', disabled: false },
+      { id: 'tarjeta', name: 'Tarjeta (Culqi)', desc: cardEnabled ? 'Pasarela configurada. El pago se confirma únicamente en el proveedor.' : 'Pasarela no habilitada: faltan credenciales comerciales. No se simula el pago.', disabled: !cardEnabled }
+    ];
+  }
+  function shippingOptions() {
+    return [
+      { id: 'lima', name: 'Envío a domicilio en Lima', desc: 'Costo configurado: ' + money(SHIPPING_LIMA) + '. Compra mínima: S/ ' + HOME_MIN + '.', cost: SHIPPING_LIMA },
+      { id: 'pickup', name: 'Recojo coordinado', desc: 'Sin costo de envío. Se coordina el punto y horario por el canal oficial.', cost: 0 },
+      { id: 'provincia', name: 'Envío a provincia', desc: 'Se cotiza según destino y courier. No se cobra un monto inventado.', cost: null }
+    ];
+  }
+  function checkoutTotals() {
+    const subtotal = cartSubtotal();
+    const option = shippingOptions().find((s) => s.id === state.shipping) || shippingOptions()[0];
+    const shipping = option.cost;
+    return { subtotal, shipping, total: shipping == null ? null : subtotal + shipping, minimum: HOME_MIN, meetsMinimum: subtotal >= HOME_MIN, option };
+  }
+  function renderCheckout() {
+    const lines = cartLines();
+    if (!lines.length) {
+      renderView('<div class="container"><div class="gx-state"><span class="icon-wrap">' + icon('cart') + '</span><h3>No hay productos para pagar</h3><p>Agrega productos al carrito antes de finalizar la compra.</p><a class="btn btn-primary" href="#/catalogo">Ir al catálogo</a></div></div>');
+      return;
+    }
+    const totals = checkoutTotals();
+    const b = brand();
+    const user = state.user;
+    const meta = user && user.user_metadata ? user.user_metadata : {};
+    const name = meta.nombre_completo || meta.name || '';
+    const phone = meta.telefono || '';
+    const methods = paymentOptions();
+    renderView(
+      '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs"><a href="#/inicio">Inicio</a><span>/</span><a href="#/carrito">Carrito</a><span>/</span><span>Checkout</span></nav><h1>Finalizar compra</h1><p>Completa tus datos. El pedido queda <strong>pendiente de confirmación</strong> hasta validar stock y pago. No se marca como pagado sin confirmación real del proveedor.</p></div>' +
+        '<div class="gx-checkout-grid"><form class="gx-checkout-panel" id="checkoutForm" novalidate>' +
+          '<h2>Datos de contacto</h2><div class="gx-form-grid">' +
+            '<div class="field"><label for="coName">Nombre completo *</label><input class="input" id="coName" name="name" required value="' + attr(name) + '" autocomplete="name"></div>' +
+            '<div class="field"><label for="coEmail">Correo *</label><input class="input" id="coEmail" name="email" type="email" required value="' + attr(user ? user.email || '' : '') + '" autocomplete="email"></div>' +
+            '<div class="field"><label for="coPhone">Teléfono / WhatsApp *</label><input class="input" id="coPhone" name="phone" required value="' + attr(phone) + '" inputmode="tel" autocomplete="tel" placeholder="+51 9..."></div>' +
+            '<div class="field"><label for="coDoc">DNI / RUC (opcional)</label><input class="input" id="coDoc" name="doc" inputmode="numeric" autocomplete="off"></div>' +
+          '</div>' +
+          '<h2 class="gx-mt-lg">Entrega</h2><div class="gx-radio-list">' + shippingOptions().map((s) => '<label class="gx-radio-card"><input type="radio" name="shipping" value="' + attr(s.id) + '"' + (state.shipping === s.id ? ' checked' : '') + '><div><strong>' + esc(s.name) + '</strong><small>' + esc(s.desc) + '</small></div><span class="badge ' + (s.cost == null ? 'badge-amber' : 'badge-cyan') + '">' + (s.cost == null ? 'Por cotizar' : s.cost === 0 ? 'Gratis' : money(s.cost)) + '</span></label>').join('') + '</div>' +
+          '<div class="gx-form-grid gx-mt"><div class="field gx-span-2"><label for="coAddress">Dirección de entrega</label><input class="input" id="coAddress" name="address" autocomplete="street-address" placeholder="Calle, número, referencia"></div><div class="field"><label for="coCity">Ciudad / distrito</label><input class="input" id="coCity" name="city" autocomplete="address-level2" placeholder="Lima, ..."></div><div class="field"><label for="coNotes">Nota para el pedido</label><input class="input" id="coNotes" name="notes" placeholder="Horario, referencia, etc."></div></div>' +
+          '<h2 class="gx-mt-lg">Método de pago</h2><div class="gx-radio-list">' + methods.map((m, i) => '<label class="gx-radio-card ' + (m.disabled ? 'is-disabled' : '') + '"><input type="radio" name="payment" value="' + attr(m.id) + '"' + (m.disabled ? ' disabled' : i === 0 ? ' checked' : '') + '><div><strong>' + esc(m.name) + '</strong><small>' + esc(m.desc) + '</small></div>' + (m.disabled ? '<span class="badge badge-red">No disponible</span>' : '') + '</label>').join('') + '</div>' +
+          '<p class="gx-tiny gx-muted" style="margin-top:8px">No se almacenan números de tarjeta ni CVV. Con Yape, Plin o transferencia, el pedido queda pendiente hasta que el equipo confirme el abono. La tarjeta se habilita solo con la pasarela oficial configurada.</p>' +
+          '<label class="gx-filter-check" style="margin-top:12px"><input type="checkbox" id="coTerms" required> Acepto los <a href="#/terminos" target="_blank">términos</a>, la <a href="#/privacidad" target="_blank">política de privacidad</a> y el tratamiento de mis datos para gestionar el pedido. *</label>' +
+          '<div class="gx-form-message" id="checkoutMessage" role="alert" hidden></div>' +
+          '<div class="gx-flex gx-wrap gx-mt"><button type="submit" class="btn btn-primary btn-lg" id="checkoutSubmit">' + icon('lock', 'icon-sm') + 'Registrar pedido</button><a class="btn btn-ghost" href="#/carrito">Volver al carrito</a></div>' +
+          '<p class="gx-tiny gx-muted" style="margin-top:10px">' + (state.cloudConfigured ? 'Supabase está configurado: el pedido se envía a la nube y el servidor valida precio y stock.' : 'Modo local: no hay Supabase configurado, así que el pedido se registra en este dispositivo como solicitud pendiente y debes coordinarlo por WhatsApp. No se simula una confirmación de pago.') + '</p>' +
+        '</form>' +
+        summaryMarkup(totals, { shippingChoice: state.shipping, actions: '<button type="button" class="btn btn-soft btn-block" data-refresh-summary>' + icon('refresh', 'icon-sm') + 'Actualizar resumen</button>' }) + '</div></div>',
+      function afterCheckout() {
+        $$('input[name="shipping"]').forEach((input) => input.addEventListener('change', function () {
+          state.shipping = input.value;
+          renderRoute();
+        }));
+        const form = $('#checkoutForm');
+        if (form) form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          submitCheckout(form);
+        });
+        $$('[data-refresh-summary]').forEach((btn) => btn.addEventListener('click', renderRoute));
+      }
+    );
+  }
+
+  function formMessage(text, type) {
+    const box = $('#checkoutMessage');
+    if (!box) return;
+    box.hidden = false;
+    box.className = 'gx-form-message ' + (type === 'ok' ? 'is-ok' : 'is-error');
+    box.innerHTML = (type === 'ok' ? icon('checkCircle', 'icon-sm') : icon('alert', 'icon-sm')) + ' ' + esc(text);
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  async function submitCheckout(form) {
+    if (state.busy) return;
+    const data = new FormData(form);
+    const name = String(data.get('name') || '').trim();
+    const email = String(data.get('email') || '').trim();
+    const phone = String(data.get('phone') || '').trim();
+    const address = String(data.get('address') || '').trim();
+    const city = String(data.get('city') || '').trim();
+    const notes = String(data.get('notes') || '').trim();
+    const payment = String(data.get('payment') || '');
+    const shipping = state.shipping;
+    const terms = $('#coTerms');
+    const lines = cartLines();
+    if (!lines.length) { formMessage('El carrito está vacío.', 'error'); return; }
+    if (name.length < 3) { formMessage('Escribe tu nombre completo.', 'error'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { formMessage('Escribe un correo válido.', 'error'); return; }
+    if (phone.replace(/\D/g, '').length < 6) { formMessage('Escribe un teléfono de contacto válido.', 'error'); return; }
+    if (shipping === 'lima' && !address) { formMessage('La dirección es obligatoria para envío a domicilio.', 'error'); return; }
+    if (shipping === 'lima' && cartSubtotal() < HOME_MIN) { formMessage('El envío a domicilio requiere una compra mínima de S/ ' + HOME_MIN + '. Agrega más productos o elige recojo coordinado.', 'error'); return; }
+    if (shipping === 'provincia') { formMessage('Para envío a provincia, coordina la cotización por el grupo oficial de WhatsApp. No cobramos un envío sin cotizar.', 'error'); return; }
+    if (!terms || !terms.checked) { formMessage('Debes aceptar los términos y la política de privacidad.', 'error'); return; }
+    const method = paymentOptions().find((m) => m.id === payment);
+    if (!method || method.disabled) { formMessage('Ese método de pago no está habilitado. Elige otro.', 'error'); return; }
+    const invalidStock = lines.find((line) => line.qty > line.product.stock);
+    if (invalidStock) { formMessage('El stock de ' + invalidStock.product.code + ' cambió. Ajusta la cantidad antes de continuar.', 'error'); return; }
+    const totals = checkoutTotals();
+    const customer = { name, email, phone, address: [address, city].filter(Boolean).join(', '), doc: String(data.get('doc') || '').trim() };
+    state.busy = true;
+    const submit = $('#checkoutSubmit');
+    if (submit) { submit.disabled = true; submit.innerHTML = icon('refresh', 'icon-sm') + 'Registrando…'; }
+    try {
+      let order;
+      if (state.cloudConfigured && CLOUD && CLOUD.configured()) {
+        const payload = await CLOUD.createOrder({
+          items: lines.map((line) => ({ code: line.product.code, qty: line.qty })),
+          customer,
+          shipping: { method: shipping, cost: totals.shipping, address: customer.address, city: city },
+          payment: { method: payment },
+          notes
+        });
+        order = normalizeCloudOrder(payload, { customer, lines, totals, payment, shipping, notes });
+        toast('Pedido registrado. Queda pendiente de confirmación.', 'success');
+      } else {
+        order = createLocalOrder({ customer, lines, totals, payment, shipping, notes });
+        toast('Solicitud registrada en este dispositivo. Debe coordinarse por WhatsApp.', 'info');
+      }
+      state.lastOrder = order;
+      state.cart = [];
+      saveCart();
+      renderOrderSuccess(order);
+    } catch (error) {
+      console.error('[GALAX] Checkout:', error);
+      formMessage('No se pudo registrar el pedido: ' + (error && error.message ? error.message : 'error desconocido') + '. No se realizó ningún cobro. Intenta otra vez o coordina por WhatsApp.', 'error');
+    } finally {
+      state.busy = false;
+      if (submit) { submit.disabled = false; submit.innerHTML = icon('lock', 'icon-sm') + 'Registrar pedido'; }
+    }
+  }
+
+  function normalizeCloudOrder(payload, context) {
+    const row = payload && payload.order ? payload.order : payload || {};
+    const code = row.code || row.order_code || ('PED-' + Date.now().toString(36).toUpperCase());
+    return {
+      code,
+      source: 'cloud',
+      status: row.status || 'pending',
+      date: row.created_at || new Date().toISOString(),
+      payment: context.payment,
+      shipping: context.shipping,
+      shippingCost: context.totals.shipping,
+      subtotal: context.totals.subtotal,
+      total: context.totals.total,
+      customer: context.customer,
+      notes: context.notes,
+      items: context.lines.map((line) => ({ code: line.product.code, name: line.product.name, qty: line.qty, price: line.product.price, subtotal: line.subtotal }))
+    };
+  }
+  function createLocalOrder(context) {
+    const stamp = new Date();
+    const code = 'SOL-' + stamp.getFullYear() + String(stamp.getMonth() + 1).padStart(2, '0') + String(stamp.getDate()).padStart(2, '0') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    const order = {
+      code,
+      source: 'local',
+      status: 'solicitud-local',
+      date: stamp.toISOString(),
+      payment: context.payment,
+      shipping: context.shipping,
+      shippingCost: context.totals.shipping,
+      subtotal: context.totals.subtotal,
+      total: context.totals.total,
+      customer: context.customer,
+      notes: context.notes,
+      items: context.lines.map((line) => ({ code: line.product.code, name: line.product.name, qty: line.qty, price: line.product.price, subtotal: line.subtotal }))
+    };
+    state.localOrders.unshift(order);
+    writeJSON(LS.localOrders, state.localOrders.slice(0, 60));
+    return order;
+  }
+
+  function statusLabel(status) {
+    const map = {
+      'solicitud-local': 'Solicitud local pendiente', pending: 'Pendiente de confirmación',
+      confirmed: 'Confirmado', preparing: 'En preparación', shipped: 'Enviado',
+      delivered: 'Entregado', paid: 'Pagado (confirmado por el proveedor)', cancelled: 'Cancelado',
+      refunded: 'Reembolsado', failed: 'Pago fallido'
+    };
+    return map[status] || status || 'Pendiente';
+  }
+  function statusClass(status) {
+    if (['paid', 'delivered', 'confirmed'].includes(status)) return 'badge-green';
+    if (['cancelled', 'failed', 'refunded'].includes(status)) return 'badge-red';
+    if (['shipped', 'preparing'].includes(status)) return 'badge-cyan';
+    return 'badge-amber';
+  }
+
+  function orderSummaryText(order) {
+    const lines = (order.items || []).map((it) => '• ' + it.qty + '× ' + it.name + ' — ' + money(it.subtotal || it.price * it.qty)).join('\n');
+    return 'Solicitud ' + order.code + '\nCliente: ' + (order.customer && order.customer.name || '') + '\nTeléfono: ' + (order.customer && order.customer.phone || '') + '\n' + (order.customer && order.customer.address ? 'Entrega: ' + order.customer.address + '\n' : '') + '\n' + lines + '\n\nSubtotal: ' + money(order.subtotal) + '\nEnvío: ' + (order.shippingCost == null ? 'Por cotizar' : money(order.shippingCost)) + '\nTotal: ' + (order.total == null ? 'Por cotizar' : money(order.total)) + '\nPago: ' + order.payment + '\n\nQueda pendiente de confirmación de stock y pago.';
+  }
+
+  function renderOrderSuccess(order) {
+    const isLocal = order.source === 'local';
+    renderView(
+      '<div class="container"><div class="gx-order-success"><div class="gx-success-icon">' + icon('checkCircle') + '</div><span class="eyebrow">' + (isLocal ? 'Solicitud registrada' : 'Pedido registrado') + '</span><h1>' + esc(order.code) + '</h1><p>' + (isLocal ? 'Tu solicitud quedó guardada en este dispositivo. <strong>No es un pedido confirmado ni un pago realizado</strong>: envíala por el grupo oficial para que el equipo valide stock y coordine el pago.' : 'El pedido fue enviado a la nube y queda pendiente de confirmación. El pago no se marca como realizado hasta que el proveedor lo confirme.') + '</p>' +
+        '<div class="gx-summary-list"><div class="gx-summary-line"><span>Estado</span><strong><span class="badge ' + statusClass(order.status) + '">' + esc(statusLabel(order.status)) + '</span></strong></div><div class="gx-summary-line"><span>Método de pago</span><strong>' + esc(order.payment) + '</strong></div><div class="gx-summary-line"><span>Entrega</span><strong>' + esc(order.shipping === 'pickup' ? 'Recojo coordinado' : order.shipping === 'lima' ? 'Domicilio Lima' : 'Provincia / cotizar') + '</strong></div><div class="gx-summary-line"><span>Total</span><strong>' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</strong></div></div>' +
+        '<div class="gx-flex gx-wrap gx-center gx-mt"><button type="button" class="btn btn-primary" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Descargar recibo PNG</button><button type="button" class="btn btn-soft" data-copy-order="' + attr(order.code) + '">' + icon('copy', 'icon-sm') + 'Copiar resumen</button><a class="btn btn-ghost" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Abrir grupo oficial</a></div>' +
+        '<p class="gx-tiny gx-muted gx-mt">El recibo PNG es un comprobante comercial interno con los datos reales del pedido. No es una factura electrónica SUNAT. ' + (isLocal ? 'La solicitud local no constituye una venta confirmada.' : '') + '</p>' +
+        '<div class="gx-flex gx-wrap gx-center gx-mt"><a class="btn btn-ghost btn-sm" href="#/catalogo">Seguir comprando</a><a class="btn btn-ghost btn-sm" href="#/pedidos">Ver mis pedidos</a></div></div></div>',
+      function afterSuccess() {
+        $$('[data-download-receipt]').forEach((btn) => btn.addEventListener('click', function () { downloadReceipt(btn.getAttribute('data-download-receipt')); }));
+        $$('[data-copy-order]').forEach((btn) => btn.addEventListener('click', async function () {
+          const target = findOrder(btn.getAttribute('data-copy-order'));
+          if (!target) return;
+          const ok = await copyText(orderSummaryText(target));
+          toast(ok ? 'Resumen copiado. Pégalo en el grupo oficial.' : 'No se pudo copiar automáticamente.', ok ? 'success' : 'error');
+        }));
+      }
+    );
+    scrollTop(true);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Favoritos                                                          */
+  /* ------------------------------------------------------------------ */
+  function renderFavorites() {
+    const items = state.favorites.map(getProduct).filter(Boolean);
+    renderView(
+      '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs"><a href="#/inicio">Inicio</a><span>/</span><span>Favoritos</span></nav><div class="gx-between gx-wrap"><div><h1>Favoritos</h1><p>' + (isLoggedIn() ? 'Guardados en tu cuenta y en este dispositivo.' : 'Guardados en este dispositivo. Inicia sesión para sincronizarlos con tu cuenta cuando Supabase esté configurado.') + '</p></div>' + (items.length ? '<button type="button" class="btn btn-danger btn-sm" data-fav-clear>' + icon('trash', 'icon-sm') + 'Vaciar favoritos</button>' : '') + '</div></div>' +
+        (items.length ? '<div class="gx-product-grid">' + items.map(productCard).join('') + '</div>' : '<div class="gx-state"><span class="icon-wrap">' + icon('heart') + '</span><h3>Todavía no tienes favoritos</h3><p>Usa el corazón de cualquier producto para guardarlo aquí. El corazón se marca en rojo y se conserva en este dispositivo.</p><a class="btn btn-primary" href="#/catalogo">Explorar catálogo</a></div>') +
+      '</div>',
+      function afterFavs() {
+        $$('[data-fav-clear]').forEach((btn) => btn.addEventListener('click', function () {
+          state.favorites = [];
+          saveFavorites();
+          renderRoute();
+          toast('Favoritos vaciados.', 'info');
+        }));
+      }
+    );
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Pedidos                                                            */
+  /* ------------------------------------------------------------------ */
+  function findOrder(code) {
+    return (state.localOrders || []).find((o) => o.code === code) || (state.lastOrder && state.lastOrder.code === code ? state.lastOrder : null);
+  }
+  function orderCard(order) {
+    const items = (order.items || []).slice(0, 4);
+    return '<article class="gx-order-card"><div class="gx-order-head"><div><span class="gx-order-code">' + esc(order.code) + '</span><h3>' + esc(statusLabel(order.status)) + '</h3><span class="gx-order-date">' + dateLong(order.date) + '</span></div><span class="badge ' + statusClass(order.status) + '">' + (order.source === 'local' ? 'Local' : 'Nube') + '</span></div>' +
+      '<div class="gx-order-items">' + items.map((it) => '<div class="gx-order-item"><span>' + it.qty + '× ' + esc(it.name) + '</span><strong>' + money(it.subtotal || it.price * it.qty) + '</strong></div>').join('') + ((order.items || []).length > 4 ? '<div class="gx-order-item"><span>+' + ((order.items || []).length - 4) + ' más</span><span></span></div>' : '') + '</div>' +
+      '<div class="gx-order-foot"><div><span class="gx-tiny gx-muted">Total</span><div class="gx-order-total">' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</div></div><div class="gx-flex gx-wrap"><button type="button" class="btn btn-ghost btn-sm" data-order-detail="' + attr(order.code) + '">Ver detalle</button><button type="button" class="btn btn-soft btn-sm" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Recibo</button></div></div></article>';
+  }
+  async function renderOrders() {
+    renderView('<div class="container"><div class="gx-page-head"><h1>Mis pedidos</h1><p>Cargando pedidos…</p></div><div class="gx-skeleton-grid"><div class="gx-skeleton" style="height:150px"></div><div class="gx-skeleton" style="height:150px"></div></div></div>');
+    let cloudOrders = [];
+    let cloudError = null;
+    if (state.cloudConfigured && isLoggedIn() && CLOUD && CLOUD.configured()) {
+      try { cloudOrders = await CLOUD.listOrders(); } catch (error) { cloudError = error.message || 'No se pudieron cargar los pedidos de la nube.'; }
+    }
+    const local = state.localOrders || [];
+    const all = cloudOrders.concat(local);
+    renderView(
+      '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs"><a href="#/inicio">Inicio</a><span>/</span><span>Mis pedidos</span></nav><h1>Mis pedidos</h1><p>' + (state.cloudConfigured ? 'Pedidos de tu cuenta en Supabase y solicitudes guardadas en este dispositivo.' : 'Solicitudes guardadas en este dispositivo. Con Supabase configurado, aquí verás los pedidos reales de tu cuenta.') + '</p></div>' +
+        (cloudError ? '<div class="gx-notice is-error">' + icon('alert') + '<div>No se pudieron cargar los pedidos de la nube: ' + esc(cloudError) + '. Se muestran las solicitudes locales.</div></div>' : '') +
+        (!state.cloudConfigured ? '<div class="gx-notice is-info">' + icon('info') + '<div><strong>Modo local.</strong> Las solicitudes de este dispositivo no están confirmadas y no constituyen una venta. Envíalas por el grupo oficial para coordinar stock y pago.</div></div>' : '') +
+        (all.length ? '<div class="gx-stack">' + all.map(orderCard).join('') + '</div>' : '<div class="gx-state"><span class="icon-wrap">' + icon('receipt') + '</span><h3>No hay pedidos todavía</h3><p>Cuando registres una solicitud o compres con tu cuenta, aparecerá aquí con su estado real.</p><a class="btn btn-primary" href="#/catalogo">Explorar catálogo</a></div>') +
+      '</div>',
+      function afterOrders() {
+        $$('[data-order-detail]').forEach((btn) => btn.addEventListener('click', function () { navigate('pedido/' + encodeURIComponent(btn.getAttribute('data-order-detail'))); }));
+        $$('[data-download-receipt]').forEach((btn) => btn.addEventListener('click', function () { downloadReceipt(btn.getAttribute('data-download-receipt')); }));
+      }
+    );
+  }
+
+  async function renderOrderDetail(code) {
+    let order = findOrder(code);
+    if (!order && state.cloudConfigured && isLoggedIn() && CLOUD && CLOUD.configured()) {
+      try { order = await CLOUD.getOrderByCode(code); } catch (error) { console.warn('[GALAX] Pedido:', error.message); }
+    }
+    if (!order) {
+      renderView('<div class="container"><div class="gx-state"><span class="icon-wrap">' + icon('receipt') + '</span><h3>Pedido no encontrado</h3><p>No encontramos el pedido ' + esc(code) + ' en este dispositivo' + (state.cloudConfigured ? ' ni en tu cuenta' : '') + '. Verifica el código o revisa “Mis pedidos”.</p><a class="btn btn-primary" href="#/pedidos">Ver mis pedidos</a></div></div>');
+      return;
+    }
+    const items = order.items || [];
+    renderView(
+      '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs"><a href="#/inicio">Inicio</a><span>/</span><a href="#/pedidos">Mis pedidos</a><span>/</span><span>' + esc(order.code) + '</span></nav><h1>Pedido ' + esc(order.code) + '</h1><p>' + dateLong(order.date) + ' · <span class="badge ' + statusClass(order.status) + '">' + esc(statusLabel(order.status)) + '</span></p></div>' +
+        '<div class="gx-checkout-grid"><div class="gx-summary-card"><h2>Productos</h2><div class="gx-order-items">' + items.map((it) => '<div class="gx-order-item"><span>' + it.qty + '× ' + esc(it.name) + '<br><small class="gx-muted">' + esc(it.code) + ' · ' + money(it.price) + ' c/u</small></span><strong>' + money(it.subtotal || it.price * it.qty) + '</strong></div>').join('') + '</div>' +
+          '<h2 class="gx-mt-lg">Entrega y pago</h2><div class="gx-summary-list"><div class="gx-summary-line"><span>Cliente</span><strong>' + esc(order.customer && order.customer.name || '') + '</strong></div><div class="gx-summary-line"><span>Teléfono</span><strong>' + esc(order.customer && order.customer.phone || '') + '</strong></div><div class="gx-summary-line"><span>Dirección</span><strong>' + esc(order.customer && order.customer.address || 'Recojo coordinado') + '</strong></div><div class="gx-summary-line"><span>Método de pago</span><strong>' + esc(order.payment) + '</strong></div><div class="gx-summary-line"><span>Estado del pago</span><strong>' + esc(order.status === 'paid' ? 'Confirmado por el proveedor' : 'No confirmado') + '</strong></div></div></div>' +
+          '<aside class="gx-summary-card"><h2>Totales</h2><div class="gx-summary-list"><div class="gx-summary-line"><span>Subtotal</span><strong>' + money(order.subtotal) + '</strong></div><div class="gx-summary-line"><span>Envío</span><strong>' + (order.shippingCost == null ? 'Por cotizar' : money(order.shippingCost)) + '</strong></div><div class="gx-summary-line total"><span>Total</span><strong>' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</strong></div></div>' +
+            '<div class="gx-summary-actions"><button type="button" class="btn btn-primary btn-block" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Descargar recibo PNG</button><button type="button" class="btn btn-soft btn-block" data-copy-order="' + attr(order.code) + '">' + icon('copy', 'icon-sm') + 'Copiar resumen</button><a class="btn btn-ghost btn-block" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Coordinar por WhatsApp</a></div>' +
+            '<p class="gx-tiny gx-muted" style="margin-top:10px">Recibo interno generado con datos reales. No es factura SUNAT. ' + (order.source === 'local' ? 'Solicitud local: no confirmada.' : '') + '</p></aside></div></div>',
+      function afterDetail() {
+        $$('[data-download-receipt]').forEach((btn) => btn.addEventListener('click', function () { downloadReceipt(btn.getAttribute('data-download-receipt')); }));
+        $$('[data-copy-order]').forEach((btn) => btn.addEventListener('click', async function () {
+          const target = findOrder(btn.getAttribute('data-copy-order'));
+          if (!target) return;
+          const ok = await copyText(orderSummaryText(target));
+          toast(ok ? 'Resumen copiado.' : 'No se pudo copiar.', ok ? 'success' : 'error');
+        }));
+      }
+    );
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Recibo PNG                                                         */
+  /* ------------------------------------------------------------------ */
+  function loadCanvasImage(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    const words = String(text || '').split(/\s+/);
+    let line = '';
+    let lines = 0;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && line) {
+        ctx.fillText(line, x, y + lines * lineHeight);
+        line = words[i];
+        lines++;
+        if (maxLines && lines >= maxLines - 1) { line = line + '…'; break; }
+      } else line = test;
+    }
+    ctx.fillText(line, x, y + lines * lineHeight);
+    return y + (lines + 1) * lineHeight;
+  }
+  async function downloadReceipt(code) {
+    const order = findOrder(code);
+    if (!order) { toast('No se encontró el pedido para generar el recibo.', 'error'); return; }
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1000;
+      canvas.height = 1400;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#07101f';
+      ctx.fillRect(0, 0, canvas.width, 150);
+      const logo = await loadCanvasImage('../assets/img/logo.jpeg');
+      if (logo) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(48, 32, 86, 86, 14) : ctx.rect(48, 32, 86, 86);
+        ctx.clip();
+        ctx.drawImage(logo, 48, 32, 86, 86);
+        ctx.restore();
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 30px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('GALAX PC REPAIR', 154, 70);
+      ctx.font = '400 14px "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = '#a9bdd7';
+      ctx.fillText('Comprobante interno de pedido · Lima, Perú', 154, 96);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#22d3ee';
+      ctx.font = '800 18px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(order.code, 952, 70);
+      ctx.fillStyle = '#a9bdd7';
+      ctx.font = '400 12px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(dateLong(order.date), 952, 96);
+      ctx.textAlign = 'left';
+      let y = 190;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 14px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Cliente', 56, y);
+      ctx.font = '400 13px "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.fillText(String(order.customer && order.customer.name || '—'), 56, y + 22);
+      ctx.fillText(String(order.customer && order.customer.phone || '—') + ' · ' + String(order.customer && order.customer.email || ''), 56, y + 42);
+      ctx.fillText(String(order.customer && order.customer.address || 'Recojo coordinado'), 56, y + 62);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 14px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Estado', 560, y);
+      ctx.fillText('Pago', 760, y);
+      ctx.font = '400 13px "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.fillText(statusLabel(order.status), 560, y + 22);
+      ctx.fillText(String(order.payment || '—'), 760, y + 22);
+      y += 108;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.moveTo(56, y); ctx.lineTo(944, y); ctx.stroke();
+      y += 30;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 12px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('PRODUCTO', 56, y);
+      ctx.fillText('CANT.', 610, y);
+      ctx.textAlign = 'right';
+      ctx.fillText('P. UNIT.', 800, y);
+      ctx.fillText('SUBTOTAL', 944, y);
+      ctx.textAlign = 'left';
+      y += 12;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.moveTo(56, y); ctx.lineTo(944, y); ctx.stroke();
+      y += 28;
+      (order.items || []).forEach((item) => {
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '600 12px "Segoe UI", Arial, sans-serif';
+        const nameEnd = wrapCanvasText(ctx, item.name, 56, y, 510, 16, 2);
+        ctx.fillStyle = '#334155';
+        ctx.font = '400 12px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(String(item.qty), 610, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(money(item.price), 800, y);
+        ctx.font = '700 12px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(money(item.subtotal || item.price * item.qty), 944, y);
+        ctx.textAlign = 'left';
+        y = Math.max(nameEnd, y + 24) + 10;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.moveTo(56, y - 6); ctx.lineTo(944, y - 6); ctx.stroke();
+      });
+      y += 10;
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(560, y - 18, 384, 108);
+      ctx.fillStyle = '#334155';
+      ctx.font = '400 13px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Subtotal', 584, y + 4);
+      ctx.fillText('Envío', 584, y + 30);
+      ctx.fillText('Total', 584, y + 60);
+      ctx.textAlign = 'right';
+      ctx.fillText(money(order.subtotal), 920, y + 4);
+      ctx.fillText(order.shippingCost == null ? 'Por cotizar' : money(order.shippingCost), 920, y + 30);
+      ctx.font = '800 16px "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(order.total == null ? 'Por cotizar' : money(order.total), 920, y + 62);
+      ctx.textAlign = 'left';
+      y += 140;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 13px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Nota importante', 56, y);
+      ctx.fillStyle = '#475569';
+      ctx.font = '400 12px "Segoe UI", Arial, sans-serif';
+      y = wrapCanvasText(ctx, 'Este recibo PNG es un comprobante comercial interno generado con los datos registrados del pedido. No sustituye una factura electrónica SUNAT ni un comprobante de pago electrónico. El pedido permanece pendiente hasta que GALAX PC REPAIR confirme stock y pago por el canal oficial.', 56, y + 24, 880, 18, 4);
+      y += 12;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '400 11px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('GALAX PC REPAIR · ' + (brand().location || 'Lima, Perú') + ' · ' + WA_GROUP, 56, y + 10);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('No se pudo generar la imagen.');
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'GALAX-recibo-' + order.code + '.png';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast('Recibo PNG descargado.', 'success');
+    } catch (error) {
+      console.error('[GALAX] Recibo:', error);
+      toast('No se pudo generar el recibo PNG: ' + error.message, 'error');
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Cuenta y autenticación                                             */
+  /* ------------------------------------------------------------------ */
+  function cloudBlockedMarkup(title, detail) {
+    return '<div class="gx-notice is-info">' + icon('info') + '<div><strong>' + esc(title || 'Supabase no está configurado') + '</strong><p style="margin-top:4px">' + esc(detail || 'Faltan la URL del proyecto y la clave anon pública. Por eso no se habilitan cuentas, pedidos en la nube ni el panel administrativo. No se simulan inicios de sesión ni se guardan contraseñas en el navegador.') + '</p><p style="margin-top:6px">Consulta <code>docs/PAGOS.md</code> y la configuración del proyecto para completar las credenciales. Mientras tanto, el carrito, los favoritos y las solicitudes locales funcionan en este dispositivo.</p></div></div>';
+  }
+  function authTabs(active) {
+    return '<div class="gx-auth-tabs"><a href="#/login" class="' + (active === 'login' ? 'is-active' : '') + '">Iniciar sesión</a><a href="#/registro" class="' + (active === 'registro' ? 'is-active' : '') + '">Crear cuenta</a><a href="#/recuperar" class="' + (active === 'recuperar' ? 'is-active' : '') + '">Recuperar</a></div>';
+  }
+  function renderLogin() {
+    const configured = state.cloudConfigured;
+    renderView(
+      '<div class="container"><div class="gx-auth-wrap"><div class="gx-auth-card">' + authTabs('login') + '<h1>Iniciar sesión</h1><p>Accede para ver tus pedidos y sincronizar favoritos y carrito cuando Supabase esté configurado.</p>' +
+        (configured ? '' : cloudBlockedMarkup('El inicio de sesión todavía no está disponible', 'Supabase Auth requiere la URL del proyecto y la clave anon pública. No se crean cuentas locales ni se almacenan contraseñas en el navegador.')) +
+        '<form class="gx-auth-form" id="loginForm" novalidate><div class="field"><label for="loginEmail">Correo</label><input class="input" id="loginEmail" type="email" autocomplete="email" required ' + (configured ? '' : 'disabled') + '></div><div class="field"><label for="loginPass">Contraseña</label><input class="input" id="loginPass" type="password" autocomplete="current-password" required ' + (configured ? '' : 'disabled') + '></div><div class="gx-form-message" id="loginMessage" role="alert" hidden></div><button type="submit" class="btn btn-primary btn-block" ' + (configured ? '' : 'disabled') + '>Entrar</button></form>' +
+        '<div class="gx-auth-links"><a href="#/recuperar">¿Olvidaste tu contraseña?</a><a href="#/registro">Crear una cuenta</a></div>' +
+        '<p class="gx-tiny gx-muted gx-mt">La autoridad de autenticación es Supabase. Esta tienda no guarda contraseñas en localStorage ni en tablas comerciales. El rol administrativo solo lo asigna el servidor.</p></div></div></div>',
+      function afterLogin() {
+        const form = $('#loginForm');
+        if (form) form.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          if (!configured) return;
+          const email = $('#loginEmail').value.trim();
+          const password = $('#loginPass').value;
+          const msg = $('#loginMessage');
+          if (!email || !password) { authMessage(msg, 'Completa correo y contraseña.', 'error'); return; }
+          const btn = form.querySelector('button[type="submit"]');
+          btn.disabled = true; btn.textContent = 'Ingresando…';
+          try {
+            await CLOUD.signIn(email, password);
+            await refreshAuthState();
+            toast('Sesión iniciada.', 'success');
+            navigate('cuenta');
+          } catch (error) {
+            authMessage(msg, 'No se pudo iniciar sesión: ' + (error.message || 'verifica tus datos.'), 'error');
+          } finally { btn.disabled = false; btn.textContent = 'Entrar'; }
+        });
+      }
+    );
+  }
+  function authMessage(el, text, type) {
+    if (!el) { toast(text, type); return; }
+    el.hidden = false;
+    el.className = 'gx-form-message ' + (type === 'ok' ? 'is-ok' : 'is-error');
+    el.textContent = text;
+  }
+  function renderRegister() {
+    const configured = state.cloudConfigured;
+    renderView(
+      '<div class="container"><div class="gx-auth-wrap"><div class="gx-auth-card">' + authTabs('registro') + '<h1>Crear cuenta</h1><p>La cuenta se crea en Supabase Auth. El rol de cliente lo asigna el servidor; no existe auto-promoción a administrador.</p>' +
+        (configured ? '' : cloudBlockedMarkup('El registro todavía no está disponible', 'Faltan las credenciales públicas de Supabase. No se simula el registro ni se guardan contraseñas localmente.')) +
+        '<form class="gx-auth-form" id="registerForm" novalidate><div class="gx-form-grid"><div class="field"><label for="regName">Nombre *</label><input class="input" id="regName" autocomplete="given-name" required ' + (configured ? '' : 'disabled') + '></div><div class="field"><label for="regSurname">Apellidos</label><input class="input" id="regSurname" autocomplete="family-name" ' + (configured ? '' : 'disabled') + '></div><div class="field gx-span-2"><label for="regEmail">Correo *</label><input class="input" id="regEmail" type="email" autocomplete="email" required ' + (configured ? '' : 'disabled') + '></div><div class="field"><label for="regPhone">Teléfono / WhatsApp</label><input class="input" id="regPhone" inputmode="tel" autocomplete="tel" ' + (configured ? '' : 'disabled') + '></div><div class="field"><label for="regPass">Contraseña *</label><input class="input" id="regPass" type="password" autocomplete="new-password" minlength="8" required ' + (configured ? '' : 'disabled') + '></div><div class="field"><label for="regPass2">Repetir contraseña *</label><input class="input" id="regPass2" type="password" autocomplete="new-password" required ' + (configured ? '' : 'disabled') + '></div></div><label class="gx-filter-check" style="margin-top:10px"><input type="checkbox" id="regTerms" ' + (configured ? '' : 'disabled') + '> Acepto los <a href="#/terminos" target="_blank">términos</a> y la <a href="#/privacidad" target="_blank">política de privacidad</a>. *</label><div class="gx-form-message" id="registerMessage" role="alert" hidden></div><button type="submit" class="btn btn-primary btn-block" ' + (configured ? '' : 'disabled') + '>Crear cuenta</button></form>' +
+        '<div class="gx-auth-links"><a href="#/login">Ya tengo cuenta</a><a href="#/recuperar">Recuperar contraseña</a></div></div></div></div>',
+      function afterRegister() {
+        const form = $('#registerForm');
+        if (form) form.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          if (!configured) return;
+          const msg = $('#registerMessage');
+          const name = $('#regName').value.trim();
+          const surname = $('#regSurname').value.trim();
+          const email = $('#regEmail').value.trim();
+          const phone = $('#regPhone').value.trim();
+          const pass = $('#regPass').value;
+          const pass2 = $('#regPass2').value;
+          const terms = $('#regTerms');
+          if (name.length < 2) { authMessage(msg, 'Escribe tu nombre.', 'error'); return; }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { authMessage(msg, 'Escribe un correo válido.', 'error'); return; }
+          if (pass.length < 8) { authMessage(msg, 'La contraseña debe tener al menos 8 caracteres.', 'error'); return; }
+          if (pass !== pass2) { authMessage(msg, 'Las contraseñas no coinciden.', 'error'); return; }
+          if (!terms || !terms.checked) { authMessage(msg, 'Debes aceptar los términos y la política de privacidad.', 'error'); return; }
+          const btn = form.querySelector('button[type="submit"]');
+          btn.disabled = true; btn.textContent = 'Creando cuenta…';
+          try {
+            const result = await CLOUD.signUp({ nombre: name, apellidos: surname, nombreCompleto: [name, surname].filter(Boolean).join(' '), email, phone, password: pass });
+            if (result && result.session) {
+              await refreshAuthState();
+              toast('Cuenta creada y sesión iniciada.', 'success');
+              navigate('cuenta');
+            } else {
+              authMessage(msg, 'Cuenta creada. Revisa tu correo para confirmarla antes de iniciar sesión.', 'ok');
+              form.reset();
+            }
+          } catch (error) {
+            authMessage(msg, 'No se pudo crear la cuenta: ' + (error.message || 'intenta otra vez.'), 'error');
+          } finally { btn.disabled = false; btn.textContent = 'Crear cuenta'; }
+        });
+      }
+    );
+  }
+  function renderRecover() {
+    const configured = state.cloudConfigured;
+    renderView(
+      '<div class="container"><div class="gx-auth-wrap"><div class="gx-auth-card">' + authTabs('recuperar') + '<h1>Recuperar contraseña</h1><p>Enviaremos un enlace de recuperación mediante Supabase Auth. No mostramos contraseñas ni las guardamos.</p>' +
+        (configured ? '' : cloudBlockedMarkup('La recuperación todavía no está disponible', 'Supabase Auth no está configurado. No se puede enviar un correo real de recuperación desde el navegador.')) +
+        '<form class="gx-auth-form" id="recoverForm" novalidate><div class="field"><label for="recoverEmail">Correo de tu cuenta</label><input class="input" id="recoverEmail" type="email" autocomplete="email" required ' + (configured ? '' : 'disabled') + '></div><div class="gx-form-message" id="recoverMessage" role="alert" hidden></div><button type="submit" class="btn btn-primary btn-block" ' + (configured ? '' : 'disabled') + '>Enviar enlace</button></form>' +
+        '<div class="gx-auth-links"><a href="#/login">Volver a iniciar sesión</a><a href="#/registro">Crear cuenta</a></div></div></div></div>',
+      function afterRecover() {
+        const form = $('#recoverForm');
+        if (form) form.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          if (!configured) return;
+          const email = $('#recoverEmail').value.trim();
+          const msg = $('#recoverMessage');
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { authMessage(msg, 'Escribe un correo válido.', 'error'); return; }
+          try {
+            await CLOUD.resetPassword(email);
+            authMessage(msg, 'Si el correo está registrado, recibirás un enlace de recuperación. Revisa también spam.', 'ok');
+          } catch (error) {
+            authMessage(msg, 'No se pudo enviar el enlace: ' + (error.message || 'intenta otra vez.'), 'error');
+          }
+        });
+      }
+    );
+  }
+  function renderAccount() {
+    if (!state.user) {
+      renderView('<div class="container"><div class="gx-auth-wrap"><div class="gx-auth-card"><h1>Mi cuenta</h1><p>Inicia sesión para ver tu perfil, tus pedidos y tus favoritos sincronizados.</p>' + (state.cloudConfigured ? '' : cloudBlockedMarkup()) + '<div class="gx-flex gx-wrap gx-mt"><a class="btn btn-primary" href="#/login">Iniciar sesión</a><a class="btn btn-ghost" href="#/registro">Crear cuenta</a></div><div class="gx-auth-links"><a href="#/favoritos">Ver favoritos locales</a><a href="#/pedidos">Ver solicitudes locales</a></div></div></div></div>');
+      return;
+    }
+    const profile = state.profile || {};
+    const meta = state.user.user_metadata || {};
+    const name = profile.nombre_completo || meta.nombre_completo || meta.name || '';
+    const phone = profile.telefono || meta.telefono || '';
+    const address = profile.direccion || '';
+    renderView(
+      '<div class="container"><div class="gx-page-head"><h1>Mi cuenta</h1><p>' + esc(state.user.email || '') + ' · Rol: <span class="badge badge-cyan">' + esc(profile.role || 'customer') + '</span>' + (state.user.email_confirmed_at ? ' · Correo confirmado' : ' · Correo pendiente de confirmación') + '</p></div>' +
+        '<div class="gx-account-grid"><aside class="gx-account-nav"><a href="#/cuenta" class="is-active">' + icon('user') + 'Perfil</a><a href="#/pedidos">' + icon('receipt') + 'Mis pedidos</a><a href="#/favoritos">' + icon('heart') + 'Favoritos</a><a href="#/carrito">' + icon('cart') + 'Carrito</a>' + (state.isAdmin ? '<a href="#/admin">' + icon('lock') + 'Panel administrativo</a>' : '') + '<button type="button" data-logout>' + icon('logout') + 'Cerrar sesión</button></aside>' +
+        '<div class="gx-account-body"><div class="gx-profile-grid"><form class="gx-summary-card" id="profileForm"><h2>Datos personales</h2><div class="gx-form-grid"><div class="field gx-span-2"><label for="accName">Nombre completo</label><input class="input" id="accName" value="' + attr(name) + '"></div><div class="field"><label for="accPhone">Teléfono</label><input class="input" id="accPhone" value="' + attr(phone) + '"></div><div class="field gx-span-2"><label for="accAddress">Dirección</label><input class="input" id="accAddress" value="' + attr(address) + '"></div></div><div class="gx-form-message" id="profileMessage" hidden></div><button type="submit" class="btn btn-primary btn-sm gx-mt">Guardar datos</button></form>' +
+          '<div class="gx-stack"><form class="gx-summary-card" id="emailForm"><h2>Cambiar correo</h2><div class="field"><label for="accEmail">Nuevo correo</label><input class="input" id="accEmail" type="email" placeholder="' + attr(state.user.email || '') + '"></div><div class="gx-form-message" id="emailMessage" hidden></div><button type="submit" class="btn btn-soft btn-sm gx-mt">Actualizar correo</button></form>' +
+          '<form class="gx-summary-card" id="passwordForm"><h2>Cambiar contraseña</h2><div class="field"><label for="accPass">Nueva contraseña (mín. 8)</label><input class="input" id="accPass" type="password" autocomplete="new-password"></div><div class="gx-form-message" id="passwordMessage" hidden></div><button type="submit" class="btn btn-soft btn-sm gx-mt">Actualizar contraseña</button></form></div></div></div></div></div>',
+      function afterAccount() {
+        const profileForm = $('#profileForm');
+        if (profileForm) profileForm.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          const msg = $('#profileMessage');
+          try {
+            await CLOUD.updateProfile({ nombreCompleto: $('#accName').value.trim(), phone: $('#accPhone').value.trim(), address: $('#accAddress').value.trim() });
+            state.profile = await CLOUD.profile();
+            authMessage(msg, 'Datos guardados.', 'ok');
+            toast('Perfil actualizado.', 'success');
+          } catch (error) { authMessage(msg, 'No se pudo guardar: ' + error.message, 'error'); }
+        });
+        const emailForm = $('#emailForm');
+        if (emailForm) emailForm.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          const msg = $('#emailMessage');
+          const email = $('#accEmail').value.trim();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { authMessage(msg, 'Correo inválido.', 'error'); return; }
+          try { await CLOUD.updateEmail(email); authMessage(msg, 'Revisa tu nuevo correo para confirmar el cambio.', 'ok'); }
+          catch (error) { authMessage(msg, 'No se pudo actualizar: ' + error.message, 'error'); }
+        });
+        const passwordForm = $('#passwordForm');
+        if (passwordForm) passwordForm.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          const msg = $('#passwordMessage');
+          const pass = $('#accPass').value;
+          if (pass.length < 8) { authMessage(msg, 'La contraseña debe tener al menos 8 caracteres.', 'error'); return; }
+          try { await CLOUD.updatePassword(pass); $('#accPass').value = ''; authMessage(msg, 'Contraseña actualizada.', 'ok'); }
+          catch (error) { authMessage(msg, 'No se pudo actualizar: ' + error.message, 'error'); }
+        });
+      }
+    );
+  }
+  async function refreshAuthState() {
+    if (!state.cloudConfigured || !CLOUD) { state.user = null; state.profile = null; state.isAdmin = false; return; }
+    try {
+      const u = await CLOUD.user();
+      state.user = u || null;
+      if (u) {
+        try { state.profile = await CLOUD.profile(); } catch { state.profile = null; }
+        state.isAdmin = Boolean(state.profile && ['admin', 'editor'].includes(state.profile.role));
+        const cloudFavs = await CLOUD.listFavorites().catch(() => []);
+        const merged = uniq(state.guestFavorites.concat(cloudFavs));
+        state.favorites = merged;
+        try { await CLOUD.syncFavorites(state.guestFavorites); } catch {}
+        const cloudCart = await CLOUD.listCart().catch(() => []);
+        if (cloudCart.length) {
+          const mergedCart = state.cart.slice();
+          cloudCart.forEach((item) => {
+            if (!getProduct(item.code)) return;
+            const existing = mergedCart.find((x) => x.code === item.code);
+            if (existing) existing.qty = Math.max(existing.qty, item.qty);
+            else mergedCart.push({ code: item.code, qty: item.qty });
+          });
+          state.cart = mergedCart;
+        }
+        saveCart(); saveFavorites();
+      } else {
+        state.profile = null; state.isAdmin = false;
+        state.favorites = state.guestFavorites.slice();
+        state.cart = state.guestCart.slice();
+        saveFavorites(); updateBadges();
+      }
+    } catch (error) { console.warn('[GALAX] Sesión:', error.message); }
+    renderMenu();
+    renderFooter();
+    updateHeaderAccount();
+  }
+  async function logout() {
+    if (!state.cloudConfigured) { toast('No hay una sesión en la nube que cerrar.', 'info'); return; }
+    try {
+      await CLOUD.signOut();
+      state.user = null; state.profile = null; state.isAdmin = false;
+      state.favorites = state.guestFavorites.slice();
+      state.cart = state.guestCart.slice();
+      saveFavorites(); updateBadges(); renderMenu(); renderFooter(); updateHeaderAccount();
+      toast('Sesión cerrada.', 'info');
+      navigate('inicio');
+    } catch (error) { toast('No se pudo cerrar sesión: ' + error.message, 'error'); }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Páginas informativas                                               */
+  /* ------------------------------------------------------------------ */
+  function infoPage(title, subtitle, body, actions) {
+    return '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs"><a href="#/inicio">Inicio</a><span>/</span><span>' + esc(title) + '</span></nav><h1>' + esc(title) + '</h1><p>' + esc(subtitle || '') + '</p></div>' + body + (actions || '') + '</div>';
+  }
+  function renderPayments() {
+    const p = (state.content && state.content.payments) || FALLBACK_CONTENT.payments;
+    const cardEnabled = Boolean(CFG.culqiPublicKey);
+    const methods = [
+      { name: 'Yape', icon: 'phone', state: 'Disponible para coordinación', detail: 'El pedido queda pendiente hasta que el equipo confirme el abono. No se marca como pagado automáticamente.' },
+      { name: 'Plin', icon: 'phone', state: 'Disponible para coordinación', detail: 'Mismo flujo que Yape: coordinación por el canal oficial y confirmación manual del abono.' },
+      { name: 'Transferencia bancaria', icon: 'creditCard', state: 'Disponible para coordinación', detail: 'Los datos bancarios se comparten por el canal oficial. No se publican números de cuenta en el catálogo.' },
+      { name: 'Tarjeta (Culqi)', icon: 'creditCard', state: cardEnabled ? 'Pasarela configurada' : 'No habilitada', detail: cardEnabled ? 'El pago se procesa en Culqi. GALAX no recibe ni almacena el número completo de tarjeta ni el CVV.' : 'Faltan credenciales comerciales de Culqi. No se simula un pago con tarjeta ni se solicita información sensible por chat.' }
+    ];
+    const methodCards = methods.map((m) => '<article class="gx-contact-card" style="grid-template-columns:42px minmax(0,1fr) auto"><span class="icon-wrap">' + icon(m.icon) + '</span><div><strong>' + esc(m.name) + '</strong><span>' + esc(m.detail) + '</span></div><span class="badge ' + (String(m.state).includes('No') ? 'badge-red' : 'badge-green') + '">' + esc(m.state) + '</span></article>').join('');
+    renderView(infoPage('Métodos de pago', 'Opciones reales y límites actuales, sin simular confirmaciones.', '<div class="gx-stack">' + methodCards + '</div>' +
+      '<div class="gx-notice is-info gx-mt-lg">' + icon('shield') + '<div><strong>Reglas de pago</strong><p>' + esc(p.note) + '</p><p style="margin-top:5px">' + esc(p.yapePlinNote) + '</p></div></div>' +
+      '<div class="gx-legal-wrap gx-mt-lg"><div class="gx-legal-box"><h2>Qué falta para habilitar tarjeta</h2><ul><li>Credenciales comerciales de Culqi (clave pública y secreta) y configuración de webhooks.</li><li>Funciones seguras en el backend para crear el cargo y confirmar el pago.</li><li>Pruebas end-to-end con el proveedor en modo de prueba y autorización expresa.</li></ul><p>Sin esos elementos, la tienda no afirma que el pago con tarjeta funcione.</p></div></div>',
+      '<div class="gx-flex gx-wrap gx-mt-lg"><a class="btn btn-primary" href="#/catalogo">Ir al catálogo</a><a class="btn btn-ghost" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Coordinar pago en el grupo</a></div>'));
+  }
+  function renderServices() {
+    const services = (state.content && state.content.services) || [];
+    renderView(infoPage('Servicios técnicos', 'Diagnóstico, reparación, mantenimiento y soporte. Sin prometer resultados que no se puedan verificar.', '<div class="gx-service-grid">' + services.map((s) => '<article class="gx-service-card"><span class="icon-wrap">' + icon(serviceIcon(s)) + '</span><h3>' + esc(s.name) + '</h3><p>' + esc(s.description) + '</p><a class="btn btn-ghost btn-sm" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">Consultar por el grupo ' + icon('arrowRight', 'icon-sm') + '</a></article>').join('') + '</div>' +
+      '<div class="gx-section"><div class="gx-section-head"><div><span class="eyebrow">Cómo trabajamos</span><h2>Un proceso claro, sin diagnósticos inventados</h2><p>El servicio se coordina por el canal oficial. El precio y el plazo dependen de la revisión real del equipo.</p></div></div><div class="gx-trust-grid">' +
+        '<div class="gx-trust-item">' + icon('chat') + '<div><strong>1. Coordinación</strong><span>Cuéntanos el equipo, la falla y el uso que le das.</span></div></div>' +
+        '<div class="gx-trust-item">' + icon('shield') + '<div><strong>2. Diagnóstico</strong><span>Se revisa el equipo y se explica el hallazgo antes de intervenir.</span></div></div>' +
+        '<div class="gx-trust-item">' + icon('wrench') + '<div><strong>3. Reparación</strong><span>Se autoriza el trabajo y se informa el avance por el canal oficial.</span></div></div>' +
+        '<div class="gx-trust-item">' + icon('checkCircle') + '<div><strong>4. Entrega</strong><span>Se prueba el equipo y se coordina la entrega o recojo.</span></div></div>' +
+      '</div></div>' +
+      '<div class="gx-notice is-info">' + icon('info') + '<div><strong>Importante</strong><p>No se cobra ni se promete una reparación antes de revisar el equipo. La garantía depende del fabricante y del trabajo realizado. Los datos de contacto se usan solo para coordinar el servicio.</p></div></div>',
+      '<div class="gx-flex gx-wrap gx-mt-lg"><a class="btn btn-primary" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Solicitar diagnóstico en el grupo</a><button type="button" class="btn btn-ghost" data-airi-ask="servicio técnico">' + icon('sparkles', 'icon-sm') + 'Preguntar a Airi</button></div>'));
+  }
+  function renderContact() {
+    const b = brand();
+    renderView(infoPage('Contacto', 'Canales oficiales del proyecto. No publicamos correos o teléfonos que no estén registrados.', '<div class="gx-contact-grid">' +
+      '<a class="gx-contact-card" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener"><span class="icon-wrap">' + icon('whatsapp') + '</span><div><strong>Grupo oficial de WhatsApp</strong><span>Coordinación de compras, stock, pagos y servicio técnico. Es el canal principal y está fuera del menú.</span></div></a>' +
+      '<div class="gx-contact-card"><span class="icon-wrap">' + icon('clock') + '</span><div><strong>Horario</strong><span>' + esc(b.hours || 'Atención online y coordinación de servicio técnico') + '</span></div></div>' +
+      '<div class="gx-contact-card"><span class="icon-wrap">' + icon('mapPin') + '</span><div><strong>Ubicación</strong><span>' + esc(b.location || 'Lima, Perú') + '. El punto exacto de recojo se coordina por el canal oficial.</span></div></div>' +
+      '<a class="gx-contact-card" href="' + attr(b.github || 'https://github.com/GalanESPACIAL/GALAX-PC-REPAIR') + '" target="_blank" rel="noopener"><span class="icon-wrap">' + icon('github') + '</span><div><strong>Repositorio del proyecto</strong><span>Código y documentación de GALAX PC REPAIR en GitHub.</span></div></a>' +
+    '</div>' +
+    '<div class="gx-legal-wrap gx-mt-lg"><div class="gx-legal-box"><h2>Prepara tu mensaje</h2><p>Este formulario no envía datos a un servidor: arma un resumen y lo copia para que lo pegues en el grupo oficial. Así no prometemos un envío que no existe.</p><form id="contactForm"><div class="gx-form-grid"><div class="field"><label for="contactName">Tu nombre</label><input class="input" id="contactName" autocomplete="name"></div><div class="field"><label for="contactTopic">Motivo</label><select class="select-full" id="contactTopic"><option>Consulta de producto</option><option>Servicio técnico</option><option>Pedido o pago</option><option>Garantía o devolución</option><option>Otro</option></select></div><div class="field gx-span-2"><label for="contactMessage">Mensaje</label><textarea class="textarea" id="contactMessage" placeholder="Equipo, modelo, falla o consulta..."></textarea></div></div><div class="gx-form-message" id="contactMsg" hidden></div><div class="gx-flex gx-wrap gx-mt"><button type="submit" class="btn btn-primary">' + icon('copy', 'icon-sm') + 'Copiar mensaje</button><a class="btn btn-ghost" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Abrir grupo oficial</a></div></form></div></div>',
+      ''),
+      function afterContact() {
+        const form = $('#contactForm');
+        if (!form) return;
+        form.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          const name = $('#contactName').value.trim();
+          const topic = $('#contactTopic').value;
+          const message = $('#contactMessage').value.trim();
+          if (!message) { authMessage($('#contactMsg'), 'Escribe tu consulta antes de copiarla.', 'error'); return; }
+          const text = 'Hola GALAX PC REPAIR. Soy ' + (name || 'un cliente') + '.\nMotivo: ' + topic + '\n' + message;
+          const ok = await copyText(text);
+          authMessage($('#contactMsg'), ok ? 'Mensaje copiado. Pégalo en el grupo oficial de WhatsApp.' : 'No se pudo copiar automáticamente. Copia tu mensaje manualmente.', ok ? 'ok' : 'error');
+        });
+      }
+    );
+  }
+  function renderAbout() {
+    const about = (state.content && state.content.about) || FALLBACK_CONTENT.about;
+    const b = brand();
+    const meta = catalogMeta();
+    renderView(infoPage('Acerca de GALAX PC REPAIR', about.subtitle || 'Hardware, servicio técnico y una identidad propia.', '<div class="gx-contact-grid"><div class="gx-showcase-card"><div class="gx-showcase-media"><img src="' + attr(fixPath(about.image || '../assets/img/store/galax-store.jpg')) + '" alt="Tienda y taller GALAX PC REPAIR" loading="lazy"></div></div><div class="gx-legal-box"><div class="gx-legal-wrap" style="max-width:none">' + (about.paragraphs || []).map((p) => '<p>' + esc(p) + '</p>').join('') + '</div></div></div>' +
+      '<div class="gx-trust-grid gx-mt-lg"><div class="gx-trust-item">' + icon('box') + '<div><strong>' + meta.productCount + ' productos</strong><span>Catálogo con precio y stock registrados.</span></div></div><div class="gx-trust-item">' + icon('grid') + '<div><strong>' + meta.categoryCount + ' categorías</strong><span>Laptops, equipos, monitores, componentes y más.</span></div></div><div class="gx-trust-item">' + icon('wrench') + '<div><strong>Servicio técnico</strong><span>Diagnóstico y reparación coordinados.</span></div></div><div class="gx-trust-item">' + icon('sparkles') + '<div><strong>Airi</strong><span>Asistente con cuerpo 3D e identidad propia.</span></div></div></div>' +
+      '<div class="gx-legal-wrap gx-mt-lg"><div class="gx-legal-box"><h2>Identidad y tecnología</h2><p>El logo del lobo, la paleta cian y violeta, las fotografías, los videos y el modelo 3D de Airi forman parte del proyecto original. Este rediseño no reemplaza esa identidad: la conserva y la ordena en una tienda más clara.</p><p>La tienda funciona como sitio estático en GitHub Pages. Cuando Supabase está configurado, las cuentas, favoritos, carrito y pedidos se validan en el servidor. Cuando no lo está, la tienda muestra sus límites y no inventa conexiones.</p><p>Proyecto: <a href="' + attr(b.github || 'https://github.com/GalanESPACIAL/GALAX-PC-REPAIR') + '" target="_blank" rel="noopener">' + esc(b.github || 'GitHub') + '</a></p></div></div>',
+      '<div class="gx-flex gx-wrap gx-mt-lg"><a class="btn btn-primary" href="#/catalogo">Ver catálogo</a><a class="btn btn-ghost" href="#/contacto">Contacto</a><button type="button" class="btn btn-violet" data-airi-open>' + icon('sparkles', 'icon-sm') + 'Hablar con Airi</button></div>'));
+  }
+  function legalBox(title, html) {
+    return '<section class="gx-legal-box"><h2>' + esc(title) + '</h2>' + html + '</section>';
+  }
+  function renderLegal(kind) {
+    const p = (state.content && state.content.policies) || FALLBACK_CONTENT.policies;
+    const s = (state.content && state.content.shipping) || FALLBACK_CONTENT.shipping;
+    const b = brand();
+    const updated = '<p class="gx-legal-updated">Documento informativo del proyecto. Última revisión: noviembre de 2026. No sustituye asesoría legal profesional.</p>';
+    const wrap = (title, subtitle, sections) => infoPage(title, subtitle, '<div class="gx-legal-wrap">' + sections.join('') + updated + '</div>', '<div class="gx-flex gx-wrap gx-mt-lg"><a class="btn btn-ghost" href="#/inicio">Volver al inicio</a><a class="btn btn-ghost" href="#/soporte">Soporte</a></div>');
+    if (kind === 'terminos') {
+      renderView(wrap('Términos y condiciones', 'Condiciones de uso de la tienda y del servicio técnico.', [
+        legalBox('1. Uso de la tienda', '<p>' + esc(p.terms) + '</p><p>El sitio es operado por GALAX PC REPAIR. Al navegar o comprar aceptas estas condiciones y las políticas enlazadas.</p>'),
+        legalBox('2. Productos, precios y stock', '<p>Los precios se expresan en soles peruanos (PEN). El stock y el precio se validan antes de confirmar un pedido. Las imágenes referenciales están identificadas; no sustituyen la verificación física del producto.</p><p>Si un producto se agota después de una solicitud, el equipo lo informa y ofrece alternativas o la anulación, sin cobro no autorizado.</p>'),
+        legalBox('3. Pedidos y pagos', '<p>Una solicitud no es una venta confirmada. Los pedidos con Yape, Plin o transferencia quedan pendientes hasta que el equipo confirme el abono. La tarjeta se habilita solo con la pasarela oficial configurada. No se solicitan números completos de tarjeta ni CVV por chat.</p>'),
+        legalBox('4. Envíos y recojo', '<p>' + esc(s.note) + '</p><p>' + esc(s.pickup) + ' ' + esc(s.time) + '</p>'),
+        legalBox('5. Garantía y devoluciones', '<p>' + esc(p.warranty) + '</p><p>' + esc(p.returns) + '</p>'),
+        legalBox('6. Propiedad intelectual', '<p>El nombre GALAX PC REPAIR, el logo, los textos, las fotografías, los videos y el modelo de Airi pertenecen a sus autores. No se autoriza su uso comercial sin permiso.</p>'),
+        legalBox('7. Contacto', '<p>El canal oficial para consultas es el grupo de WhatsApp enlazado en la tienda: <a href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + esc(WA_GROUP) + '</a>.</p>')
+      ]));
+    } else if (kind === 'privacidad') {
+      renderView(wrap('Política de privacidad', 'Qué datos se usan, para qué y cómo se protegen.', [
+        legalBox('1. Datos que se recopilan', '<p>' + esc(p.privacy) + '</p><p>Para un pedido se solicitan nombre, correo, teléfono, dirección y datos del producto. El DNI/RUC es opcional y solo se usa si se necesita para la operación comercial.</p>'),
+        legalBox('2. Finalidad', '<p>Gestionar la compra, la entrega, el soporte, la garantía y la prevención de fraude. No se venden datos personales ni se usan para publicidad de terceros.</p>'),
+        legalBox('3. Almacenamiento y seguridad', '<p>En modo local, el carrito, los favoritos y las solicitudes se guardan en el almacenamiento del navegador. Con Supabase configurado, los datos se almacenan en la nube con autenticación y políticas de acceso por usuario (RLS). Las contraseñas las gestiona Supabase Auth; esta tienda no las almacena.</p>'),
+        legalBox('4. Airi y conversaciones', '<p>El historial de Airi se mantiene en memoria durante la conversación y se borra al cerrar el panel. No se envía a un modelo externo desde esta página. La búsqueda por cámara no está habilitada y no se suben imágenes.</p>'),
+        legalBox('5. Derechos', '<p>Puedes solicitar acceso, corrección o eliminación de tus datos por el canal oficial. Si existe una cuenta, también puedes actualizar tus datos desde “Mi cuenta”. La eliminación de la cuenta requiere coordinación para preservar obligaciones comerciales aplicables.</p>'),
+        legalBox('6. Cookies', '<p>Usamos almacenamiento local para recordar el carrito, los favoritos, las preferencias y el consentimiento. Puedes configurar cookies desde el banner o el menú. Ver la <a href="#/cookies">política de cookies</a>.</p>')
+      ]));
+    } else if (kind === 'devoluciones') {
+      renderView(wrap('Cambios y devoluciones', 'Reglas claras y coordinación por el canal oficial.', [
+        legalBox('1. Plazo y estado', '<p>' + esc(p.returns) + '</p><p>El producto debe conservar sus accesorios, empaque y comprobante cuando corresponda. Los daños por uso indebido o intervención de terceros se evalúan de forma individual.</p>'),
+        legalBox('2. Producto defectuoso', '<p>Si el equipo presenta una falla cubierta por la garantía, se coordina la revisión técnica. No se promete un reemplazo inmediato si el fabricante no lo autoriza.</p>'),
+        legalBox('3. Servicio técnico', '<p>Las reparaciones se autorizan después del diagnóstico. El plazo y el costo se informan antes de intervenir. Los repuestos y su garantía dependen del proveedor.</p>'),
+        legalBox('4. Cómo iniciar un caso', '<p>Escribe al grupo oficial con tu número de pedido o solicitud, el código del producto y una descripción del caso. Adjunta fotos o video si ayudan a entender la falla.</p>'),
+        legalBox('5. Reembolsos', '<p>Cuando corresponda un reembolso, se coordina por el mismo medio de pago utilizado. No se marca un reembolso como realizado hasta que el proveedor o el banco lo confirmen.</p>')
+      ]));
+    } else if (kind === 'envios') {
+      renderView(wrap('Política de envíos', 'Cobertura, costos y tiempos reales.', [
+        legalBox('1. Cobertura', '<p>' + esc(s.note) + '</p><p>Lima: envío a domicilio con costo de ' + money(SHIPPING_LIMA) + ' y compra mínima de S/ ' + HOME_MIN + '. Recojo coordinado: sin costo de envío.</p>'),
+        legalBox('2. Provincias', '<p>El envío a provincia se cotiza según destino, peso y courier. No se cobra un monto estimado como si fuera definitivo. La cotización se coordina por el canal oficial.</p>'),
+        legalBox('3. Plazos', '<p>' + esc(s.time) + '</p><p>Los plazos dependen del courier y de la confirmación del pago. No se promete una fecha exacta antes de validar stock y destino.</p>'),
+        legalBox('4. Recojo', '<p>' + esc(s.pickup) + ' El punto y horario se confirman por el canal oficial. Se recomienda revisar el equipo al momento del recojo.</p>'),
+        legalBox('5. Seguimiento', '<p>Cuando el courier proporcione un número de seguimiento, se comparte por el canal de coordinación. La tienda no inventa estados de envío.</p>')
+      ]));
+    } else if (kind === 'cookies') {
+      renderView(wrap('Política de cookies', 'Qué guardamos en tu navegador y cómo controlarlo.', [
+        legalBox('1. Qué son', '<p>Las cookies y el almacenamiento local son mecanismos del navegador para recordar información. Esta tienda usa almacenamiento local para el carrito, los favoritos, las preferencias y el consentimiento.</p>'),
+        legalBox('2. Categorías', '<ul><li><strong>Necesarias:</strong> carrito, favoritos, seguridad básica y consentimiento. No se pueden desactivar sin romper la tienda.</li><li><strong>Preferencias:</strong> efectos festivos, reducción de movimiento y ajustes de la interfaz.</li><li><strong>Analítica:</strong> no se carga analítica de terceros en esta versión. Si se habilita, se pedirá consentimiento antes.</li></ul>'),
+        legalBox('3. Duración', '<p>El carrito, los favoritos y las preferencias permanecen hasta que los borres o limpies el almacenamiento del navegador. El consentimiento se guarda para no repetir el aviso.</p>'),
+        legalBox('4. Control', '<p>Puedes aceptar solo lo necesario, configurar categorías o borrar los datos desde la configuración de tu navegador. El botón “Configurar cookies” del menú vuelve a abrir el panel de consentimiento.</p>'),
+        legalBox('5. Terceros', '<p>El sitio se publica en GitHub Pages. Supabase se usa solo si está configurado. No se incrustan píxeles publicitarios ni se venden datos. Los enlaces a WhatsApp llevan a un servicio externo con sus propias políticas.</p>')
+      ]));
+    } else {
+      renderView(wrap('Soporte', 'Ayuda con la tienda, la cuenta, el pedido y Airi.', [
+        legalBox('Preguntas frecuentes', (state.content.faq || []).map((f) => '<details class="gx-faq-item"><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>').join('')),
+        legalBox('Canales', '<p>El grupo oficial de WhatsApp es el canal principal: <a href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">abrir grupo</a>. Para problemas de cuenta, indica el correo registrado sin enviar contraseñas.</p>'),
+        legalBox('Estado de la tienda', '<p>' + (state.cloudConfigured ? 'Supabase está configurado en esta carga. Las funciones de cuenta y pedidos dependen de las políticas y funciones desplegadas.' : 'Supabase no está configurado: cuentas, pedidos en la nube y panel administrativo están deshabilitados. El catálogo, el carrito local, los favoritos y las solicitudes locales sí funcionan.') + '</p><p>La búsqueda por cámara no está habilitada. No se simulan pagos ni confirmaciones.</p>'),
+        legalBox('Airi', '<p>Airi responde con el catálogo real y no inventa productos, precios ni stock. Si no encuentra una coincidencia, lo dice y deriva al grupo oficial. Su historial se borra al cerrar el panel.</p>')
+      ]));
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Panel administrativo                                               */
+  /* ------------------------------------------------------------------ */
+  function adminBlocked() {
+    return '<div class="container"><div class="gx-page-head"><h1>Panel administrativo</h1><p>Gestión de productos, pedidos, contenido y eventos festivos.</p></div>' + cloudBlockedMarkup('El panel requiere Supabase y una cuenta con rol administrativo', 'Sin URL, clave anon y funciones SQL desplegadas no se puede verificar el rol ni aplicar RLS. No se habilita un panel falso ni se permite auto-promoverse a administrador.') +
+      '<div class="gx-legal-wrap gx-mt-lg"><div class="gx-legal-box"><h2>Requisitos para habilitarlo</h2><ul><li>Proyecto Supabase configurado con las migraciones de <code>database/supabase</code>.</li><li>RLS activo en productos, perfiles, pedidos, favoritos, carrito y contenido.</li><li>Funciones <code>store_admin_*</code>, <code>store_save_draft</code> y <code>store_publish_content</code> desplegadas.</li><li>Un usuario con rol <code>admin</code> o <code>editor</code> asignado únicamente desde el servidor.</li><li>Pruebas de acceso denegado con un usuario cliente y con la clave anon.</li></ul><p>Mientras falten estos elementos, el panel permanece bloqueado de forma honesta.</p></div></div></div>';
+  }
+  async function renderAdmin() {
+    if (!state.cloudConfigured) { renderView(adminBlocked()); return; }
+    if (!state.user) {
+      renderView('<div class="container"><div class="gx-state"><span class="icon-wrap">' + icon('lock') + '</span><h3>Inicia sesión</h3><p>El panel administrativo requiere una cuenta con rol autorizado.</p><a class="btn btn-primary" href="#/login">Iniciar sesión</a></div></div>');
+      return;
+    }
+    if (!state.isAdmin) {
+      renderView('<div class="container"><div class="gx-state"><span class="icon-wrap">' + icon('shield') + '</span><h3>Acceso no autorizado</h3><p>Tu cuenta no tiene rol administrativo. El rol se verifica en el servidor; ocultar o mostrar botones no es seguridad. Si crees que es un error, contacta al responsable del proyecto.</p><a class="btn btn-primary" href="#/cuenta">Volver a mi cuenta</a></div></div>');
+      return;
+    }
+    const params = state.route.params || new URLSearchParams();
+    const tab = params.get('tab') || 'productos';
+    const tabs = [
+      { id: 'productos', label: 'Productos' }, { id: 'pedidos', label: 'Pedidos' },
+      { id: 'contenido', label: 'Contenido' }, { id: 'festivos', label: 'Festivos' }
+    ];
+    renderView('<div class="container"><div class="gx-page-head"><h1>Panel administrativo</h1><p>Sesión: ' + esc(state.user.email || '') + ' · Rol: ' + esc((state.profile && state.profile.role) || 'admin') + '</p></div><div class="gx-admin-tabs">' + tabs.map((t) => '<button type="button" class="' + (t.id === tab ? 'is-active' : '') + '" data-admin-tab="' + t.id + '">' + esc(t.label) + '</button>').join('') + '</div><div id="adminBody"><div class="gx-skeleton-grid"><div class="gx-skeleton" style="height:180px"></div><div class="gx-skeleton" style="height:180px"></div></div></div></div>', function afterAdmin() {
+      $$('[data-admin-tab]').forEach((btn) => btn.addEventListener('click', function () { navigate('admin?tab=' + btn.getAttribute('data-admin-tab')); }));
+      loadAdminTab(tab);
+    });
+  }
+  async function loadAdminTab(tab) {
+    const host = $('#adminBody');
+    if (!host) return;
+    host.innerHTML = '<div class="gx-skeleton-grid"><div class="gx-skeleton" style="height:180px"></div></div>';
+    try {
+      if (tab === 'productos') await adminProductsTab(host);
+      else if (tab === 'pedidos') await adminOrdersTab(host);
+      else if (tab === 'contenido') await adminContentTab(host);
+      else await adminFestiveTab(host);
+    } catch (error) {
+      host.innerHTML = '<div class="gx-notice is-error">' + icon('alert') + '<div>No se pudo cargar esta sección: ' + esc(error.message || 'error desconocido') + '. Verifica las funciones y políticas de Supabase.</div></div>';
+    }
+  }
+  async function adminProductsTab(host) {
+    const search = sessionStorage.getItem('galax_admin_product_search') || '';
+    const rows = await CLOUD.adminProducts(search);
+    host.innerHTML = '<div class="gx-between gx-wrap"><h2>Productos (' + rows.length + ')</h2><div class="gx-flex gx-wrap"><input class="input" id="adminProductSearch" style="width:min(260px,100%)" placeholder="Buscar código, nombre o marca" value="' + attr(search) + '"><button type="button" class="btn btn-soft btn-sm" id="adminProductSearchBtn">' + icon('search', 'icon-sm') + 'Buscar</button></div></div>' +
+      '<div class="gx-notice is-info">' + icon('info') + '<div>Edita precio, stock y publicación. Los cambios se guardan en Supabase y pasan por RLS. No se editan imágenes desde aquí para no inventar rutas.</div></div>' +
+      '<div class="gx-admin-table-wrap"><table class="gx-admin-table"><thead><tr><th>Código</th><th>Producto</th><th>Precio S/</th><th>Stock</th><th>Publicado</th><th>Acción</th></tr></thead><tbody>' +
+      rows.map((r) => '<tr data-product-id="' + attr(r.id) + '"><td class="gx-mono">' + esc(r.codigo || r.code || '') + '</td><td>' + esc(r.nombre || r.name || '') + '<br><small class="gx-muted">' + esc(r.marca || r.brand || '') + '</small></td><td><input class="input" type="number" min="0" step="0.01" data-admin-price value="' + attr(r.precio_venta != null ? r.precio_venta : r.price) + '"></td><td><input class="input" type="number" min="0" step="1" data-admin-stock value="' + attr(r.stock) + '"></td><td><input type="checkbox" data-admin-published ' + ((r.publicado === 1 || r.publicado === true || r.published) ? 'checked' : '') + '></td><td><button type="button" class="btn btn-primary btn-sm" data-admin-save-product>Guardar</button></td></tr>').join('') +
+      '</tbody></table></div><p class="gx-tiny gx-muted" style="margin-top:8px">El catálogo público se recarga al iniciar la página. Los cambios de precio y stock se validan nuevamente al crear un pedido.</p>';
+    const doSearch = () => { sessionStorage.setItem('galax_admin_product_search', $('#adminProductSearch').value.trim()); loadAdminTab('productos'); };
+    $('#adminProductSearchBtn').addEventListener('click', doSearch);
+    $('#adminProductSearch').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); doSearch(); } });
+    $$('[data-admin-save-product]').forEach((btn) => btn.addEventListener('click', async function () {
+      const tr = btn.closest('[data-product-id]');
+      if (!tr) return;
+      const price = Number(tr.querySelector('[data-admin-price]').value);
+      const stock = Number(tr.querySelector('[data-admin-stock]').value);
+      const published = tr.querySelector('[data-admin-published]').checked;
+      if (!Number.isFinite(price) || price < 0) { toast('Precio inválido.', 'error'); return; }
+      if (!Number.isFinite(stock) || stock < 0) { toast('Stock inválido.', 'error'); return; }
+      btn.disabled = true; btn.textContent = 'Guardando…';
+      try {
+        await CLOUD.updateProduct(tr.getAttribute('data-product-id'), { precio_venta: price, stock, publicado: published ? 1 : 0 });
+        toast('Producto actualizado.', 'success');
+      } catch (error) { toast('No se pudo guardar: ' + error.message, 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Guardar'; }
+    }));
+  }
+  async function adminOrdersTab(host) {
+    const rows = await CLOUD.adminOrders();
+    const statuses = ['pending', 'confirmed', 'preparing', 'shipped', 'delivered', 'paid', 'cancelled', 'refunded'];
+    host.innerHTML = '<h2>Pedidos (' + rows.length + ')</h2><div class="gx-notice is-info">' + icon('shield') + '<div><strong>No marques un pedido como pagado sin confirmación del proveedor.</strong> El estado “paid” debe reflejar una confirmación real de Culqi, Yape, Plin o del banco. Este panel no simula cobros.</div></div>' +
+      '<div class="gx-admin-table-wrap"><table class="gx-admin-table"><thead><tr><th>Código</th><th>Cliente</th><th>Total</th><th>Pago</th><th>Fecha</th><th>Estado</th><th>Acción</th></tr></thead><tbody>' +
+      rows.map((r) => '<tr data-order-id="' + attr(r.id) + '"><td class="gx-mono">' + esc(r.code) + '</td><td>' + esc(r.customer_name || '') + '<br><small class="gx-muted">' + esc(r.customer_phone || '') + '</small></td><td>' + money(r.total) + '</td><td>' + esc(r.payment_method || '') + '</td><td>' + esc(dateShort(r.created_at)) + '</td><td><select class="select" data-admin-status>' + statuses.map((s) => '<option value="' + s + '"' + (r.status === s ? ' selected' : '') + '>' + esc(statusLabel(s)) + '</option>').join('') + '</select></td><td><button type="button" class="btn btn-primary btn-sm" data-admin-save-order>Actualizar</button></td></tr>').join('') +
+      '</tbody></table></div>';
+    $$('[data-admin-save-order]').forEach((btn) => btn.addEventListener('click', async function () {
+      const tr = btn.closest('[data-order-id]');
+      const status = tr.querySelector('[data-admin-status]').value;
+      if (status === 'paid' && !window.confirm('¿Confirmas que el proveedor de pago verificó el abono? Si no es así, cancela y deja el pedido pendiente.')) return;
+      btn.disabled = true; btn.textContent = 'Actualizando…';
+      try { await CLOUD.updateOrderStatus(tr.getAttribute('data-order-id'), status); toast('Estado actualizado.', 'success'); }
+      catch (error) { toast('No se pudo actualizar: ' + error.message, 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Actualizar'; }
+    }));
+  }
+  async function adminContentTab(host) {
+    const draft = await CLOUD.loadDraft();
+    const current = draft && draft.draft ? draft.draft : (state.content || {});
+    let history = [];
+    try { history = await CLOUD.contentVersions(); } catch {}
+    host.innerHTML = '<div class="gx-between gx-wrap"><h2>Editor de contenido</h2><span class="badge badge-cyan">Borrador y publicación</span></div><div class="gx-admin-editor"><div><label class="label" for="adminContentJson">Contenido (JSON)</label><textarea id="adminContentJson" spellcheck="false">' + esc(JSON.stringify(current, null, 2)) + '</textarea><div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-soft btn-sm" id="adminPreviewContent">' + icon('eye', 'icon-sm') + 'Previsualizar</button><button type="button" class="btn btn-primary btn-sm" id="adminSaveDraft">' + icon('upload', 'icon-sm') + 'Guardar borrador</button><button type="button" class="btn btn-violet btn-sm" id="adminPublishContent">' + icon('sparkles', 'icon-sm') + 'Publicar</button><button type="button" class="btn btn-ghost btn-sm" id="adminReloadContent">' + icon('refresh', 'icon-sm') + 'Recargar</button></div><div class="gx-form-message" id="adminContentMsg" hidden></div></div><div class="gx-admin-preview"><h3>Previsualización</h3><pre id="adminContentPreview">Pulsa “Previsualizar” para validar el JSON.</pre></div></div>' +
+      '<h3 class="gx-mt-lg">Historial de versiones</h3>' + (history.length ? '<div class="gx-admin-table-wrap"><table class="gx-admin-table"><thead><tr><th>Versión</th><th>Nota</th><th>Fecha</th></tr></thead><tbody>' + history.map((h) => '<tr><td>' + esc(h.version) + '</td><td>' + esc(h.note || '') + '</td><td>' + esc(dateLong(h.created_at)) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="gx-muted gx-small">No hay versiones registradas o la tabla no está disponible.</p>');
+    const textarea = $('#adminContentJson');
+    const parse = () => {
+      try {
+        const value = JSON.parse(textarea.value);
+        if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('El contenido debe ser un objeto JSON.');
+        return value;
+      } catch (error) { authMessage($('#adminContentMsg'), 'JSON inválido: ' + error.message, 'error'); return null; }
+    };
+    $('#adminPreviewContent').addEventListener('click', function () {
+      const value = parse();
+      if (!value) return;
+      $('#adminContentPreview').textContent = JSON.stringify(value, null, 2);
+      authMessage($('#adminContentMsg'), 'JSON válido. Revisa la previsualización antes de publicar.', 'ok');
+    });
+    $('#adminReloadContent').addEventListener('click', function () { loadAdminTab('contenido'); });
+    $('#adminSaveDraft').addEventListener('click', async function () {
+      const value = parse();
+      if (!value) return;
+      const note = window.prompt('Nota del borrador (opcional):', '') || null;
+      try { await CLOUD.saveDraft(value, note); authMessage($('#adminContentMsg'), 'Borrador guardado. No está publicado todavía.', 'ok'); }
+      catch (error) { authMessage($('#adminContentMsg'), 'No se pudo guardar: ' + error.message, 'error'); }
+    });
+    $('#adminPublishContent').addEventListener('click', function () {
+      const value = parse();
+      if (!value) return;
+      openModal('<div class="modal" role="dialog" aria-modal="true" aria-labelledby="publishTitle"><div class="backdrop is-open" data-close-modal></div><div class="modal-card"><button type="button" class="icon-btn modal-close" data-close-modal aria-label="Cerrar">' + icon('close') + '</button><h2 id="publishTitle">¿Publicar este contenido?</h2><p>La versión publicada será visible en la tienda. Se guardará una versión en el historial. Revisa que no haya datos inventados, precios incorrectos ni información privada.</p><div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-primary" id="confirmPublish">Sí, publicar</button><button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button></div></div></div>');
+      $('#confirmPublish').addEventListener('click', async function () {
+        const btn = $('#confirmPublish');
+        btn.disabled = true; btn.textContent = 'Publicando…';
+        try {
+          const note = window.prompt('Nota de publicación (opcional):', '') || null;
+          await CLOUD.publishContent(value, note);
+          closeModal();
+          toast('Contenido publicado.', 'success');
+          loadAdminTab('contenido');
+        } catch (error) { toast('No se pudo publicar: ' + error.message, 'error'); btn.disabled = false; btn.textContent = 'Sí, publicar'; }
+      });
+    });
+  }
+  async function adminFestiveTab(host) {
+    const events = await CLOUD.listFestive();
+    host.innerHTML = '<div class="gx-between gx-wrap"><h2>Eventos festivos (' + (events || []).length + ')</h2><button type="button" class="btn btn-primary btn-sm" id="adminNewFestive">' + icon('plus', 'icon-sm') + 'Nuevo evento</button></div><div class="gx-notice is-info">' + icon('info') + '<div>Los eventos se guardan en Supabase. Respeta el movimiento reducido y no bloquees la navegación. Los efectos son decorativos, no sustituyen campañas reales.</div></div>' +
+      '<div class="gx-stack">' + ((events || []).length ? events.map((e) => '<details class="gx-faq-item"><summary>' + esc(e.name || e.id) + ' · ' + esc(e.start_at || '') + ' → ' + esc(e.end_at || '') + ' · ' + (e.enabled ? 'Activo' : 'Inactivo') + '</summary><div class="gx-admin-editor"><div><textarea data-festive-json="' + attr(e.id) + '" spellcheck="false">' + esc(JSON.stringify({
+        name: e.name, theme: e.theme, effect: e.effect, message: e.message, cta: { text: e.cta_text, url: e.cta_url },
+        colors: e.colors, density: e.density, priority: e.priority, start: e.start_at, end: e.end_at, enabled: e.enabled, id: 'db-' + e.id
+      }, null, 2)) + '</textarea><div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-primary btn-sm" data-festive-save="' + attr(e.id) + '">Guardar</button><button type="button" class="btn btn-danger btn-sm" data-festive-delete="' + attr(e.id) + '">Eliminar</button></div></div></div></details>').join('') : '<p class="gx-muted">No hay eventos en la nube. Puedes crear uno nuevo o usar los eventos locales de <code>assets/data/festive.json</code>.</p>') + '</div>';
+    $('#adminNewFestive').addEventListener('click', function () {
+      openModal('<div class="modal" role="dialog" aria-modal="true" aria-labelledby="festiveTitle"><div class="backdrop is-open" data-close-modal></div><div class="modal-card"><button type="button" class="icon-btn modal-close" data-close-modal aria-label="Cerrar">' + icon('close') + '</button><h2 id="festiveTitle">Nuevo evento festivo</h2><div class="gx-admin-editor"><textarea id="newFestiveJson" spellcheck="false" style="min-height:300px">' + esc(JSON.stringify({
+        name: 'Nuevo evento', theme: 'galax', effect: 'spark', message: '', cta: { text: 'Ver catálogo', url: '#/catalogo' },
+        colors: ['#22d3ee', '#8b5cf6', '#ffffff'], density: 40, priority: 50,
+        start: new Date().toISOString(), end: new Date(Date.now() + 7 * 864e5).toISOString(), enabled: false
+      }, null, 2)) + '</textarea></div><div class="gx-form-message" id="newFestiveMsg" hidden></div><div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-primary" id="saveNewFestive">Guardar evento</button><button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button></div></div></div>');
+      $('#saveNewFestive').addEventListener('click', async function () {
+        try {
+          const event = JSON.parse($('#newFestiveJson').value);
+          await CLOUD.saveFestive(event);
+          closeModal(); toast('Evento guardado.', 'success'); loadAdminTab('festivos');
+        } catch (error) { authMessage($('#newFestiveMsg'), 'No se pudo guardar: ' + error.message, 'error'); }
+      });
+    });
+    $$('[data-festive-save]').forEach((btn) => btn.addEventListener('click', async function () {
+      const id = btn.getAttribute('data-festive-save');
+      const area = $('[data-festive-json="' + id + '"]');
+      try {
+        const event = JSON.parse(area.value);
+        await CLOUD.saveFestive(event);
+        toast('Evento actualizado.', 'success');
+        loadAdminTab('festivos');
+      } catch (error) { toast('No se pudo guardar: ' + error.message, 'error'); }
+    }));
+    $$('[data-festive-delete]').forEach((btn) => btn.addEventListener('click', async function () {
+      if (!window.confirm('¿Eliminar este evento festivo? No se eliminan pedidos ni cuentas.')) return;
+      try { await CLOUD.deleteFestive(btn.getAttribute('data-festive-delete')); toast('Evento eliminado.', 'info'); loadAdminTab('festivos'); }
+      catch (error) { toast('No se pudo eliminar: ' + error.message, 'error'); }
+    }));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Efectos festivos                                                   */
+  /* ------------------------------------------------------------------ */
+  let festiveRaf = 0;
+  let festiveParticles = [];
+  let festiveEvent = null;
+  function activeFestiveEvent() {
+    const now = Date.now();
+    return (state.festive.events || []).filter((event) => {
+      if (event.enabled === false) return false;
+      const start = new Date(event.start).getTime();
+      const end = new Date(event.end).getTime();
+      return Number.isFinite(start) && Number.isFinite(end) && start <= now && now <= end;
+    }).sort((a, b) => (Number(b.priority) || 0) - (Number(a.priority) || 0))[0] || null;
+  }
+  function reducedMotion() {
+    return !state.settings.motion || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function applyMotionPreference() {
+    document.body.classList.toggle('reduced-fx', reducedMotion());
+  }
+  function initFestive() {
+    const host = $('#festiveBanner');
+    const canvas = $('#festiveCanvas');
+    stopFestive();
+    festiveEvent = activeFestiveEvent();
+    applyMotionPreference();
+    if (!festiveEvent || !state.settings.effects) {
+      if (host) { host.hidden = true; host.innerHTML = ''; }
+      if (canvas) canvas.style.display = 'none';
+      return;
+    }
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem('galax_festive_' + festiveEvent.id) === '1'; } catch {}
+    if (host) {
+      host.hidden = dismissed;
+      host.innerHTML = dismissed ? '' : '<div class="container"><span aria-hidden="true">✦</span><span><strong>' + esc(festiveEvent.name || 'Evento') + ':</strong> ' + esc(festiveEvent.message || '') + '</span>' + (festiveEvent.cta && festiveEvent.cta.url ? '<a href="' + attr(festiveEvent.cta.url) + '">' + esc(festiveEvent.cta.text || 'Ver más') + '</a>' : '') + '<button type="button" data-festive-close aria-label="Cerrar aviso festivo">' + icon('close', 'icon-sm') + '</button></div>';
+      const close = $('[data-festive-close]', host);
+      if (close) close.addEventListener('click', function () {
+        try { sessionStorage.setItem('galax_festive_' + festiveEvent.id, '1'); } catch {}
+        host.hidden = true;
+        stopFestive();
+      });
+    }
+    if (dismissed || !canvas || reducedMotion()) {
+      if (canvas) canvas.style.display = 'none';
+      return;
+    }
+    canvas.style.display = 'block';
+    startFestive(canvas, festiveEvent);
+  }
+  function stopFestive() {
+    cancelAnimationFrame(festiveRaf);
+    festiveRaf = 0;
+    festiveParticles = [];
+    const canvas = $('#festiveCanvas');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+  function startFestive(canvas, event) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const resize = () => {
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    const colors = (event.colors && event.colors.length ? event.colors : ['#22d3ee', '#8b5cf6', '#f472b6']);
+    const density = clamp(Number(event.density) || 40, 10, 90);
+    const effect = event.effect || 'spark';
+    const make = (initial) => {
+      const type = effect;
+      return {
+        x: Math.random() * window.innerWidth,
+        y: initial ? Math.random() * window.innerHeight : -20 - Math.random() * 80,
+        size: 2 + Math.random() * 5,
+        speed: 0.4 + Math.random() * 1.4,
+        drift: (Math.random() - 0.5) * 0.7,
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.05,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 0.35 + Math.random() * 0.55,
+        phase: Math.random() * Math.PI * 2,
+        type
+      };
+    };
+    festiveParticles = Array.from({ length: density }, () => make(true));
+    let last = 0;
+    const frame = (time) => {
+      if (!festiveRaf) return;
+      if (time - last < 28) { festiveRaf = requestAnimationFrame(frame); return; }
+      last = time;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      festiveParticles.forEach((p) => {
+        p.y += p.speed;
+        p.x += p.drift;
+        p.rot += p.spin;
+        if (p.y > window.innerHeight + 24) {
+          p.y = -20;
+          p.x = Math.random() * window.innerWidth;
+        }
+        if (p.x < -30) p.x = window.innerWidth + 20;
+        if (p.x > window.innerWidth + 30) p.x = -20;
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = p.color;
+        if (p.type === 'snow') {
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2); ctx.fill();
+        } else if (p.type === 'hearts') {
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot * 0.2); ctx.beginPath();
+          ctx.moveTo(0, p.size * 0.5); ctx.bezierCurveTo(-p.size, -p.size * 0.4, -p.size * 0.5, -p.size, 0, -p.size * 0.45);
+          ctx.bezierCurveTo(p.size * 0.5, -p.size, p.size, -p.size * 0.4, 0, p.size * 0.5); ctx.fill();
+        } else if (p.type === 'stars') {
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.beginPath();
+          for (let i = 0; i < 5; i++) {
+            const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+            const x = Math.cos(a) * p.size; const y = Math.sin(a) * p.size;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.closePath(); ctx.fill();
+        } else if (p.type === 'flags') {
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot * 0.3);
+          ctx.fillRect(-p.size, -p.size * 0.55, p.size * 2, p.size * 1.1);
+        } else if (p.type === 'spark') {
+          ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.size * 1.8, p.y + p.size * 1.8); ctx.stroke();
+        } else {
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillRect(-p.size * 0.6, -p.size * 0.35, p.size * 1.2, p.size * 0.7);
+        }
+        ctx.restore();
+      });
+      festiveRaf = requestAnimationFrame(frame);
+    };
+    festiveRaf = requestAnimationFrame(frame);
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', function onVisibility() {
+      if (document.hidden) { cancelAnimationFrame(festiveRaf); festiveRaf = 0; }
+      else if (!festiveRaf && !reducedMotion()) { festiveRaf = requestAnimationFrame(frame); }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Cookies y preferencias                                             */
+  /* ------------------------------------------------------------------ */
+  function initCookies() {
+    const host = $('#cookieBanner');
+    if (!host) return;
+    if (state.consent) { host.hidden = true; host.innerHTML = ''; return; }
+    host.hidden = false;
+    host.innerHTML = '<div class="gx-cookie" role="dialog" aria-live="polite" aria-label="Aviso de cookies"><span class="icon-wrap">' + icon('info') + '</span><div class="gx-cookie-copy"><strong>Cookies y almacenamiento local</strong><p>Usamos almacenamiento necesario para el carrito, los favoritos y tus preferencias. No cargamos analítica de terceros en esta versión. Puedes aceptar todo o solo lo necesario.</p></div><div class="gx-cookie-actions"><button type="button" class="btn btn-primary btn-sm" data-cookie-accept>Aceptar todo</button><button type="button" class="btn btn-ghost btn-sm" data-cookie-necessary>Solo necesarias</button><button type="button" class="btn btn-ghost btn-sm" data-cookie-config>Configurar</button><a class="btn btn-ghost btn-sm" href="#/cookies">Política</a></div></div>';
+    $('[data-cookie-accept]', host).addEventListener('click', function () { saveConsent({ necessary: true, preferences: true, analytics: false, date: new Date().toISOString() }); });
+    $('[data-cookie-necessary]', host).addEventListener('click', function () { saveConsent({ necessary: true, preferences: false, analytics: false, date: new Date().toISOString() }); });
+    $('[data-cookie-config]', host).addEventListener('click', openCookieSettings);
+  }
+  function saveConsent(value) {
+    state.consent = value;
+    writeJSON(LS.consent, value);
+    const host = $('#cookieBanner');
+    if (host) { host.hidden = true; host.innerHTML = ''; }
+    if (value.preferences === false) {
+      state.settings.effects = false;
+      writeJSON(LS.settings, state.settings);
+      initFestive();
+    }
+    toast('Preferencias de cookies guardadas.', 'success');
+  }
+  function openCookieSettings() {
+    const consent = state.consent || { necessary: true, preferences: true, analytics: false };
+    openModal('<div class="modal" role="dialog" aria-modal="true" aria-labelledby="cookieTitle"><div class="backdrop is-open" data-close-modal></div><div class="modal-card"><button type="button" class="icon-btn modal-close" data-close-modal aria-label="Cerrar">' + icon('close') + '</button><h2 id="cookieTitle">Configurar cookies</h2><p>Elige qué almacenamiento permites. Lo necesario no se puede desactivar porque el carrito y el consentimiento dependen de ello.</p><div class="gx-stack gx-mt"><label class="gx-filter-check"><input type="checkbox" checked disabled> Necesarias (siempre activas)</label><label class="gx-filter-check"><input type="checkbox" id="cookiePrefs"' + (consent.preferences ? ' checked' : '') + '> Preferencias: efectos, movimiento y ajustes de interfaz</label><label class="gx-filter-check"><input type="checkbox" id="cookieAnalytics" disabled> Analítica: no disponible en esta versión</label></div><div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-primary btn-sm" id="saveCookiePrefs">Guardar preferencias</button><button type="button" class="btn btn-ghost btn-sm" data-close-modal>Cancelar</button></div><p class="gx-tiny gx-muted gx-mt">No se cargan píxeles publicitarios ni se venden datos. Los enlaces a WhatsApp llevan a un servicio externo.</p></div></div>');
+    $('#saveCookiePrefs').addEventListener('click', function () {
+      saveConsent({ necessary: true, preferences: $('#cookiePrefs').checked, analytics: false, date: new Date().toISOString() });
+      closeModal();
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Cabecera, menú y Airi                                              */
+  /* ------------------------------------------------------------------ */
+  function initHeader() {
+    const header = $('#siteHeader');
+    if (header) {
+      const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+    const menuToggle = $('#menuToggle');
+    if (menuToggle) menuToggle.addEventListener('click', function (event) { event.preventDefault(); openMenu(); });
+    const searchForm = $('#headerSearchForm');
+    const searchInput = $('#headerSearchInput');
+    if (searchForm) searchForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const q = searchInput ? searchInput.value.trim() : '';
+      navigate('buscar' + (q ? '?q=' + encodeURIComponent(q) : ''));
+    });
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        const q = searchInput.value;
+        if (q.trim().length >= 2 && !state.searchOpen) openSearch(q);
+      });
+    }
+    const cam = $('#headerCamBtn');
+    if (cam) cam.addEventListener('click', function (event) { event.preventDefault(); showCameraInfo(); });
+    const account = $('#headerAccount');
+    if (account) account.addEventListener('click', function () {
+      if (!state.user) { /* deja que el enlace navegue a login */ }
+    });
+    updateHeaderAccount();
+  }
+  function updateHeaderAccount() {
+    const account = $('#headerAccount');
+    if (!account) return;
+    if (state.user) {
+      account.setAttribute('href', '#/cuenta');
+      account.setAttribute('aria-label', 'Mi cuenta');
+      const label = account.querySelector('[data-account-label]');
+      if (label) label.textContent = 'Mi cuenta';
+    } else {
+      account.setAttribute('href', '#/login');
+      account.setAttribute('aria-label', 'Iniciar sesión');
+      const label = account.querySelector('[data-account-label]');
+      if (label) label.textContent = 'Iniciar sesión';
+    }
+  }
+  function openMenu() {
+    const host = $('#menuOverlay');
+    if (!host) return;
+    renderMenu();
+    host.hidden = false;
+    state.menuOpen = true;
+    document.body.classList.add('gx-overlay-open');
+    const close = $('[data-menu-close]', host);
+    if (close) setTimeout(() => close.focus(), 30);
+  }
+  function closeMenu() {
+    const host = $('#menuOverlay');
+    if (host) host.hidden = true;
+    state.menuOpen = false;
+    document.body.classList.remove('gx-overlay-open');
+  }
+  function openAiri() {
+    closeMenu();
+    if (window.GALAX_AIRI && typeof window.GALAX_AIRI.open === 'function') window.GALAX_AIRI.open();
+    else toast('Airi se está cargando. Intenta de nuevo en un segundo.', 'info');
+  }
+  function askAiri(text) {
+    closeMenu();
+    if (window.GALAX_AIRI && typeof window.GALAX_AIRI.ask === 'function') {
+      window.GALAX_AIRI.open();
+      window.GALAX_AIRI.ask(text);
+    } else toast('Airi se está cargando. Intenta de nuevo en un segundo.', 'info');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Eventos globales                                                   */
+  /* ------------------------------------------------------------------ */
+  function bindGlobalEvents() {
+    document.addEventListener('click', function (event) {
+      const closeModalBtn = event.target.closest('[data-close-modal]');
+      if (closeModalBtn) { event.preventDefault(); closeModal(); return; }
+      if (event.target.classList && event.target.classList.contains('backdrop')) { closeModal(); return; }
+      const logoutBtn = event.target.closest('[data-logout]');
+      if (logoutBtn) { event.preventDefault(); logout(); return; }
+      const cookieBtn = event.target.closest('[data-cookie-config]');
+      if (cookieBtn) { event.preventDefault(); openCookieSettings(); return; }
+      const airiOpen = event.target.closest('[data-airi-open]');
+      if (airiOpen) { event.preventDefault(); openAiri(); return; }
+      const airiAsk = event.target.closest('[data-airi-ask]');
+      if (airiAsk) { event.preventDefault(); askAiri(airiAsk.getAttribute('data-airi-ask')); return; }
+      const searchOpenBtn = event.target.closest('[data-search-open]');
+      if (searchOpenBtn) { event.preventDefault(); closeMenu(); openSearch(''); return; }
+      const showcaseBtn = event.target.closest('[data-open-showcase]');
+      if (showcaseBtn) { event.preventDefault(); openShowcase(); return; }
+      if (event.target.closest('#modalRoot')) return;
+      const openProductBtn = event.target.closest('[data-open-product]');
+      if (openProductBtn) { event.preventDefault(); openProduct(openProductBtn.getAttribute('data-open-product')); return; }
+      const addBtn = event.target.closest('[data-add]');
+      if (addBtn) { event.preventDefault(); if (!addBtn.disabled) addToCart(addBtn.getAttribute('data-add'), 1); return; }
+      const favBtn = event.target.closest('[data-fav]');
+      if (favBtn) { event.preventDefault(); toggleFavorite(favBtn.getAttribute('data-fav')); return; }
+      const reload = event.target.closest('[data-reload-catalog]');
+      if (reload) { event.preventDefault(); loadData().then(() => { renderMenu(); renderFooter(); renderRoute(); }); return; }
+      const menuClose = event.target.closest('[data-menu-close]');
+      if (menuClose) { event.preventDefault(); closeMenu(); return; }
+      if (event.target.closest('#menuOverlay') === event.target) { closeMenu(); return; }
+    });
+    document.addEventListener('change', function (event) {
+      const setting = event.target.closest('[data-setting]');
+      if (!setting) return;
+      const key = setting.getAttribute('data-setting');
+      if (key === 'effects') state.settings.effects = setting.checked;
+      if (key === 'motion') state.settings.motion = setting.checked;
+      writeJSON(LS.settings, state.settings);
+      applyMotionPreference();
+      initFestive();
+      toast(key === 'effects' ? (setting.checked ? 'Efectos festivos activados.' : 'Efectos festivos desactivados.') : (setting.checked ? 'Movimiento normal.' : 'Movimiento reducido.'), 'info');
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      if (state.modalOpen) { closeModal(); return; }
+      if (state.searchOpen) { closeSearch(); return; }
+      if (state.menuOpen) { closeMenu(); return; }
+    });
+    window.addEventListener('hashchange', renderRoute);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Enrutado                                                           */
+  /* ------------------------------------------------------------------ */
+  function renderRoute() {
+    if (!state.dataReady) return;
+    const route = parseRoute();
+    state.route = route;
+    setDocumentTitle(route.name);
+    if (state.modalOpen) closeModal();
+    switch (route.name) {
+      case 'inicio': renderHome(); break;
+      case 'catalogo': renderCatalog(); break;
+      case 'buscar': renderSearch(); break;
+      case 'producto':
+        renderCatalog();
+        if (route.code) setTimeout(() => openProduct(route.code), 20);
+        break;
+      case 'carrito': renderCart(); break;
+      case 'checkout': renderCheckout(); break;
+      case 'favoritos': renderFavorites(); break;
+      case 'cuenta': renderAccount(); break;
+      case 'login': renderLogin(); break;
+      case 'registro': renderRegister(); break;
+      case 'recuperar': renderRecover(); break;
+      case 'pedidos': renderOrders(); break;
+      case 'pedido': renderOrderDetail(route.code); break;
+      case 'pagos': renderPayments(); break;
+      case 'servicios': renderServices(); break;
+      case 'contacto': renderContact(); break;
+      case 'acerca': renderAbout(); break;
+      case 'terminos': renderLegal('terminos'); break;
+      case 'privacidad': renderLegal('privacidad'); break;
+      case 'devoluciones': renderLegal('devoluciones'); break;
+      case 'envios': renderLegal('envios'); break;
+      case 'cookies': renderLegal('cookies'); break;
+      case 'soporte': renderLegal('soporte'); break;
+      case 'admin': renderAdmin(); break;
+      default: renderHome();
+    }
+    scrollTop(false);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Nube                                                               */
+  /* ------------------------------------------------------------------ */
+  async function initCloud() {
+    state.cloudConfigured = Boolean(CLOUD && CLOUD.configured && CLOUD.configured());
+    if (!state.cloudConfigured) return;
+    try {
+      await CLOUD.init();
+      try {
+        const cloudContent = await CLOUD.loadContent();
+        if (cloudContent && cloudContent.content && typeof cloudContent.content === 'object') {
+          state.content = cloudContent.content;
+          state.contentSource = 'cloud';
+        }
+      } catch (error) { console.warn('[GALAX] Contenido en la nube:', error.message); }
+      try {
+        const cloudProducts = await CLOUD.allProducts();
+        if (cloudProducts && cloudProducts.length >= 10) {
+          const normalized = cloudProducts.map(normalizeProduct).filter((p) => p.published);
+          if (normalized.length) {
+            state.products = normalized;
+            state.productMap = new Map(normalized.map((p) => [String(p.code), p]));
+            state.categories = state.categories.map((c) => Object.assign({}, c, { count: normalized.filter((p) => p.category === c.slug).length || c.count }));
+            state.brands = state.brands.map((b) => Object.assign({}, b, { count: normalized.filter((p) => p.brand === b.name).length || b.count }));
+          }
+        }
+      } catch (error) { console.warn('[GALAX] Catálogo en la nube:', error.message); }
+      await refreshAuthState();
+      if (typeof CLOUD.onAuthChange === 'function') {
+        CLOUD.onAuthChange(async function () {
+          await refreshAuthState();
+          if (['cuenta', 'pedidos', 'admin'].includes(state.route.name)) renderRoute();
+        });
+      }
+    } catch (error) {
+      state.cloudError = error.message || 'No se pudo inicializar Supabase.';
+      console.warn('[GALAX] Supabase:', state.cloudError);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Puente para Airi                                                   */
+  /* ------------------------------------------------------------------ */
+  const readyQueue = [];
+  let storeReady = false;
+  function onReady(callback) {
+    if (storeReady) { try { callback(window.GALAX_STORE); } catch (error) { console.error(error); } }
+    else readyQueue.push(callback);
+  }
+  const airiApi = {
+    onReady,
+    products: function () { return state.products.slice(); },
+    categories: function () { return state.categories.slice(); },
+    getProduct: function (code) { return getProduct(code); },
+    search: function (query, options) { return localSearch(query, options || {}); },
+    addToCart: addToCart,
+    toggleFavorite: toggleFavorite,
+    isFavorite: isFavorite,
+    openProduct: openProduct,
+    navigate: navigate,
+    openAiri: openAiri,
+    askAiri: askAiri,
+    money: money,
+    stockInfo: stockInfo,
+    productImage: productImage,
+    categoryName: categoryName,
+    waGroup: function () { return WA_GROUP; },
+    toast: toast,
+    isLoggedIn: isLoggedIn,
+    user: function () { return state.user; },
+    cloudConfigured: function () { return state.cloudConfigured; }
+  };
+  window.GALAX_STORE = airiApi;
+
+  /* ------------------------------------------------------------------ */
+  /* Arranque                                                           */
+  /* ------------------------------------------------------------------ */
+  async function boot() {
+    bindGlobalEvents();
+    initHeader();
+    applyMotionPreference();
+    await loadData();
+    state.dataReady = true;
+    renderMenu();
+    renderFooter();
+    await initCloud();
+    renderRoute();
+    initFestive();
+    initCookies();
+    storeReady = true;
+    readyQueue.splice(0).forEach((callback) => { try { callback(airiApi); } catch (error) { console.error(error); } });
+    if (state.dataError) toast('No se pudo cargar el catálogo local: ' + state.dataError, 'error');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+})();

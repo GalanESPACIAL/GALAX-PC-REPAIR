@@ -37,6 +37,23 @@
 
 ---
 
+## Registro de sesión — 2026-11-28
+
+### Integración del storefront oficial en `docs/galax_preview.html`
+- **Hecho:** `docs/galax_preview.html` reescrito como shell del storefront: header con menú/buscador/cámara/cuenta/carrito/favoritos, `#app` (router hash), footer, overlays de menú y búsqueda, banner de cookies, canvas/banner festivos, FAB de WhatsApp (grupo oficial) y FAB + panel de Airi con las clases `gx-*`/`airi-*` que define `galax_store.css`.
+- **Hecho:** `docs/galax_store.js` y `docs/galax_store.css` (storefront completo: catálogo, búsqueda, carrito con mínimo S/ 70, favoritos, auth, pedidos, admin, pagos, recibo, cookies, festivos) ahora están conectados al HTML; antes existían sin referencia.
+- **Hecho:** Motor de Airi inline adaptado: puente `window.GALAX_AIRI` (open/close/ask) para el storefront, acciones de producto en el chat (ver ficha, añadir al carrito, favorito) vía `window.GALAX_STORE`, limpieza automática de la conversación al cerrar el panel, saludo con voz femenina única (speechSynthesis), eliminadas las referencias al audio mp3 inexistente (`Voz de Airi/`).
+- **Hecho:** `index.html` raíz reemplazado por redirección permanente a `docs/galax_preview.html` (meta refresh + JS + canonical).
+- **Hecho:** `.gitignore`: excepción para `docs/Cuerpo_SANARA IA/sanara_listo.glb` (1.47 MB) para que el modelo 3D de Airi despliegue en GitHub Pages.
+- **Hecho:** `assets/js/supabase-client.js`: ruta del vendor de Supabase adaptada para páginas bajo `/docs/`.
+- **Hecho:** `docs/galax_store.css`: añadidas variables `--gx-cyan-soft`/`--gx-violet-soft`; corregido selector del canvas festivo (`#festiveCanvas`).
+- **Hecho:** `docs/galax_store.js`: añadido handler `data-search-open` (botón "Buscar productos" del menú).
+- **Verificación:** `node --check` OK en `galax_store.js`, `supabase-client.js`, `config.js`. Servidor local `python -m http.server 8000`: los 18 recursos críticos (HTML, CSS, JS, JSON, vendor three.js, GLB, imágenes, anuncios, video) responden HTTP 200. Estructura de `catalog.json` (209 productos, 7 categorías, 15 marcas) y `content.json` (home/brand/services/faq) compatible con el storefront.
+- **Pendiente de verificación en navegador real:** render visual, 3D de Airi, voz, carrito/pagos end-to-end (requieren credenciales Supabase/Culqi).
+- **Bloqueadores externos (sin cambios):** `assets/js/config.js` con `supabase.url`/`anonKey` vacíos; migraciones Supabase sin aplicar; rol admin por SQL; Redirect URLs de Auth; credenciales Culqi; endpoint de Gemma/visión; confirmación del número comercial de WhatsApp.
+
+---
+
 ## Fase 1 — Base y repositorio
 
 Conectar repositorio, backup, estructura estática y protección de secretos.

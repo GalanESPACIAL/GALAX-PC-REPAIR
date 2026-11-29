@@ -21,6 +21,9 @@ gemma-4-E4B-it/
 *.pt
 *.safetensors
 
+# Excepción: modelo 3D de Airi (necesario para el asistente en producción)
+!docs/Cuerpo_SANARA IA/sanara_listo.glb
+
 # Temporales
 *.log
 .DS_Store
