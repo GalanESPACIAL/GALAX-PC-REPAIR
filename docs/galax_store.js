@@ -1832,7 +1832,7 @@
       ctx.fillStyle = '#a9bdd7';
       ctx.fillText('Comprobante interno de pedido · Lima, Perú', 154, 96);
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#22d3ee';
+      ctx.fillStyle = '#147ED4';
       ctx.font = '800 18px "Segoe UI", Arial, sans-serif';
       ctx.fillText(order.code, 952, 70);
       ctx.fillStyle = '#a9bdd7';
