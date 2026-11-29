@@ -216,7 +216,7 @@ Se abrieron en el navegador integrado `shop/index.php`, `shop/catalog.php`, `sho
 
 ### Contexto
 
-Este workspace (`F:\GALAX PC REPAIR`) es una copia del proyecto en un equipo
+Este workspace (la raíz del repositorio) es una copia del proyecto en un equipo
 distinto al que generó el roadmap original (`D:\GAlAX PC REPAIR`). La base de
 datos MySQL local estaba **vacía**: no existía `ventas_informatica` ni
 `galax pc repair`. Se restauró la BD canónica desde

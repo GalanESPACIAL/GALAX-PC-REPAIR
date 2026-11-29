@@ -1,6 +1,8 @@
 ﻿import json, struct
 from pathlib import Path
-src = Path(r"F:/GALAX PC REPAIR/docs/Cuerpo_SANARA IA/sanara_listo.glb")
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / "docs" / "Cuerpo_SANARA IA"
+src = BASE / "sanara_listo.glb"
 data = src.read_bytes()
 jlen = struct.unpack_from('<I', data, 12)[0]
 j = json.loads(data[20:20+jlen].decode('utf-8','replace'))
@@ -9,7 +11,7 @@ buf = data[bstart:]
 img = j['images'][0]
 bv = j['bufferViews'][img['bufferView']]
 off = bv.get('byteOffset', 0); ln = bv['byteLength']
-out = Path(r"F:/GALAX PC REPAIR/docs/Cuerpo_SANARA IA/_texture_preview.jpg")
+out = BASE / "_texture_preview.jpg"
 out.write_bytes(buf[off:off+ln])
 print('saved', out, ln, 'bytes')
 mesh = j['meshes'][0]

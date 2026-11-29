@@ -15,7 +15,7 @@
 |---|---|
 | Diagnóstico inicial | Inventario completo; hallazgo: el proyecto usaba PHP/MySQL, sin Supabase. |
 | Copia y publicación | Repositorio GitHub verificado y commit `1804cf5` subido; enlaces públicos confirmados. |
-| Eliminación de backup externo | `F:\GALAX PC REPAIR_BACKUPS` eliminado por instrucción del usuario. |
+| Eliminación de backup externo | La carpeta de backups externa fue eliminada por instrucción del usuario. |
 | Driver PostgreSQL | `pdo_pgsql` y `pgsql` habilitados en PHP (`php -m` verificado). |
 | Capa Supabase | `config/supabase.php`: Auth, Storage y REST con claves solo por entorno. |
 | Conexión BD | `config/database.php` conecta a PostgreSQL de Supabase cuando hay credenciales. |

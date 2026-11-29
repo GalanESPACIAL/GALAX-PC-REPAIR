@@ -107,7 +107,7 @@ limitaciones de hardware. Resumen:
 cd ai_service
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-set GEMMA_MODEL_PATH=F:\GALAX PC REPAIR\gemma-4-E4B-it
+set GEMMA_MODEL_PATH=..\gemma-4-E4B-it
 set GEMMA_API_TOKEN=<token-largo-aleatorio>
 start_gemma.bat
 ```
