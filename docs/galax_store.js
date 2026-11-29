@@ -265,18 +265,18 @@
       primaryText: 'Explorar catálogo', secondaryText: 'Reparar mi equipo',
       promoTitle: 'Equipos para trabajo, estudio y gaming',
       promoText: 'Catálogo con inventario real de GALAX PC REPAIR.',
-      aboutTitle: 'Un taller, una tienda y una comunidad tecnológica',
-      aboutText: 'GALAX PC REPAIR reúne venta de equipos, componentes, reparación y soporte en un solo lugar.',
+      aboutTitle: 'Soluciones reales en tecnología y servicio técnico',
+      aboutText: 'GALAX PC REPAIR nace con un propósito claro: ofrecer soluciones reales en tecnología y servicio técnico. Nos especializamos en la venta de computadoras, laptops, monitores y componentes, además de brindar reparación, mantenimiento y soporte especializado. Mantenemos nuestra esencia y nuestra identidad del lobo y los circuitos, combinando experiencia técnica con una atención moderna, rápida y transparente.',
       servicesTitle: 'Servicio técnico con seguimiento',
       servicesText: 'Diagnóstico, reparación, mantenimiento y configuración de redes.'
     },
     about: {
       title: 'Sobre GALAX PC REPAIR',
-      subtitle: 'Hardware, servicio técnico y una identidad propia',
+      subtitle: 'Soluciones reales en tecnología y servicio técnico',
       paragraphs: [
-        'GALAX PC REPAIR nace como un proyecto de tecnología y servicio técnico: venta de computadoras, laptops y componentes, además de reparación, mantenimiento y soporte.',
-        'La identidad visual del lobo y el circuito forma parte del proyecto original. Este rediseño conserva el logo, los colores, las fotografías y los videos existentes, y moderniza la experiencia de compra.',
-        'La tienda está preparada para operar con Supabase y publicarse en GitHub Pages sin depender de XAMPP.'
+        'GALAX PC REPAIR nace con un propósito claro: ofrecer soluciones reales en tecnología y servicio técnico. Nos especializamos en la venta de computadoras, laptops, monitores y componentes, además de brindar reparación, mantenimiento y soporte especializado.',
+        'Mantenemos nuestra esencia y nuestra identidad del lobo y los circuitos, combinando experiencia técnica con una atención moderna, rápida y transparente para que encuentres el equipo ideal o recuperes el rendimiento de tu PC.',
+        'Compra con total confianza: contamos con stock actualizado, asesoría personalizada y soporte directo antes y después de tu compra.'
       ],
       image: 'assets/img/store/galax-store.jpg'
     },
