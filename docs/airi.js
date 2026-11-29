@@ -1,0 +1,802 @@
+/* ==================================================================
+   Airi — asistente del catálogo real de GALAX PC REPAIR
+   Chat, voz, imágenes, autocompletado y puente con la tienda.
+   El avatar 3D se carga de forma diferida desde airi-3d.js.
+   ================================================================== */
+
+const panel = document.getElementById('airiPanel');
+const airiFab = document.getElementById('airiFab');
+const body = document.getElementById('chatBody');
+const input = document.getElementById('chatInput');
+const form = document.getElementById('chatForm');
+const stage = document.getElementById('stageCanvas');
+const fallbackImg = document.getElementById('airiFallback');
+const voiceBtn = document.getElementById('voiceBtn');
+const clearBtn = document.getElementById('clearBtn');
+const micBtn = document.getElementById('micBtn');
+const importBtn = document.getElementById('importBtn');
+const cameraBtn = document.getElementById('cameraBtn');
+const imageInput = document.getElementById('imageInput');
+const suggest = document.getElementById('suggest');
+
+let avatar = null;
+let avatarLoading = null;
+let avatarFailed = false;
+
+let catalog = null;
+let voiceOut = true;
+let recognition = null;
+let recording = false;
+let lastFocus = null;
+let pendingImage = null;
+let cameraStream = null;
+let greeted = false;
+
+try {
+  const savedVoice = localStorage.getItem('galax_preview_voice');
+  if (savedVoice !== null) voiceOut = savedVoice === '1';
+} catch {}
+
+const context = { category: null, brand: null, use: null, max: null, min: null };
+const history = [];
+const WA_GROUP = 'https://chat.whatsapp.com/I7Syor85Jia6lfE6oIJ7tX?s=cl&p=a&iam=2';
+const WELCOME_TEXT = '¡Hola! Soy Airi, tu chatbot asistente oficial de GALAX PC REPAIR.';
+
+/* ------------------------------------------------------------------
+   Avatar 3D
+   ------------------------------------------------------------------ */
+function ensureAvatar() {
+  if (avatar) return Promise.resolve(avatar);
+  if (avatarFailed) return Promise.resolve(null);
+  if (avatarLoading) return avatarLoading;
+
+  avatarLoading = import('./airi-3d.js')
+    .then(({ createAiriAvatar }) => {
+      const instance = createAiriAvatar({
+        stage,
+        fallback: fallbackImg,
+        isPanelOpen: () => panel.classList.contains('open')
+      });
+      return instance.ready.then((ok) => {
+        if (!ok) {
+          avatarFailed = true;
+          avatar = null;
+          avatarLoading = null;
+          return null;
+        }
+        avatar = instance;
+        return instance;
+      });
+    })
+    .catch((error) => {
+      console.warn('[Airi] Avatar 3D no disponible', error);
+      avatarFailed = true;
+      avatarLoading = null;
+      if (fallbackImg) fallbackImg.hidden = false;
+      return null;
+    });
+
+  return avatarLoading;
+}
+
+function startGreetingAnimation(ms = 2500) {
+  ensureAvatar().then((instance) => {
+    if (instance) instance.greet(ms);
+  });
+}
+
+function preloadAvatar() {
+  if (document.visibilityState === 'hidden') return;
+  ensureAvatar();
+}
+
+if ('requestIdleCallback' in window) {
+  requestIdleCallback(preloadAvatar, { timeout: 3000 });
+} else {
+  setTimeout(preloadAvatar, 1800);
+}
+
+/* ------------------------------------------------------------------
+   Catálogo real
+   ------------------------------------------------------------------ */
+const PHOTOS = {
+  'PC-001': 'producto/Laptop/Laptop-HP-Pavilion-15/Laptop-HP-Pavilion-15.png',
+  'PC-041': 'producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3.png',
+  'PC-Y540': 'producto/Laptop/Lenovo Legion Y540/Lenovo Legion Y540.webp'
+};
+
+const Y540 = {
+  code: 'PC-Y540',
+  name: 'Lenovo Legion Y540',
+  model: 'Lenovo Legion Y540',
+  brand: 'Lenovo',
+  category: 'laptops',
+  categoryName: 'Laptops',
+  price: null,
+  stock: 0,
+  published: false,
+  imageKind: 'foto',
+  image: 'producto/Laptop/Lenovo Legion Y540/Lenovo Legion Y540.webp',
+  description: 'Equipo documentado con foto real. Precio y disponibilidad se confirman con el equipo.'
+};
+
+async function loadCatalog() {
+  const local = (window.GALAX_LOCAL_DATA && window.GALAX_LOCAL_DATA.catalog) || null;
+  const useLocal = () => {
+    catalog = local ? JSON.parse(JSON.stringify(local)) : { products: [], categories: [], brands: [], meta: {} };
+    catalog.products.push(Y540);
+  };
+  if (local && typeof location !== 'undefined' && location.protocol === 'file:') {
+    useLocal();
+    return;
+  }
+  try {
+    const response = await fetch('../assets/data/catalog.json');
+    catalog = await response.json();
+    catalog.products.push(Y540);
+  } catch (error) {
+    if (local) {
+      useLocal();
+    } else {
+      console.warn('[Airi] No se pudo cargar el catálogo real', error);
+      catalog = { products: [Y540], categories: [], brands: [], meta: {} };
+    }
+  }
+}
+
+const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const money = (v) => 'S/ ' + Number(v || 0).toLocaleString('es-PE');
+const STOP = new Set([
+  'de', 'la', 'el', 'los', 'las', 'un', 'una', 'que', 'con', 'para', 'por', 'en', 'y', 'o', 'mi', 'me',
+  'al', 'del', 'se', 'su', 'es', 'son', 'como', 'cual', 'quiero', 'necesito', 'buscar', 'busco',
+  'recomienda', 'dame', 'ver', 'precio', 'precios', 'stock', 'tienen', 'tienes', 'hay', 'hola', 'buenas',
+  'gracias', 'soles', 'presupuesto', 'hasta', 'menos', 'mas', 'muy', 'pero', 'sin', 'sobre', 'este', 'esta',
+  'algo', 'equipo', 'equipos', 'producto', 'productos', 'real', 'disponible', 'disponibilidad'
+]);
+
+function parseQ(text) {
+  const t = norm(text);
+  const q = {
+    tokens: t.split(/\W+/).filter((w) => w.length > 2 && !STOP.has(w)),
+    category: null,
+    brand: null,
+    use: null,
+    max: null,
+    min: null
+  };
+  if (/laptop|portatil|notebook/.test(t)) q.category = 'laptops';
+  else if (/desktop|computadora|pc de escritorio|torre|mini pc/.test(t)) q.category = 'computadoras';
+  else if (/monitor|pantalla/.test(t)) q.category = 'monitores';
+  else if (/teclado|mouse|raton|perifer/.test(t)) q.category = 'perifericos';
+  else if (/ssd|ram|memoria|procesador|gpu|componente|tarjeta de video/.test(t)) q.category = 'componentes';
+  else if (/router|wifi|red/.test(t)) q.category = 'redes';
+  for (const c of (catalog?.categories || [])) {
+    if (t.includes(norm(c.slug))) { q.category = c.slug; break; }
+  }
+  const brands = (catalog?.brands || []).map((b) => b.name);
+  q.brand = brands.find((b) => t.includes(norm(b))) || null;
+  if (/gaming|jugar|videojuego|gpu|rtx|gtx/.test(t)) q.use = 'gaming';
+  else if (/estudi|universidad|colegio|ofimatica/.test(t)) q.use = 'study';
+  else if (/diseno|render|autocad|edicion/.test(t)) q.use = 'design';
+  else if (/program|codigo|desarrollo/.test(t)) q.use = 'code';
+  const nums = (t.match(/\d[\d.,]{1,}/g) || [])
+    .map((n) => Number(n.replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.')))
+    .filter((n) => n >= 150 && n <= 100000);
+  if (nums.length) {
+    if (/entre/.test(t) && nums.length > 1) { q.min = Math.min(...nums); q.max = Math.max(...nums); }
+    else if (/desde|minimo/.test(t)) q.min = Math.min(...nums);
+    else q.max = Math.min(...nums);
+  }
+  return q;
+}
+
+function scoreProduct(p, q) {
+  const hay = norm([p.name, p.model, p.brand, p.code, p.category, p.categoryName, p.description, p.specText].join(' '));
+  let s = 0;
+  for (const t of q.tokens) if (hay.includes(t)) s += t.length >= 5 ? 3 : t.length >= 3 ? 2 : 1;
+  if (q.category && p.category === q.category) s += 24;
+  if (q.brand && norm(p.brand) === norm(q.brand)) s += 20;
+  if (q.use === 'gaming' && /rtx|gtx|radeon|geforce/i.test(hay)) s += 30;
+  if (q.use === 'study' && p.price <= 3500) s += 16;
+  if (q.use === 'code' && /16gb|32gb|ssd|nvme/i.test(hay)) s += 14;
+  if (q.max && p.price <= q.max) s += 12;
+  else if (q.max && p.price > q.max * 1.3) s -= 22;
+  if (q.min && p.price >= q.min) s += 8;
+  if (p.featured) s += 5;
+  if (p.imageKind === 'foto') s += 4;
+  return s;
+}
+
+function findProducts(q, limit = 3) {
+  return (catalog?.products || [])
+    .filter((p) => p.published !== false && p.stock > 0)
+    .map((p) => ({ p, s: scoreProduct(p, q) }))
+    .filter((x) => x.s > 3)
+    .sort((a, b) => b.s - a.s || a.p.price - b.p.price)
+    .slice(0, limit)
+    .map((x) => x.p);
+}
+
+function placeholderFor(cat) {
+  const map = {
+    laptops: 'laptop', computadoras: 'desktop', monitores: 'monitor', perifericos: 'peripherals',
+    componentes: 'components', redes: 'network', accesorios: 'accessories'
+  };
+  return '../assets/img/placeholders/' + (map[cat] || 'laptop') + '.svg';
+}
+
+function storeApi() {
+  return window.GALAX_STORE || null;
+}
+
+function chatImage(p) {
+  try {
+    const api = storeApi();
+    const sp = api && api.getProduct ? api.getProduct(p.code) : null;
+    if (sp && sp.images && sp.images.length) return sp.images[0];
+  } catch {}
+  return PHOTOS[p.code] || (p.imageKind === 'foto' ? '../' + p.image : placeholderFor(p.category));
+}
+
+function chatFavState(code) {
+  try {
+    const api = storeApi();
+    return api && api.isFavorite ? api.isFavorite(code) : false;
+  } catch {
+    return false;
+  }
+}
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function productCard(p) {
+  const img = chatImage(p);
+  const specs = (p.specList || []).slice(0, 3).map((s) => s.label + ': ' + s.value).join(' · ');
+  const price = p.price == null ? 'Precio a confirmar' : money(p.price);
+  const stock = p.price == null ? 'disponibilidad a confirmar' : 'stock real ' + p.stock;
+  const fav = chatFavState(p.code);
+  return '<div class="airi-product" data-pcode="' + esc(p.code) + '"><img src="' + img + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + placeholderFor(p.category) + '\'"><div>' +
+    '<div class="airi-p-name">' + esc(p.name.split(' — ')[0]) + '</div>' +
+    '<div class="airi-p-price">' + price + ' · ' + esc(p.code) + '</div>' +
+    '<div class="airi-p-meta">' + esc(p.categoryName || p.category) + ' · ' + stock + (p.brand ? ' · ' + esc(p.brand) : '') + '</div>' +
+    (specs ? '<div class="airi-p-meta">' + esc(specs) + '</div>' : '') +
+    '<div class="airi-p-actions">' +
+    '<button type="button" data-airi-view>Ver ficha</button>' +
+    '<button type="button" data-airi-add> Añadir</button>' +
+    '<button type="button" data-airi-fav class="' + (fav ? 'is-fav' : '') + '">' + (fav ? 'Quitar' : 'Favorito') + '</button>' +
+    '</div></div></div>';
+}
+
+function waUrl(msg) {
+  return 'https://wa.me/51986260738?text=' + encodeURIComponent(msg);
+}
+
+function greetingText() {
+  const m = (catalog && catalog.meta) || {};
+  const n = m.productCount || (catalog && catalog.products ? catalog.products.length : 0);
+  return 'Hola, soy Airi, la asistente de Galax PC Repair. Trabajo con el catálogo real' +
+    (n ? ' de ' + n + ' equipos' : '') +
+    '. ¿Buscas una laptop, una computadora, componentes o necesitas servicio técnico?';
+}
+
+function answerFor(text) {
+  const t = norm(text);
+  const topic = (re) => re.test(t);
+  if (topic(/y540|legion y540/)) return { text: 'Esta es la foto real de la Lenovo Legion Y540 documentada en GALAX PC REPAIR. No publicamos precio ni existencias sin confirmación: consulta disponibilidad con el equipo por WhatsApp.', products: ['PC-Y540'], links: [{ text: 'Consultar por WhatsApp', url: waUrl('Hola, consulto por la Lenovo Legion Y540.') }] };
+  if (topic(/pavilion 15/)) return { text: 'Esta es la laptop HP Pavilion 15 con foto real del proyecto. Precio y stock son los registrados en el catálogo; se validan al crear el pedido.', products: ['PC-001'] };
+  if (topic(/ideapad 3/)) return { text: 'Esta es la laptop Lenovo IdeaPad 3 con foto real del proyecto. Precio y stock son los registrados en el catálogo; se validan al crear el pedido.', products: ['PC-041'] };
+  if (topic(/^(hola|buenas|hey|que tal)/)) return { text: greetingText() };
+  if (topic(/pago|yape|plin|tarjeta|transferencia|visa|mastercard/)) return { text: 'En GALAX PC REPAIR puedes coordinar Yape, Plin y transferencia; el pedido queda pendiente hasta que el equipo confirme el pago. La tarjeta solo se habilita con una pasarela oficial y credenciales comerciales. Nunca compartas el número completo de tarjeta ni el CVV por chat.' };
+  if (topic(/envio|provincia|lima|recojo|delivery/)) return { text: 'Enviamos a todo el Perú. En Lima, el envío a domicilio configurado es S/ 12 y el recojo coordinado en el taller no tiene costo. Para otras regiones se cotiza según destino y courier. Coordinamos los detalles por WhatsApp.' };
+  if (topic(/recibo|boleta|factura|sunat|comprobante/)) return { text: 'Al confirmar un pedido puedes descargar un recibo PNG con los datos reales de la orden. Es un comprobante comercial interno: no sustituye una factura electrónica SUNAT. Si necesitas documento tributario, coordínalo con el equipo.' };
+  if (topic(/garantia|devolucion|cambio/)) return { text: 'La garantía depende del fabricante y del producto; GALAX canaliza el caso sin prometer una cobertura distinta. Los cambios y devoluciones se evalúan según la normativa peruana y el estado del equipo. Escríbenos con tu código de pedido.' };
+  if (topic(/repar|taller|servicio tecnico|mantenimiento|formateo|diagnostico|microsoldadura/)) return { text: 'GALAX ofrece reparación de PC y laptops, microsoldadura, formateo e instalación, mantenimiento preventivo, redes y diagnóstico. Los servicios se cotizan tras evaluación: no publicamos tarifas no aprobadas. Puedes escribir por WhatsApp para solicitar diagnóstico.' };
+  if (topic(/precios y presupuestos|precios|presupuesto/)) {
+    const m = catalog?.meta || {};
+    return { text: 'El catálogo real tiene ' + m.productCount + ' productos. Los precios van de ' + money(m.priceMin) + ' a ' + money(m.priceMax) + '. Dime tu presupuesto máximo (por ejemplo “hasta 3000”) y te muestro equipos reales dentro de ese rango.' };
+  }
+  if (topic(/disponibilidad y stock|stock|disponible|existencia/)) {
+    const list = findProducts(parseQ(text), 3);
+    if (list.length) return { text: 'Estos equipos figuran con stock registrado en el catálogo. El stock se valida otra vez al crear el pedido.', products: list.map((p) => p.code) };
+    return { text: 'No encontré coincidencias con stock disponible para esa búsqueda. Puedo mostrarte otras categorías o derivarte por WhatsApp para consultar disponibilidad.' };
+  }
+  if (topic(/whatsapp|contacto|telefono|direccion|horario/)) return { text: 'La atención principal es por WhatsApp al +51 986 260 738 y el grupo oficial de la comunidad. Coordinamos compras, recojo y servicio técnico por ese canal. No publicamos una dirección que no esté confirmada.', links: [{ text: 'Abrir grupo de WhatsApp', url: WA_GROUP }] };
+  if (topic(/camara|foto|imagen|reconocer/)) return { text: 'Puedes adjuntar una imagen con el botón de imagen o cámara. El análisis visual todavía no está desplegado, así que no voy a adivinar qué equipo es ni dar un diagnóstico. Puedes enviar la foto por WhatsApp para revisión humana.', links: [{ text: 'Enviar foto por WhatsApp', url: waUrl('Hola, les envío una foto para consultar.') }] };
+
+  const q = parseQ(text);
+  if (!q.category && context.category && /otro|mas|sigue|tambien|otras|distinto|ademas/.test(t)) q.category = context.category;
+  if (!q.brand && context.brand && /otro|mas|sigue|tambien|otras/.test(t)) q.brand = context.brand;
+  if (!q.max && context.max && /mas barato|menos de|otro|sigue/.test(t)) q.max = context.max;
+  const list = findProducts(q, 3);
+  if (list.length) {
+    Object.assign(context, { category: q.category, brand: q.brand, use: q.use, max: q.max, min: q.min });
+    const parts = [];
+    if (q.category) parts.push('en ' + (catalog.categories.find((c) => c.slug === q.category)?.name || q.category));
+    if (q.brand) parts.push('de ' + q.brand);
+    if (q.use) parts.push(q.use === 'gaming' ? 'con GPU dedicada registrada' : q.use === 'study' ? 'para estudio' : q.use === 'design' ? 'para diseño' : 'para desarrollo');
+    if (q.max) parts.push('hasta ' + money(q.max));
+    if (q.min) parts.push('desde ' + money(q.min));
+    return { text: 'Encontré ' + list.length + (list.length === 1 ? ' opción' : ' opciones') + ' del catálogo real' + (parts.length ? ' ' + parts.join(', ') : '') + '. Precios y stock son los registrados; se validan al crear el pedido.', products: list.map((p) => p.code) };
+  }
+  return { text: 'No encontré una coincidencia exacta en el catálogo publicado. No invento productos, precios ni stock. Puedes pedirme otra categoría, marca o presupuesto, o escribir al equipo por WhatsApp.', links: [{ text: 'Ver WhatsApp', url: waUrl('Hola, busco un equipo y Airi no encontró coincidencia.') }] };
+}
+
+/* ------------------------------------------------------------------
+   Voz
+   ------------------------------------------------------------------ */
+const DIGITOS_ES = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+
+function digitosEnPalabras(n) {
+  return String(n).split('').map((d) => DIGITOS_ES[Number(d)] || d).join(' ');
+}
+
+function sanitizeTextForSpeech(raw) {
+  let t = String(raw || '');
+  t = t.replace(/\b([A-Za-z]{2,4})-(\d{1,5})\b/g, (_, letras, nums) =>
+    'código ' + letras.toUpperCase().split('').join(' ') + ' ' + digitosEnPalabras(nums));
+  t = t.replace(/S\/\s*/g, 'soles ').replace(/s\/\s*/g, 'soles ');
+  t = t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, ' ');
+  t = t.replace(/[#*_`~|<>«»]/g, ' ').replace(/—|–/g, ', ');
+  t = t.replace(/código\s+código\s*/gi, 'código ').replace(/\s+([,;:])/g, '$1');
+  t = t.replace(/\s{2,}/g, ' ').trim();
+  return t;
+}
+
+function scoreVoice(v) {
+  const n = String(v.name || '');
+  let s = 0;
+  if (/natural|online|neural|premium|enhanced/i.test(n)) s += 120;
+  if (/sabina|dalia|paulina|monica|mónica|elvira|lucía|lucia|sofía|sofia|camila|helena|isabela|valentina|luciana|google español|zoe|aria/i.test(n)) s += 90;
+  if (/mujer|female|femenina/i.test(n)) s += 70;
+  if (/^es-(ES|MX|AR|CO|PE)/i.test(v.lang)) s += 25;
+  if (/david|pablo|jorge|diego|carlos|andrés|andres|antonio|alex|mark|steve|daniel|ricardo|raúl|raul|enrique|gabriel|óscar|oscar|javier|luis|pedro|miguel|juan|male|masculino|hombre/i.test(n)) s -= 200;
+  return s;
+}
+
+function pickVoice() {
+  const voices = ('speechSynthesis' in window) ? (speechSynthesis.getVoices() || []) : [];
+  if (!voices.length) return null;
+  let saved = null;
+  try { saved = localStorage.getItem('galax_preview_voice_name'); } catch {}
+  let chosen = saved ? voices.find((v) => v.name === saved && scoreVoice(v) > 0) : null;
+  if (!chosen) {
+    const ranked = voices.map((v) => ({ v, s: scoreVoice(v) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
+    chosen = ranked.length ? ranked[0].v : (voices.find((v) => /^es/i.test(v.lang)) || voices[0]);
+  }
+  try { localStorage.setItem('galax_preview_voice_name', chosen.name); } catch {}
+  return chosen;
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) {
+    note('La lectura en voz alta no está disponible en este navegador.');
+    return Promise.resolve(false);
+  }
+  const clean = sanitizeTextForSpeech(text);
+  return new Promise((resolve) => {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = 'es-PE';
+    u.rate = 1.09;
+    u.pitch = 1.25;
+    u.volume = 1;
+    const v = pickVoice();
+    if (v) u.voice = v;
+    u.onstart = () => {
+      const ms = Math.min(4200, 900 + clean.length * 32);
+      if (avatar) avatar.setSpeaking(ms);
+    };
+    u.onend = () => {
+      if (avatar) avatar.setSpeaking(0);
+      resolve(true);
+    };
+    u.onerror = () => {
+      if (avatar) avatar.setSpeaking(0);
+      resolve(false);
+    };
+    speechSynthesis.speak(u);
+  });
+}
+
+window.__AIRI_SPEECH_TEST = { sanitizeTextForSpeech, pickVoice, scoreVoice };
+
+/* ------------------------------------------------------------------
+   Mensajes
+   ------------------------------------------------------------------ */
+function note(text) {
+  const d = document.createElement('div');
+  d.className = 'airi-msg assistant';
+  d.textContent = text;
+  body.appendChild(d);
+  body.scrollTop = body.scrollHeight;
+}
+
+function showTyping() {
+  const d = document.createElement('div');
+  d.className = 'airi-msg assistant';
+  d.innerHTML = '<span class="airi-typing" aria-label="Airi está escribiendo"><i></i><i></i><i></i></span>';
+  body.appendChild(d);
+  body.scrollTop = body.scrollHeight;
+  return d;
+}
+
+function appendMsg(role, html, plain) {
+  body.classList.add('has-messages');
+  const d = document.createElement('div');
+  d.className = 'airi-msg ' + role;
+  d.innerHTML = html;
+  if (role === 'assistant') {
+    d.insertAdjacentHTML('beforeend', '<div class="speak-row"><button type="button" data-speak aria-label="Escuchar respuesta"><i class="fa-solid fa-volume"></i> Escuchar</button></div>');
+  }
+  body.appendChild(d);
+  body.scrollTop = body.scrollHeight;
+  d.dataset.plain = plain || '';
+}
+
+function renderAnswer(a) {
+  let html = String(a.text || '').split('\n').map((l) => '<span>' + esc(l) + '</span>').join('<br>');
+  if (a.products && a.products.length) {
+    const cards = a.products
+      .map((code) => (catalog?.products || []).find((p) => p.code === code))
+      .filter(Boolean)
+      .map(productCard);
+    if (cards.length) html += cards.join('');
+  }
+  if (a.links && a.links.length) {
+    html += '<div class="airi-links">' + a.links.map((l) =>
+      '<a class="chip" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.text) + '</a>'
+    ).join('') + '</div>';
+  }
+  return html;
+}
+
+async function sendMessage(text, image) {
+  if (!text && !image) return;
+  hideSuggest();
+  const q = String(text || '').trim();
+  appendMsg('user', (image ? '<img class="airi-preview-img" src="' + image + '" alt="Imagen adjunta">' : '') + esc(q || 'Analiza esta imagen'), q);
+  history.push({ role: 'user', text: q });
+  if (history.length > 20) history.shift();
+  if (avatar) avatar.setTyping(1400);
+  const typing = showTyping();
+  await new Promise((r) => setTimeout(r, 280));
+  let a;
+  if (image) {
+    a = {
+      text: 'Recibí la imagen, pero el análisis visual todavía no está desplegado. No voy a adivinar el modelo ni dar un diagnóstico. Puedes enviarla por WhatsApp para revisión humana.',
+      links: [{ text: 'Enviar foto por WhatsApp', url: waUrl('Hola, les envío una foto para consultar.') }]
+    };
+  } else {
+    a = answerFor(q);
+  }
+  typing.remove();
+  appendMsg('assistant', renderAnswer(a), a.text);
+  history.push({ role: 'assistant', text: a.text });
+  if (history.length > 20) history.shift();
+  if (voiceOut) speak(a.text);
+  pendingImage = null;
+}
+
+/* ------------------------------------------------------------------
+   Autocompletado
+   ------------------------------------------------------------------ */
+function hideSuggest() {
+  if (!suggest) return;
+  suggest.hidden = true;
+  suggest.innerHTML = '';
+}
+
+function renderSuggest(raw) {
+  if (!suggest) return;
+  const q = norm(raw || '').trim();
+  if (q.length < 2) { hideSuggest(); return; }
+  const toks = q.split(/\W+/).filter((w) => w.length > 1);
+  const list = (catalog?.products || [])
+    .filter((p) => p.published !== false && p.stock > 0)
+    .map((p) => {
+      const hay = norm([p.name, p.model, p.brand, p.code, p.category, p.description, p.specText].join(' '));
+      let s = 0;
+      for (const t of toks) if (hay.includes(t)) s += t.length >= 4 ? 3 : 1;
+      if (norm(p.code).includes(q)) s += 12;
+      return { p, s };
+    })
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s || a.p.price - b.p.price)
+    .slice(0, 4);
+  if (!list.length) { hideSuggest(); return; }
+  suggest.hidden = false;
+  suggest.innerHTML = '<div class="airi-suggest-head">Coincidencias del catálogo real</div>' + list.map((x) =>
+    '<button type="button" data-code="' + esc(x.p.code) + '"><span>' + esc(x.p.name.split(' — ')[0]) + '</span><small>' + money(x.p.price) + ' · ' + esc(x.p.code) + '</small></button>'
+  ).join('');
+}
+
+/* ------------------------------------------------------------------
+   Apertura, cierre y saludo
+   ------------------------------------------------------------------ */
+function clearChat() {
+  body.innerHTML = '';
+  body.classList.remove('has-messages');
+  history.length = 0;
+  Object.assign(context, { category: null, brand: null, use: null, max: null, min: null });
+  greeted = false;
+}
+
+function welcomeMarkup() {
+  return '<div class="airi-welcome">' +
+    '<strong>¡Hola!</strong>' +
+    '<p>Soy <b>Airi</b>, tu chatbot asistente oficial de <b class="airi-brand">GALAX PC REPAIR</b>.</p>' +
+    '</div>';
+}
+
+function showGreeting() {
+  if (greeted) return;
+  greeted = true;
+  body.insertAdjacentHTML('beforeend', welcomeMarkup());
+  body.scrollTop = 0;
+  startGreetingAnimation(2500);
+  if (voiceOut) speak(WELCOME_TEXT);
+}
+
+function openPanel() {
+  panel.classList.add('open');
+  panel.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('airi-open');
+  if (airiFab) airiFab.setAttribute('aria-expanded', 'true');
+  showGreeting();
+  setTimeout(() => input.focus(), 140);
+}
+
+function closePanel() {
+  panel.classList.remove('open');
+  panel.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('airi-open');
+  if (airiFab) airiFab.setAttribute('aria-expanded', 'false');
+  stopCamera();
+  hideSuggest();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (avatar) avatar.setSpeaking(0);
+  clearChat();
+}
+
+if (airiFab) {
+  airiFab.addEventListener('click', () => {
+    if (panel.classList.contains('open')) {
+      closePanel();
+    } else {
+      lastFocus = document.activeElement;
+      openPanel();
+    }
+  });
+}
+
+const closeBtn = document.getElementById('closeChat');
+if (closeBtn) closeBtn.addEventListener('click', closePanel);
+
+if (clearBtn) {
+  clearBtn.addEventListener('click', () => {
+    clearChat();
+    showGreeting();
+  });
+}
+
+/* Puente para el storefront (GALAX_STORE) */
+window.GALAX_AIRI = {
+  open: openPanel,
+  close: closePanel,
+  ask: function (text) {
+    openPanel();
+    setTimeout(function () { sendMessage(text); }, 160);
+  },
+  isOpen: function () { return panel.classList.contains('open'); }
+};
+
+/* ------------------------------------------------------------------
+   Controles de voz y envío
+   ------------------------------------------------------------------ */
+function syncVoiceBtn() {
+  if (!voiceBtn) return;
+  voiceBtn.innerHTML = '<i class="fa-solid fa-' + (voiceOut ? 'volume-xmark' : 'volume') + '"></i>';
+  voiceBtn.title = voiceOut ? 'Silenciar audio' : 'Activar audio';
+  voiceBtn.setAttribute('aria-label', voiceBtn.title);
+  voiceBtn.classList.toggle('is-muted', !voiceOut);
+}
+syncVoiceBtn();
+
+if (voiceBtn) {
+  voiceBtn.addEventListener('click', () => {
+    voiceOut = !voiceOut;
+    try { localStorage.setItem('galax_preview_voice', voiceOut ? '1' : '0'); } catch {}
+    syncVoiceBtn();
+    if (voiceOut) speak('Voz activada.');
+    else if ('speechSynthesis' in window) speechSynthesis.cancel();
+  });
+}
+
+if (form) {
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    sendMessage(input.value, pendingImage);
+    input.value = '';
+  });
+}
+
+if (input) {
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sendMessage(input.value, pendingImage);
+      input.value = '';
+    }
+  });
+  input.addEventListener('input', () => {
+    renderSuggest(input.value);
+    if (avatar) avatar.setTyping(1000);
+  });
+}
+
+document.querySelectorAll('[data-query]').forEach((b) => b.addEventListener('click', () => {
+  if (!panel.classList.contains('open')) openPanel();
+  setTimeout(() => sendMessage(b.dataset.query), 120);
+}));
+
+document.addEventListener('click', (e) => {
+  const code = e.target.closest('[data-code]');
+  if (code) {
+    hideSuggest();
+    sendMessage(code.dataset.code);
+    return;
+  }
+  const sp = e.target.closest('[data-speak]');
+  if (sp) {
+    const m = sp.closest('.airi-msg');
+    if (m?.dataset.plain) speak(m.dataset.plain);
+    return;
+  }
+  const pcard = e.target.closest('.airi-product[data-pcode]');
+  if (pcard) {
+    const pcode = pcard.getAttribute('data-pcode');
+    const api = storeApi();
+    if (e.target.closest('[data-airi-view]')) {
+      if (api && api.openProduct) api.openProduct(pcode);
+      else note('La ficha del producto se abre en el catálogo de la tienda.');
+      return;
+    }
+    if (e.target.closest('[data-airi-add]')) {
+      if (api && api.addToCart) api.addToCart(pcode, 1);
+      else note('El carrito se activa cuando termina de cargar la tienda.');
+      return;
+    }
+    if (e.target.closest('[data-airi-fav]')) {
+      if (api && api.toggleFavorite) { api.toggleFavorite(pcode); refreshChatFavs(); }
+      return;
+    }
+  }
+  if (suggest && !suggest.hidden && !e.target.closest('#suggest') && !e.target.closest('#chatInput')) hideSuggest();
+});
+
+function refreshChatFavs() {
+  document.querySelectorAll('.airi-product[data-pcode]').forEach((card) => {
+    const code = card.getAttribute('data-pcode');
+    const btn = card.querySelector('[data-airi-fav]');
+    if (!btn) return;
+    const on = chatFavState(code);
+    btn.classList.toggle('is-fav', on);
+    btn.textContent = on ? 'Quitar' : 'Favorito';
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (suggest && !suggest.hidden) hideSuggest();
+  else if (panel.classList.contains('open')) closePanel();
+});
+
+/* ------------------------------------------------------------------
+   Imagen, cámara y micrófono
+   ------------------------------------------------------------------ */
+if (importBtn && imageInput) {
+  importBtn.addEventListener('click', () => imageInput.click());
+  imageInput.addEventListener('change', () => {
+    const f = imageInput.files?.[0];
+    if (!f) return;
+    if (!/^image\/(jpeg|jpg|png|webp)$/i.test(f.type)) { note('Formato no admitido. Usa JPG, PNG o WEBP.'); return; }
+    if (f.size > 8 * 1024 * 1024) { note('La imagen debe pesar menos de 8 MB.'); return; }
+    const r = new FileReader();
+    r.onload = () => {
+      pendingImage = r.result;
+      appendMsg('user', '<img class="airi-preview-img" src="' + pendingImage + '" alt="Vista previa">', '[imagen]');
+    };
+    r.readAsDataURL(f);
+    imageInput.value = '';
+  });
+}
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach((t) => t.stop());
+    cameraStream = null;
+  }
+}
+
+if (cameraBtn) {
+  cameraBtn.addEventListener('click', async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      note('La cámara no está disponible. Puedes importar una imagen.');
+      return;
+    }
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      const v = document.createElement('video');
+      v.autoplay = true;
+      v.muted = true;
+      v.playsInline = true;
+      v.style.cssText = 'width:100%;border-radius:10px';
+      const wrap = document.createElement('div');
+      wrap.className = 'airi-msg user';
+      wrap.appendChild(v);
+      const bar = document.createElement('div');
+      bar.style.cssText = 'display:flex;gap:6px;margin-top:6px';
+      const cap = document.createElement('button');
+      cap.type = 'button';
+      cap.textContent = 'Capturar';
+      cap.className = 'airi-chip-btn';
+      const can = document.createElement('button');
+      can.type = 'button';
+      can.textContent = 'Cancelar';
+      can.className = 'airi-chip-btn is-ghost';
+      bar.append(cap, can);
+      wrap.appendChild(bar);
+      body.appendChild(wrap);
+      v.srcObject = cameraStream;
+      cap.onclick = () => {
+        const c = document.createElement('canvas');
+        c.width = v.videoWidth || 640;
+        c.height = v.videoHeight || 480;
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        pendingImage = c.toDataURL('image/jpeg', 0.82);
+        wrap.remove();
+        stopCamera();
+        appendMsg('user', '<img class="airi-preview-img" src="' + pendingImage + '" alt="Foto capturada">', '[foto]');
+      };
+      can.onclick = () => { wrap.remove(); stopCamera(); };
+    } catch (e) {
+      note('No se pudo acceder a la cámara: ' + (e?.message || 'permiso denegado'));
+    }
+  });
+}
+
+if (micBtn) {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    micBtn.disabled = true;
+  } else {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.lang = 'es-PE';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onstart = () => { recording = true; micBtn.classList.add('is-recording'); };
+    recognition.onend = () => { recording = false; micBtn.classList.remove('is-recording'); };
+    recognition.onresult = (e) => {
+      let txt = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
+      input.value = txt.trim();
+      if (e.results[e.results.length - 1].isFinal) sendMessage(input.value);
+    };
+    recognition.onerror = (e) => note('No se pudo usar el micrófono: ' + e.error);
+    micBtn.addEventListener('click', () => {
+      try {
+        recording ? recognition.stop() : recognition.start();
+      } catch {
+        note('No se pudo iniciar el micrófono.');
+      }
+    });
+  }
+}
+
+loadCatalog();
