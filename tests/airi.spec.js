@@ -1,6 +1,6 @@
 /** Verificación del botón Asistente IA en 3 viewports. node tests/airi.spec.js */
 const { chromium } = require('playwright');
-const URL = process.env.GALAX_TEST_URL || 'http://127.0.0.1:8099/docs/galax_preview.html';
+const URL = process.env.GALAX_TEST_URL || 'http://127.0.0.1:8000/docs/galax_preview.html';
 const VIEWPORTS = [
   { name: 'Desktop', width: 1440, height: 900 },
   { name: 'Tablet', width: 768, height: 1024 },
@@ -17,10 +17,13 @@ const VIEWPORTS = [
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     const issues = [];
     await page.goto(URL, { waitUntil: 'load' });
-    await page.click('#assistantBtn');
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(300);
+    const cookieAccept = page.locator('[data-cookie-accept]');
+    if (await cookieAccept.count()) { await cookieAccept.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(200); }
+    await page.click('#airiFab', { timeout: 5000 });
+    await page.waitForTimeout(400);
     const r = await page.evaluate(() => {
-      const p = document.getElementById('chatPanel');
+      const p = document.getElementById('airiPanel');
       const b = p.getBoundingClientRect();
       return {
         open: p.classList.contains('open'),

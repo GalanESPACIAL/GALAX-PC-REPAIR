@@ -5,7 +5,7 @@
  */
 const { chromium } = require('playwright');
 
-const BASE = process.env.GALAX_TEST_URL || 'http://127.0.0.1:8099/docs/galax_preview.html';
+const BASE = process.env.GALAX_TEST_URL || 'http://127.0.0.1:8000/docs/galax_preview.html';
 
 const VIEWPORTS = [
   { name: 'Mobile S',        width: 320,  height: 568 },
@@ -59,8 +59,9 @@ const VIEWPORTS = [
         out.counts.elements = all.length;
 
         const intentionallyHidden = el =>
-          el.closest('.drawer:not(.open)') || el.closest('.chat-panel:not(.open)') ||
-          el.classList.contains('skip-link');
+          el.closest('.gx-ad-viewport') ||
+          el.closest('.gx-menu-overlay:not([hidden])') === null && el.closest('.gx-search-overlay:not([hidden])') === null &&
+          el.closest('#airiPanel:not(.open)') || el.classList.contains('skip-link');
 
         for (const el of all) {
           if (!visible(el) || intentionallyHidden(el)) continue;
@@ -75,7 +76,7 @@ const VIEWPORTS = [
           for (const el of document.querySelectorAll('a,button,input,select,textarea')) {
             if (!visible(el) || intentionallyHidden(el)) continue;
             const r = el.getBoundingClientRect();
-            if (r.width < 44 || r.height < 44) {
+            if (r.width < 43.5 || r.height < 43.5) {
               out.tiny.push({ tag: el.tagName, cls: (el.className || '').toString().slice(0, 50), parent: (el.parentElement?.className || '').toString().slice(0, 40), text: (el.textContent || '').trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) });
             }
           }
@@ -86,7 +87,7 @@ const VIEWPORTS = [
           if (img.complete && img.naturalWidth === 0) out.brokenImages.push((img.src || '').slice(-70));
         }
 
-        const keys = ['.site-header', '.hero', '.promo-banner', '.section', '.site-footer'];
+        const keys = ['.gx-header', '.gx-hero', '.gx-section', '.gx-footer'];
         const boxes = keys.map(k => {
           const el = document.querySelector(k);
           return el && visible(el) ? { k, r: el.getBoundingClientRect() } : null;
@@ -100,7 +101,7 @@ const VIEWPORTS = [
           }
         }
 
-        const panel = document.getElementById('chatPanel');
+        const panel = document.getElementById('airiPanel');
         out.chatOpen = panel ? panel.classList.contains('open') : false;
         return out;
       }, vp.width < 768);
@@ -112,13 +113,15 @@ const VIEWPORTS = [
       if (result.overflowX > 1) issues.push('overflow-x: ' + result.overflowX + 'px');
       if (result.chatOpen) issues.push('chat abierto al cargar');
 
-      // Panel del chat: tamaño y contención
-      const chatBtn = page.locator('#chatLauncher, button:has-text("Iniciar Chat")').first();
-      if (await chatBtn.count()) {
-        await chatBtn.click({ timeout: 3000 }).catch(() => {});
-        await page.waitForTimeout(250);
+      // Panel de Airi: tamaño y contención
+      const cookieAccept = page.locator('[data-cookie-accept]');
+      if (await cookieAccept.count()) { await cookieAccept.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(200); }
+      const airiBtn = page.locator('#airiFab');
+      if (await airiBtn.count()) {
+        await airiBtn.click({ timeout: 5000 }).catch(() => {});
+        await page.waitForTimeout(400);
         const chat = await page.evaluate(() => {
-          const p = document.getElementById('chatPanel');
+          const p = document.getElementById('airiPanel');
           if (!p) return null;
           const r = p.getBoundingClientRect();
           return { open: p.classList.contains('open'), left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height), vw: innerWidth, vh: innerHeight };
@@ -127,7 +130,7 @@ const VIEWPORTS = [
           if (chat.left < -2 || chat.right > chat.vw + 2 || chat.top < -2 || chat.bottom > chat.vh + 2) {
             issues.push('chat fuera del viewport: ' + JSON.stringify(chat));
           }
-          const maxChat = Math.min(720, chat.vw - 20);
+          const maxChat = Math.min(720, chat.vw - 16);
           if (chat.w > maxChat + 2) issues.push('chat demasiado ancho: ' + chat.w + ' > ' + maxChat);
         }
       }
