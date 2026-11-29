@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 from pygltflib import GLTF2
 
-BASE = Path(r"F:\GALAX PC REPAIR\docs\Cuerpo_SANARA IA")
+BASE = Path(__file__).resolve().parent
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else BASE / "exported-model.glb"
 DST = Path(sys.argv[2]) if len(sys.argv) > 2 else BASE / "sanara_listo.glb"
 
