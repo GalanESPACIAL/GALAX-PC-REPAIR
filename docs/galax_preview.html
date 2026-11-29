@@ -3,280 +3,86 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>GALAX PC REPAIR — Asistente Airi</title>
-<meta name="description" content="Airi, asistente virtual de GALAX PC REPAIR. Catálogo real, stock verificado y atención en Perú.">
+<title>GALAX PC REPAIR — Tienda y servicio técnico en Perú</title>
+<meta name="description" content="GALAX PC REPAIR: laptops, computadoras, componentes y servicio técnico con stock real. Catálogo, carrito, favoritos y asistente Airi.">
+<meta name="theme-color" content="#050812">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<style>
-:root{
-  --bg:#050a14; --panel:#080f1e; --panel2:#0d1628; --line:rgba(148,163,184,.16);
-  --cyan:#22d3ee; --cyan-soft:#a5f3fc; --violet:#8b5cf6; --violet-soft:#c4b5fd;
-  --text:#eaf4ff; --muted:#94a8c4; --green:#4ade80;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:Inter,Segoe UI,system-ui,sans-serif;background:
-  radial-gradient(1000px 520px at 12% -8%,rgba(79,70,229,.22),transparent 62%),
-  radial-gradient(900px 460px at 92% 4%,rgba(34,211,238,.14),transparent 60%),
-  linear-gradient(180deg,#070d1a,#0a1426);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
-img{max-width:100%;display:block}a{text-decoration:none;color:inherit}button,input,select{font:inherit}
-.container{max-width:1240px;margin:0 auto;padding:0 18px}
-
-/* ---------- Storefront de referencia ---------- */
-.topbar{background:#050a14;border-bottom:1px solid rgba(148,163,184,.12);font-size:.72rem;color:var(--muted)}
-.topbar-inner{display:flex;align-items:center;justify-content:space-between;min-height:30px;gap:12px;flex-wrap:wrap}
-.top-left{display:flex;align-items:center;gap:7px}.top-left .flag{font-size:.95rem}
-.top-right{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.top-right a:hover{color:var(--cyan)}.top-right i{color:var(--cyan)}
-.main-header{background:rgba(7,13,26,.94);border-bottom:1px solid rgba(34,211,238,.22);position:sticky;top:0;z-index:50;backdrop-filter:blur(12px)}
-.header-inner{display:flex;align-items:center;gap:16px;min-height:74px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.02em;white-space:nowrap}.logo img{width:42px;height:42px;object-fit:contain}.logo span{font-size:1.02rem;line-height:1.05;display:block}.logo span b{color:var(--cyan)}
-.search{flex:1;min-width:220px;display:flex;align-items:center;background:#111b2e;border:1px solid rgba(34,211,238,.25);border-radius:10px;padding:0 12px;height:42px}
-.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:.85rem}.search input::placeholder{color:#7d90ad}
-.search button{background:transparent;border:0;color:var(--cyan);cursor:pointer;font-size:1rem;padding:6px}
-.cat-btn{display:inline-flex;align-items:center;gap:9px;background:#14223a;border:1px solid rgba(34,211,238,.22);color:var(--text);border-radius:10px;padding:10px 14px;cursor:pointer;white-space:nowrap;font-size:.82rem;font-weight:700}.cat-btn i{color:var(--cyan)}
-.main-nav{display:flex;align-items:center;gap:14px;font-size:.78rem;color:#b9cbe4;flex-wrap:wrap}.main-nav a:hover{color:var(--cyan)}
-.hero-row{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;margin:20px 0 26px}
-.hero-main{position:relative;min-height:250px;border-radius:16px;overflow:hidden;border:1px solid rgba(124,58,237,.45);background:linear-gradient(120deg,rgba(8,13,31,.35),rgba(8,13,31,.05)),url('anuncio/anuncio_movible%2001.jpeg') center/cover no-repeat;box-shadow:0 0 0 1px rgba(34,211,238,.18),0 18px 44px rgba(0,0,0,.45)}
-.hero-main::after{content:'';position:absolute;inset:8px;border:1px solid rgba(34,211,238,.35);border-radius:12px;pointer-events:none}
-.hero-main .hero-copy{position:relative;z-index:2;padding:30px;max-width:60%}
-.hero-main .kicker{color:#67e8f9;font-size:.85rem;font-weight:700;letter-spacing:.02em}
-.hero-main h1{font-size:clamp(1.3rem,2.4vw,2rem);line-height:1.1;margin:8px 0 16px;text-transform:uppercase}
-.hero-main .btn{border:1px solid var(--cyan);background:rgba(8,20,38,.65);color:#fff;border-radius:999px;padding:9px 18px;font-size:.8rem;font-weight:700;cursor:pointer}
-.hero-main .btn:hover{background:rgba(34,211,238,.2)}
-.dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:3}.dots span{width:18px;height:4px;border-radius:99px;background:rgba(255,255,255,.35)}.dots span.active{background:var(--cyan)}
-.side-col{display:grid;grid-template-rows:1fr 1fr;gap:14px}
-.side-card{position:relative;min-height:118px;border-radius:14px;overflow:hidden;border:1px solid rgba(34,211,238,.22);background:linear-gradient(110deg,rgba(8,18,34,.92),rgba(12,40,64,.75));display:flex;align-items:center;padding:18px 20px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
-.side-card h3{font-size:1.1rem;line-height:1.15;font-weight:700}.side-card h3 em{color:var(--cyan);font-style:normal;display:block;font-size:1.3rem}
-.side-card img{position:absolute;right:6px;top:0;height:100%;width:46%;object-fit:contain;opacity:.92}
-.side-card::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,rgba(8,13,31,.1));pointer-events:none}
-.section-title{text-align:center;font-size:1rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:8px 0 16px}
-.section-title.left{text-align:left;text-transform:none;letter-spacing:0;font-size:1.25rem}
-.categories{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
-.cat-card{background:linear-gradient(180deg,#111d33,#0c1628);border:1px solid rgba(34,211,238,.18);border-radius:14px;padding:16px 12px;text-align:center;transition:.25s;min-height:165px}
-.cat-card:hover{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 12px 26px rgba(34,211,238,.14)}
-.cat-icon{width:52px;height:52px;margin:0 auto 10px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;color:var(--cyan);background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.22)}
-.cat-card h4{font-size:.88rem;margin-bottom:6px}.cat-card p{font-size:.68rem;color:var(--muted);line-height:1.35}
-.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid rgba(34,211,238,.22);border-radius:12px;overflow:hidden;margin:22px 0 26px;background:rgba(13,22,40,.8)}
-.benefit{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;font-size:.78rem;color:#bcd0e8;border-right:1px solid rgba(34,211,238,.22)}.benefit:last-child{border-right:0}.benefit i{color:var(--cyan);font-size:1.05rem}
-.products{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-bottom:60px}
-.product{position:relative;background:linear-gradient(180deg,#111d33,#0b1526);border:1px solid rgba(34,211,238,.18);border-radius:14px;padding:14px;transition:.25s}
-.product:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.55);box-shadow:0 14px 30px rgba(0,0,0,.4)}
-.badge-offer{position:absolute;right:10px;top:10px;background:rgba(34,211,238,.18);border:1px solid var(--cyan);color:#a5f3fc;font-size:.62rem;padding:4px 7px;border-radius:8px;z-index:2}
-.product-media{height:150px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(34,211,238,.12),rgba(8,13,31,.3));border-radius:10px;margin-bottom:10px}.product-media img{max-height:130px;width:auto;object-fit:contain}
-.product h4{font-size:.78rem;line-height:1.3;min-height:2.4em;margin-bottom:6px}.stars{color:#fbbf24;font-size:.7rem;letter-spacing:1px}
-.price{font-size:.72rem;color:var(--muted);margin-top:6px}.price strong{color:#fff;font-size:.95rem}.price s{color:#6b7f9c}
-.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px}
-.product-card{display:flex;flex-direction:column;background:#0c1526;border:1px solid rgba(148,163,184,.14);border-radius:14px;overflow:hidden;transition:.25s}
-.product-card:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.45);box-shadow:0 14px 30px rgba(0,0,0,.4)}
-.product-card .pc-media{height:178px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#12203a,#070d1a);display:flex;align-items:center;justify-content:center;padding:8px}
-.product-card .pc-media img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
-.product-card .pc-icons{display:flex;align-items:center;gap:12px;padding:9px 12px 4px;color:#7d93b3;font-size:.68rem}
-.product-card .pc-icons button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#8fa6c4;padding:2px;cursor:pointer;font-size:.72rem;transition:.18s}
-.product-card .pc-icons button:hover{color:var(--cyan)}
-.product-card .pc-icons button.is-active{color:#f472b6}
-.product-card .pc-icons .count{color:#9fb2cc}
-.product-card .pc-icons .video{margin-left:auto}
-.product-card .pc-body{display:flex;flex-direction:column;flex:1;padding:0 12px 12px}
-.product-card h4{font-size:.82rem;line-height:1.3;color:#fff;margin-bottom:5px}
-.product-card p{font-size:.67rem;color:var(--muted);line-height:1.45;flex:1}
-.product-card .pc-price{display:block;margin-top:9px;color:var(--cyan-soft);font-weight:800;font-size:.76rem}
-.product-card .pc-cta{align-self:flex-start;margin-top:9px;border:1px solid rgba(34,211,238,.4);border-radius:999px;padding:5px 11px;color:var(--cyan-soft);background:transparent;font-size:.65rem;cursor:pointer;transition:.18s}
-.product-card .pc-cta:hover{background:rgba(34,211,238,.12);color:#fff}
-.media-modal{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:18px;background:rgba(2,6,16,.82);backdrop-filter:blur(6px)}
-.media-modal.open{display:grid}
-.media-card{position:relative;width:min(720px,100%);max-height:90vh;overflow:auto;border:1px solid rgba(139,92,246,.45);border-radius:18px;background:#0a1222;padding:18px;box-shadow:0 30px 90px rgba(0,0,0,.7)}
-.media-card h3{font-size:1rem;margin-bottom:12px;color:#fff}
-.media-close{position:absolute;right:12px;top:12px;border:1px solid rgba(148,163,184,.16);border-radius:9px;background:rgba(255,255,255,.05);color:#cbd5e1;width:32px;height:32px;cursor:pointer}
-.media-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.media-gallery img{width:100%;height:150px;object-fit:contain;background:#070d1a;border:1px solid rgba(148,163,184,.16);border-radius:10px;padding:6px}
-.media-video{width:100%;border-radius:10px;background:#000}
-.review{background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.16);border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:.75rem}
-.review b{color:#fff}.review small{color:var(--muted);display:block;margin-top:3px}
-.review-form{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.review-form input,.review-form textarea{flex:1;min-width:180px;background:#0d1628;border:1px solid rgba(148,163,184,.16);border-radius:9px;color:var(--text);padding:8px;font-size:.75rem}
-.review-form button{border:1px solid rgba(34,211,238,.45);border-radius:999px;padding:7px 14px;background:rgba(34,211,238,.12);color:var(--cyan-soft);cursor:pointer;font-size:.72rem}
-
-/* ---------- Floating buttons ---------- */
-.assistant-pill{position:fixed;right:120px;bottom:28px;z-index:60;display:flex;align-items:center;gap:9px;background:rgba(8,18,38,.92);border:1px solid var(--cyan);color:#dffaff;border-radius:999px;padding:10px 16px;box-shadow:0 0 26px rgba(34,211,238,.45);cursor:pointer;font-weight:700;font-size:.82rem;transition:.2s}
-.assistant-pill:hover{transform:translateY(-2px);box-shadow:0 0 36px rgba(34,211,238,.6)}.assistant-pill i{font-size:1.1rem;color:var(--cyan)}
-.whatsapp-float{position:fixed;right:22px;bottom:22px;z-index:61;width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#128c7e,#25d366);color:#fff;display:grid;place-items:center;box-shadow:0 0 30px rgba(37,211,102,.6);font-size:1.6rem;transition:.2s}
-.whatsapp-float span{position:absolute;bottom:-14px;background:#25d366;color:#04140a;font-size:.58rem;font-weight:800;padding:1px 7px;border-radius:99px}
-
-/* ---------- Chatbox Airi — diseño futurista ---------- */
-.chat-panel{position:fixed;right:22px;bottom:96px;z-index:70;width:min(424px,calc(100vw - 24px));height:min(640px,calc(100dvh - 116px));display:flex;flex-direction:column;border-radius:20px;border:1px solid rgba(139,92,246,.42);background:linear-gradient(165deg,#0a1224,#070c18 62%);box-shadow:0 28px 80px rgba(0,0,0,.65),0 0 0 1px rgba(34,211,238,.08),0 0 70px rgba(124,58,237,.28);overflow:hidden;opacity:0;transform:translateY(18px) scale(.97);pointer-events:none;transition:opacity .28s ease,transform .28s cubic-bezier(.2,.9,.25,1)}
-.chat-panel.open{opacity:1;transform:none;pointer-events:auto}
-.chat-panel::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(360px 200px at 18% -12%,rgba(34,211,238,.14),transparent 70%),radial-gradient(320px 220px at 100% 0%,rgba(139,92,246,.18),transparent 70%)}
-.airi-head{position:relative;z-index:1;display:flex;align-items:center;gap:11px;padding:14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(34,211,238,.08),rgba(139,92,246,.12));flex:0 0 auto}
-.airi-avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:center 24%;flex:0 0 auto;border:1px solid rgba(139,92,246,.6);box-shadow:0 0 0 3px rgba(139,92,246,.12),0 0 22px rgba(34,211,238,.3)}
-.airi-head-copy{min-width:0;flex:1}
-.airi-head strong{display:block;font-size:.95rem;letter-spacing:.01em;color:#fff}
-.airi-status{display:inline-flex;align-items:center;gap:6px;margin-top:3px;color:var(--muted);font-size:.64rem}
-.airi-status .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green);animation:glow 2.4s infinite}
-@keyframes glow{50%{opacity:.55;box-shadow:0 0 3px var(--green)}}
-.airi-head-actions{display:flex;gap:5px;flex:0 0 auto}
-.airi-head-actions button{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.04);color:#a9bdd7;cursor:pointer;font-size:.78rem;transition:.18s}
-.airi-head-actions button:hover{color:#fff;border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.12);transform:translateY(-1px)}
-.airi-greet{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;margin:11px 14px 2px;padding:8px 12px;border-radius:999px;border:1px solid rgba(34,211,238,.32);background:rgba(34,211,238,.07);color:var(--cyan-soft);font-size:.71rem;cursor:pointer;transition:.2s}
-.airi-greet:hover{background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.6);box-shadow:0 0 18px rgba(34,211,238,.18)}
-.airi-stage{position:relative;z-index:1;flex:0 0 auto;height:208px;overflow:hidden;border-bottom:1px solid var(--line);background:
-  radial-gradient(circle at 50% 42%,rgba(139,92,246,.42),transparent 58%),
-  radial-gradient(circle at 86% 14%,rgba(34,211,238,.18),transparent 46%),
-  linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px),#070b1e;
-  background-size:auto,auto,34px 34px,34px 34px,auto}
-.stage-canvas{position:absolute;inset:0;z-index:1}.stage-canvas canvas{display:block;width:100%!important;height:100%!important}
-.airi-stage::after{content:'';position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:180px;height:180px;border-radius:50%;border:2px solid rgba(139,92,246,.8);box-shadow:0 0 28px rgba(139,92,246,.55),inset 0 0 24px rgba(34,211,238,.26);z-index:0;pointer-events:none}
-.chat-body{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto;padding:14px 14px;scroll-behavior:smooth}
-.chat-body::-webkit-scrollbar{width:6px}.chat-body::-webkit-scrollbar-thumb{background:rgba(139,92,246,.35);border-radius:99px}
-.airi-msg{max-width:93%;padding:11px 13px;border-radius:14px;font-size:.81rem;line-height:1.58;animation:msgIn .26s ease both;overflow-wrap:anywhere}
-.airi-msg.assistant{align-self:flex-start;background:linear-gradient(135deg,rgba(139,92,246,.17),rgba(34,211,238,.07));border:1px solid rgba(139,92,246,.26);border-bottom-left-radius:5px;color:#e7eefb}
-.airi-msg.user{align-self:flex-end;background:linear-gradient(135deg,rgba(34,211,238,.19),rgba(59,130,246,.1));border:1px solid rgba(34,211,238,.3);border-bottom-right-radius:5px;color:#eafcff}
-@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.airi-msg strong{color:#fff}
-.airi-msg .speak-row{display:flex;justify-content:flex-end;margin-top:6px}
-.airi-msg .speak-row button{border:0;background:transparent;color:var(--cyan);cursor:pointer;font-size:.72rem;padding:2px 5px}
-.airi-typing{display:inline-flex;gap:4px;align-items:center;padding:4px 0}
-.airi-typing i{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:bounce 1.1s infinite}
-.airi-typing i:nth-child(2){animation-delay:.16s}.airi-typing i:nth-child(3){animation-delay:.32s}
-@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
-.pc-card{display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;padding:9px;margin-top:9px;border:1px solid rgba(34,211,238,.2);border-radius:11px;background:rgba(4,10,22,.55)}
-.pc-card img{width:48px;height:44px;object-fit:cover;border-radius:8px;background:#0b1526}
-.pc-card .pc-name{font-size:.73rem;font-weight:700;color:#fff;line-height:1.3}
-.pc-card .pc-price{color:var(--cyan-soft);font-size:.73rem;font-weight:800;margin-top:2px}
-.pc-card .pc-meta{color:var(--muted);font-size:.62rem;margin-top:2px}
-.pc-card .pc-specs{color:#b9cbe4;font-size:.6rem;margin-top:3px}
-.quick-bar{position:relative;z-index:1;display:flex;gap:6px;overflow-x:auto;padding:8px 12px 2px;flex:0 0 auto;scrollbar-width:none}
-.quick-bar::-webkit-scrollbar{display:none}
-.quick-bar button{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;border:1px solid rgba(148,163,184,.22);border-radius:999px;background:rgba(255,255,255,.04);color:#b9cbe4;padding:6px 10px;font-size:.63rem;cursor:pointer;transition:.18s}
-.quick-bar button i{color:var(--cyan);font-size:.65rem}
-.quick-bar button:hover{color:#fff;border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.1);transform:translateY(-1px)}
-.compose{position:relative;z-index:1;padding:9px 12px 12px;border-top:1px solid var(--line);flex:0 0 auto;background:rgba(4,9,20,.45)}
-.form{display:flex;align-items:center;gap:5px;border:1px solid rgba(34,211,238,.22);border-radius:14px;background:rgba(255,255,255,.04);padding:5px 6px;transition:.2s}
-.form:focus-within{border-color:rgba(34,211,238,.55);box-shadow:0 0 20px rgba(34,211,238,.12)}
-.form input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);padding:7px;font-size:.8rem}
-.form input::placeholder{color:#7d90ad}
-.form button{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:9px;background:rgba(255,255,255,.04);color:#a9bdd7;cursor:pointer;transition:.18s}
-.form button:hover{color:#fff;background:rgba(139,92,246,.22)}
-.form .send{background:linear-gradient(135deg,#22d3ee,#8b5cf6);color:#04101c;box-shadow:0 0 14px rgba(34,211,238,.3)}
-.form .send:hover{box-shadow:0 0 22px rgba(139,92,246,.45)}
-.airi-footnote{position:relative;z-index:1;color:#64748b;font-size:.56rem;line-height:1.45;padding:6px 12px 0}
-.airi-footnote a{color:var(--cyan)}
-.suggest{position:absolute;left:12px;right:12px;bottom:calc(100% - 6px);z-index:4;max-height:210px;overflow:auto;border:1px solid rgba(139,92,246,.4);border-radius:12px;background:#0b1526;box-shadow:0 -12px 34px rgba(0,0,0,.5);padding:6px}
-.suggest-head{padding:3px 6px 6px;color:var(--violet-soft);font-size:.56rem;text-transform:uppercase;letter-spacing:.08em}
-.suggest button{display:flex;justify-content:space-between;gap:8px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:transparent;color:#dbeafe;text-align:left;cursor:pointer;font-size:.68rem}
-.suggest button:hover,.suggest button:focus-visible{background:rgba(34,211,238,.12);outline:none}
-.suggest button small{color:var(--cyan);font-size:.6rem;white-space:nowrap}
-.preview-img{max-width:100%;border-radius:8px;margin-bottom:6px;display:block}
-
-@media(max-width:1000px){.main-nav{display:none}.hero-row{grid-template-columns:1fr}.categories{grid-template-columns:repeat(3,1fr)}.products{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){
-  .product-grid{grid-template-columns:1fr}.product-card .pc-media{height:190px}
-  .chat-panel{left:10px;right:10px;width:auto;bottom:88px;height:min(600px,calc(100dvh - 102px));border-radius:18px}
-  .airi-stage{height:168px}.airi-stage::after{width:140px;height:140px;top:40%}
-  .chat-body{padding:12px 10px}.quick-bar{padding:6px 8px 2px}.compose{padding:8px 9px 10px}
-  .assistant-pill{right:92px;font-size:.7rem;padding:8px 10px}
-}
-@media(max-width:640px){.categories{grid-template-columns:repeat(2,1fr)}.products{grid-template-columns:repeat(2,1fr)}.benefits{grid-template-columns:1fr}.benefit{border-right:0;border-bottom:1px solid rgba(34,211,238,.22)}}
-@media(max-width:767px){.top-right a,.logo,.cat-btn,.main-nav a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}.search input{min-height:44px;font-size:16px}.search button{min-height:44px;width:44px}.hero-main .btn,.assistant-pill{min-height:44px}}
-@media(prefers-reduced-motion:reduce){.airi-msg,.chat-panel,.quick-bar button,.airi-head-actions button{animation:none!important;transition:none!important}.airi-status .dot{animation:none}}
-</style>
+<link rel="stylesheet" href="../assets/css/galax.css">
+<link rel="stylesheet" href="galax_store.css">
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.js"}}
 </script>
 </head>
 <body>
+<a class="skip-link" href="#app">Saltar al contenido principal</a>
 
-<div class="topbar"><div class="container topbar-inner">
-  <div class="top-left"><span class="flag">🇵🇪</span> PEN S/ <i class="fa-solid fa-chevron-down"></i> &nbsp;|&nbsp; USD $</div>
-  <div class="top-right">
-    <a href="#"><i class="fa-regular fa-user"></i> Iniciar sesión</a>
-    <a href="#"><i class="fa-regular fa-heart"></i> Wishlist (0)</a>
-    <a href="#"><i class="fa-solid fa-code-compare"></i> Comparar (0)</a>
-    <a href="#"><i class="fa-solid fa-cart-shopping"></i> Mi Carrito (0)</a>
+<div id="festiveBanner" class="gx-festive-banner" hidden></div>
+<canvas id="festiveCanvas" aria-hidden="true"></canvas>
+
+<div class="gx-topbar"><div class="container gx-topbar-inner">
+  <div class="gx-topbar-left"><span class="gx-flag">🇵🇪</span> PEN S/ · USD $</div>
+  <div class="gx-topbar-right">
+    <a href="#/acerca">Acerca de</a>
+    <a href="#/contacto">Contacto</a>
+    <a href="#/soporte">Soporte</a>
   </div>
 </div></div>
 
-<header class="main-header"><div class="container header-inner">
-  <a class="logo" href="#"><img src="../assets/img/galax-wolf.svg" alt="GALAX PC REPAIR"><span>GALAX <b>PC REPAIR</b></span></a>
-  <div class="search"><input type="search" id="siteSearch" placeholder="Buscar productos, componentes y servicios..." aria-label="Buscar productos"><button type="button" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass"></i></button></div>
-  <button class="cat-btn" type="button">Menú Categorías <i class="fa-solid fa-bars"></i></button>
-  <nav class="main-nav"><a href="#categorias">Laptops</a><a href="#">Arma tu PC</a><a href="#">Marcas</a><a href="#beneficios">Servicio Técnico</a><a href="#">Medios de Pago</a><a href="#">Ubícanos</a></nav>
+<header class="gx-header" id="siteHeader"><div class="container gx-header-inner">
+  <button class="gx-menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="menuOverlay" aria-label="Abrir menú">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    MENÚ
+  </button>
+  <a class="gx-brand" href="#/inicio" aria-label="GALAX PC REPAIR — inicio">
+    <img src="../assets/img/galax-wolf.svg" alt="Logo GALAX PC REPAIR" width="46" height="46">
+    <span class="gx-brand-copy"><strong>GALAX <b>PC</b> REPAIR</strong><small>Venta · Reparación · Soporte</small></span>
+  </a>
+  <form class="gx-header-search" id="headerSearchForm" role="search" aria-label="Buscar en la tienda">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="headerSearchInput" type="search" placeholder="Buscar productos, marcas, modelos…" aria-label="Buscar productos" autocomplete="off">
+    <button class="gx-cam-btn" id="headerCamBtn" type="button" aria-label="Buscar con cámara" title="Buscar con cámara">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    </button>
+  </form>
+  <nav class="gx-header-actions" aria-label="Acciones de la tienda">
+    <a class="gx-icon-btn" id="headerAccount" href="#/login" aria-label="Iniciar sesión" title="Mi cuenta">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span data-account-label>Iniciar sesión</span>
+    </a>
+    <a class="gx-icon-btn" href="#/favoritos" aria-label="Favoritos" title="Favoritos">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+      <span class="gx-count" data-fav-count>0</span>
+    </a>
+    <a class="gx-icon-btn" href="#/carrito" aria-label="Carrito de compras" title="Carrito">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 3h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"/></svg>
+      <span class="gx-count" data-cart-count>0</span>
+    </a>
+    <a class="gx-about-link" href="#/acerca">Acerca de</a>
+  </nav>
 </div></header>
 
-<main class="container">
-  <section class="hero-row">
-    <div class="hero-main"><div class="hero-copy"><div class="kicker">OFERTAS ESPECIALES</div><h1>RTX 5080 Ti SUPRIM X</h1><button class="btn" type="button">Ver Oferta</button></div><div class="dots"><span class="active"></span><span></span><span></span><span></span><span></span></div></div>
-    <div class="side-col">
-      <div class="side-card"><div><h3>Gaming <em>Monitor -15%</em></h3></div><img src="../assets/img/productos/MON-001.svg" alt="Monitor gamer"></div>
-      <div class="side-card"><div><h3>Asus Laptop <em>10% OFF</em></h3></div><img src="../assets/img/productos/LAP-003.svg" alt="Laptop Asus"></div>
-    </div>
-  </section>
-  <h2 class="section-title" id="categorias">COMPRA POR CATEGORÍA</h2>
-  <section class="categories">
-    <article class="cat-card"><div class="cat-icon"><i class="fa-solid fa-computer"></i></div><h4>Computadoras</h4><p>Desktop, Gaming PCs, Workstations, Servidores</p></article>
-    <article class="cat-card"><div class="cat-icon"><i class="fa-solid fa-laptop"></i></div><h4>Laptops</h4><p>Gaming Laptops, Ultrabooks, Convertible PCs, MacBooks</p></article>
-    <article class="cat-card"><div class="cat-icon"><i class="fa-solid fa-microchip"></i></div><h4>Arma tu PC</h4><p>CPU, Motherboard, GPU, RAM, Almacenamiento, Gabinete</p></article>
-    <article class="cat-card"><div class="cat-icon"><i class="fa-solid fa-display"></i></div><h4>Monitores</h4><p>4K, Ultrawide, Curved, Gaming Monitors, Accesorios</p></article>
-    <article class="cat-card"><div class="cat-icon"><i class="fa-solid fa-keyboard"></i></div><h4>Periféricos</h4><p>Teclado, Ratón, Auriculares, Sillas, Micrófonos</p></article>
-    <article class="cat-card"><div class="cat-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div><h4>Reparación</h4><p>Servicio Técnico PC, Limpieza, Diagnóstico, Mantenimiento</p></article>
-  </section>
-  <section class="benefits" id="beneficios">
-    <div class="benefit"><i class="fa-solid fa-truck"></i> Envíos a todo el Perú</div>
-    <div class="benefit"><i class="fa-solid fa-shield-halved"></i> Pago Seguro (Yape, Plin y Tarjetas)</div>
-    <div class="benefit"><i class="fa-solid fa-headset"></i> Asesoría y Soporte Técnico</div>
-  </section>
+<main id="app" class="gx-view" aria-live="polite"></main>
+<div id="site-footer"></div>
 
-  <h2 class="section-title left">Productos con foto real</h2>
-  <section class="product-grid">
-    <article class="product-card" data-code="PC-001" data-name="Laptop HP Pavilion 15">
-      <div class="pc-media"><img src="producto/Laptop/Laptop-HP-Pavilion-15/Laptop-HP-Pavilion-15.png" alt="Laptop HP Pavilion 15, foto real"></div>
-      <div class="pc-icons" data-actions></div>
-      <div class="pc-body"><h4>Laptop HP Pavilion 15</h4><p>Foto real del equipo. Precio y stock registrados en el catálogo de GALAX PC REPAIR.</p><span class="pc-price">S/ 2,899 · PC-001</span><button type="button" class="pc-cta" data-query="HP Pavilion 15">Preguntar a Airi</button></div>
-    </article>
-    <article class="product-card" data-code="PC-041" data-name="Laptop Lenovo IdeaPad 3">
-      <div class="pc-media"><img src="producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3.png" alt="Laptop Lenovo IdeaPad 3, foto real"></div>
-      <div class="pc-icons" data-actions></div>
-      <div class="pc-body"><h4>Laptop Lenovo IdeaPad 3</h4><p>Foto real del equipo. Precio y stock registrados en el catálogo de GALAX PC REPAIR.</p><span class="pc-price">S/ 2,799 · PC-041</span><button type="button" class="pc-cta" data-query="Lenovo IdeaPad 3">Preguntar a Airi</button></div>
-    </article>
-    <article class="product-card" data-code="PC-Y540" data-name="Lenovo Legion Y540">
-      <div class="pc-media"><img src="producto/Laptop/Lenovo Legion Y540/Lenovo Legion Y540.webp" alt="Lenovo Legion Y540, foto real"></div>
-      <div class="pc-icons" data-actions></div>
-      <div class="pc-body"><h4>Lenovo Legion Y540</h4><p>Foto real del equipo. No publicamos precio ni stock sin confirmación del equipo.</p><span class="pc-price">Consultar disponibilidad</span><a class="pc-cta" href="https://wa.me/51986260738?text=Hola%2C%20consulto%20por%20la%20Lenovo%20Legion%20Y540" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>
-    </article>
-  </section>
+<div id="menuOverlay" class="gx-menu-overlay" hidden></div>
+<div id="searchOverlay" class="gx-search-overlay" hidden></div>
+<div id="cookieBanner" hidden></div>
 
-  <h2 class="section-title left">Más productos del catálogo</h2>
-  <section class="product-grid">
-    <article class="product-card" data-code="PC-001" data-name="HP Pavilion 15-eg2053TU">
-      <div class="pc-media"><img src="../assets/img/optimized/laptop-hp.jpg" alt="HP Pavilion 15"></div>
-      <div class="pc-icons" data-actions></div>
-      <div class="pc-body"><h4>HP Pavilion 15-eg2053TU</h4><p>Laptop con Core i5-1240P, 8GB, 512GB SSD y pantalla 15.6" FHD. Stock registrado.</p><span class="pc-price">S/ 2,899 · PC-001</span><button type="button" class="pc-cta" data-query="HP Pavilion 15">Preguntar a Airi</button></div>
-    </article>
-    <article class="product-card" data-code="PC-041" data-name="Lenovo IdeaPad 3 15IAU7">
-      <div class="pc-media"><img src="../assets/img/optimized/laptop-lenovo.jpg" alt="Lenovo IdeaPad 3"></div>
-      <div class="pc-icons" data-actions></div>
-      <div class="pc-body"><h4>Lenovo IdeaPad 3 15IAU7</h4><p>Laptop con Core i5-1235U, 8GB, 512GB SSD y pantalla 15.6" FHD. Stock registrado.</p><span class="pc-price">S/ 2,799 · PC-041</span><button type="button" class="pc-cta" data-query="Lenovo IdeaPad 3">Preguntar a Airi</button></div>
-    </article>
-    <article class="product-card" data-code="GAMING-PC" data-name="Computadoras gaming">
-      <div class="pc-media"><img src="../assets/img/placeholders/desktop.svg" alt="Computadora gaming"></div>
-      <div class="pc-icons" data-actions></div>
-      <div class="pc-body"><h4>Computadoras gaming</h4><p>Equipos de escritorio con GPU dedicada registrada. Precio y stock reales del catálogo.</p><span class="pc-price">Desde S/ 4,599</span><button type="button" class="pc-cta" data-query="computadora gaming">Preguntar a Airi</button></div>
-    </article>
-    <article class="product-card" data-code="MON-SAMSUNG" data-name="Monitor Samsung 24 Full HD 75Hz">
-      <div class="pc-media"><img src="../assets/img/optimized/monitor-samsung.jpg" alt="Monitor Samsung 24 Full HD"></div>
-      <div class="pc-icons" data-actions></div>
-      <div class="pc-body"><h4>Monitor Samsung 24" Full HD 75Hz</h4><p>Producto documentado con fotos y video reales del proyecto. Precio y stock a confirmar.</p><span class="pc-price">Consultar disponibilidad</span><a class="pc-cta" href="https://wa.me/51986260738?text=Hola%2C%20consulto%20por%20el%20monitor%20Samsung%2024" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>
-    </article>
-  </section>
-</main>
+<a class="gx-wa-fab" href="https://chat.whatsapp.com/I7Syor85Jia6lfE6oIJ7tX?s=cl&p=a&iam=2" target="_blank" rel="noopener" aria-label="Grupo oficial de WhatsApp de GALAX PC REPAIR">
+  <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.15.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.17 1.73 2.64 4.19 3.7.59.25 1.05.4 1.41.51.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29Z"/></svg>
+</a>
+<button class="gx-airi-fab" id="airiFab" type="button" aria-label="Abrir asistente Airi" aria-expanded="false" aria-controls="airiPanel">
+  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15ZM5 14l.7 1.8L7.5 16l-1.8.7L5 18.5l-.7-1.8L2.5 16l1.8-.2L5 14Z"/></svg>
+  Airi
+</button>
 
-<button class="assistant-pill" id="assistantBtn" type="button">Asistente IA <i class="fa-solid fa-robot"></i></button>
-<a class="whatsapp-float" href="https://wa.me/51986260738" target="_blank" rel="noopener" aria-label="Soporte por WhatsApp"><i class="fa-brands fa-whatsapp"></i><span>Soporte</span></a>
-
-<div class="chat-panel" id="chatPanel" role="dialog" aria-labelledby="airiPanelTitle" aria-hidden="true">
+<div class="airi-panel" id="airiPanel" role="dialog" aria-labelledby="airiTitle" aria-hidden="true">
   <div class="airi-head">
-    <img class="airi-avatar" src="../assets/img/optimized/airi.jpg" alt="Airi">
-    <div class="airi-head-copy"><strong id="airiPanelTitle">Airi</strong><span class="airi-status"><span class="dot"></span>Asistente del catálogo real · en línea</span></div>
+    <img class="airi-avatar" src="../assets/img/optimized/airi.jpg" alt="Airi, asistente virtual de GALAX PC REPAIR">
+    <div class="airi-head-copy"><strong id="airiTitle">Airi</strong><span class="airi-status"><span class="dot"></span>Asistente del catálogo real · en línea</span></div>
     <div class="airi-head-actions">
       <button type="button" id="voiceBtn" aria-label="Lectura en voz alta" title="Lectura en voz alta"><i class="fa-solid fa-volume-xmark"></i></button>
       <button type="button" id="clearBtn" aria-label="Borrar historial" title="Borrar historial"><i class="fa-solid fa-trash"></i></button>
@@ -284,9 +90,9 @@ img{max-width:100%;display:block}a{text-decoration:none;color:inherit}button,inp
     </div>
   </div>
   <button type="button" class="airi-greet" id="greetBtn"><i class="fa-solid fa-volume"></i> Escuchar saludo de Airi</button>
-  <div class="airi-stage" id="stage3D" aria-hidden="true"><div class="stage-canvas" id="stageCanvas"></div></div>
-  <div class="chat-body" id="chatBody" aria-live="polite"></div>
-  <div class="quick-bar" id="quickBar">
+  <div class="airi-stage" aria-hidden="true"><div class="stage-canvas" id="stageCanvas"></div><img class="airi-fallback" id="airiFallback" src="../assets/img/optimized/airi.jpg" alt="" hidden></div>
+  <div class="airi-body" id="chatBody" aria-live="polite"></div>
+  <div class="airi-quick" id="quickBar">
     <button type="button" data-query="buscar productos con stock real"><i class="fa-solid fa-magnifying-glass"></i> Buscar productos</button>
     <button type="button" data-query="laptop para estudiar hasta 3500"><i class="fa-solid fa-graduation-cap"></i> Laptop para estudiar</button>
     <button type="button" data-query="computadora gaming"><i class="fa-solid fa-gamepad"></i> Computadoras gaming</button>
@@ -295,21 +101,23 @@ img{max-width:100%;display:block}a{text-decoration:none;color:inherit}button,inp
     <button type="button" data-query="envíos a provincias"><i class="fa-solid fa-truck"></i> Envíos</button>
     <button type="button" data-query="reparaciones y servicio técnico"><i class="fa-solid fa-screwdriver-wrench"></i> Reparaciones</button>
   </div>
-  <div class="compose">
-    <div class="suggest" id="suggest" hidden></div>
-    <form class="form" id="chatForm">
+  <div class="airi-compose">
+    <div class="airi-suggest" id="suggest" hidden></div>
+    <form class="airi-form" id="chatForm">
       <input type="text" id="chatInput" placeholder="Pregunta por un equipo, precio o stock…" aria-label="Mensaje para Airi" autocomplete="off">
       <button type="button" id="importBtn" aria-label="Importar imagen" title="Importar imagen"><i class="fa-solid fa-image"></i></button>
       <button type="button" id="cameraBtn" aria-label="Tomar fotografía" title="Tomar fotografía"><i class="fa-solid fa-camera"></i></button>
       <button type="button" id="micBtn" aria-label="Dictar mensaje" title="Dictar mensaje"><i class="fa-solid fa-microphone"></i></button>
-      <button type="submit" class="send" aria-label="Enviar mensaje"><i class="fa-solid fa-paper-plane"></i></button>
+      <button type="submit" class="airi-send" aria-label="Enviar mensaje"><i class="fa-solid fa-paper-plane"></i></button>
     </form>
-    <div class="airi-footnote">Airi usa solo el catálogo real de GALAX PC REPAIR y puede equivocarse. Confirma stock y precio antes de comprar. Saludo con la grabación original; las respuestas dinámicas usan la voz del navegador. <a href="https://wa.me/51986260738" target="_blank" rel="noopener">Hablar con una persona</a>.</div>
+    <div class="airi-footnote">Airi usa solo el catálogo real de GALAX PC REPAIR y puede equivocarse. Confirma stock y precio antes de comprar. <a href="https://chat.whatsapp.com/I7Syor85Jia6lfE6oIJ7tX?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">Hablar con una persona</a>.</div>
     <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" hidden>
   </div>
 </div>
 
-<audio id="airiVoice" src="Voz de Airi/voz%20de%20Airi.mp3" preload="auto" hidden></audio>
+<script src="../assets/js/config.js" defer></script>
+<script src="../assets/js/supabase-client.js" defer></script>
+<script src="galax_store.js" defer></script>
 
 <script type="module">
 import * as THREE from 'three';
@@ -319,12 +127,13 @@ import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
    1) Modelo 3D de Airi (cuerpo Sanara real) — se inicia al abrir
    ================================================================== */
 const MODEL_URL = new URL('Cuerpo_SANARA%20IA/sanara_listo.glb', import.meta.url).href;
-const panel = document.getElementById('chatPanel');
+const panel = document.getElementById('airiPanel');
+const airiFab = document.getElementById('airiFab');
 const body = document.getElementById('chatBody');
 const input = document.getElementById('chatInput');
 const form = document.getElementById('chatForm');
 const stage = document.getElementById('stageCanvas');
-const fallback = null;
+const fallbackImg = document.getElementById('airiFallback');
 const voiceBtn = document.getElementById('voiceBtn');
 const greetBtn = document.getElementById('greetBtn');
 const micBtn = document.getElementById('micBtn');
@@ -342,22 +151,12 @@ try { const savedVoice = localStorage.getItem('galax_preview_voice'); if (savedV
 if (voiceOut && voiceBtn) { voiceBtn.innerHTML = '<i class="fa-solid fa-volume"></i>'; voiceBtn.title = 'Silenciar voz'; voiceBtn.setAttribute('aria-label', 'Silenciar voz'); }
 const context = { category:null, brand:null, use:null, max:null, min:null };
 const history = [];
-const GREETING = 'Hola, soy Airi, la asistente de Galax PC Repair. Trabajo con el catálogo real, 209 equipos con precios y stock registrados. ¿Buscas una laptop, una computadora, componentes o necesitas servicio técnico?';
-const VOICE_URL = 'Voz de Airi/voz%20de%20Airi.mp3';
-const airiVoiceAudio = document.getElementById('airiVoice');
-let recordedPlaying = false;
-function playRecordedVoice() {
-  if (!airiVoiceAudio) return Promise.resolve(false);
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-  try {
-    airiVoiceAudio.pause();
-    airiVoiceAudio.currentTime = 0;
-    const promise = airiVoiceAudio.play();
-    recordedPlaying = true;
-    speakingUntil = performance.now() + 15500;
-    waveUntil = performance.now() + 3200;
-    return Promise.resolve(promise).then(() => true).catch(() => { recordedPlaying = false; return false; });
-  } catch (e) { return Promise.resolve(false); }
+const WA_GROUP = 'https://chat.whatsapp.com/I7Syor85Jia6lfE6oIJ7tX?s=cl&p=a&iam=2';
+
+function greetingText() {
+  const m = (catalog && catalog.meta) || {};
+  const n = m.productCount || (catalog && catalog.products ? catalog.products.length : 0);
+  return 'Hola, soy Airi, la asistente de Galax PC Repair. Trabajo con el catálogo real'+(n?' de '+n+' equipos':'')+'. ¿Buscas una laptop, una computadora, componentes o necesitas servicio técnico?';
 }
 
 function rotateWorld(bone, axis, angle) {
@@ -409,14 +208,14 @@ function onModelLoaded(gltf) {
   });
   model3d.updateMatrixWorld(true); lowerArms();
   for (const n of ['upperarm_l','lowerarm_l','hand_l','upperarm_r','lowerarm_r','hand_r','head','spine_02','spine_03']) if (bones[n]) basePose[n] = bones[n].quaternion.clone();
-  frameModel(); if (fallback) fallback.style.display = 'none';
+  frameModel(); if (fallbackImg) fallbackImg.hidden = true;
   if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
   fit(); waveUntil = performance.now() + 3000; window.__AIRI_READY = true;
 }
 function init3D() {
   if (started) return; started = true;
   try { renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true }); }
-  catch (e) { console.warn('[Airi] WebGL no disponible', e); return; }
+  catch (e) { console.warn('[Airi] WebGL no disponible', e); if (fallbackImg) fallbackImg.hidden = false; return; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   stage.appendChild(renderer.domElement);
@@ -426,7 +225,7 @@ function init3D() {
   const rim = new THREE.DirectionalLight(0x8b5cf6,2.1); rim.position.set(1.2,2.2,-1.8); scene.add(rim);
   const face = new THREE.DirectionalLight(0xfff1e2,1.2); face.position.set(.5,2.8,3.2); scene.add(face);
   camera = new THREE.PerspectiveCamera(18,1,.01,40); clock = new THREE.Clock(); fit();
-  new GLTFLoader().load(MODEL_URL, onModelLoaded, undefined, e => console.warn('[Airi] Modelo 3D no cargado', e));
+  new GLTFLoader().load(MODEL_URL, onModelLoaded, undefined, e => { console.warn('[Airi] Modelo 3D no cargado', e); if (fallbackImg) fallbackImg.hidden = false; });
   (function loop(){
     requestAnimationFrame(loop);
     if (!renderer || !scene || !camera) return;
@@ -468,7 +267,6 @@ async function loadCatalog() {
   try {
     const r = await fetch('../assets/data/catalog.json');
     catalog = await r.json();
-    // Solo en el preview: fotos reales del proyecto + equipo documentado sin precio inventado.
     catalog.products.push(Y540);
   }
   catch (e) { console.warn('[Airi] No se pudo cargar el catálogo real', e); catalog = { products:[Y540], categories:[], brands:[], meta:{} }; }
@@ -526,16 +324,34 @@ function placeholderFor(cat) {
   const map = { laptops:'laptop', computadoras:'desktop', monitores:'monitor', perifericos:'peripherals', componentes:'components', redes:'network', accesorios:'accessories' };
   return '../assets/img/placeholders/' + (map[cat]||'laptop') + '.svg';
 }
+function storeApi() { return window.GALAX_STORE || null; }
+function chatImage(p) {
+  try {
+    const api = storeApi();
+    const sp = api && api.getProduct ? api.getProduct(p.code) : null;
+    if (sp && sp.images && sp.images.length) return sp.images[0];
+  } catch {}
+  return PHOTOS[p.code] || (p.imageKind==='foto' ? '../'+p.image : placeholderFor(p.category));
+}
+function chatFavState(code) {
+  try { const api = storeApi(); return api && api.isFavorite ? api.isFavorite(code) : false; } catch { return false; }
+}
 function productCard(p) {
-  const img = PHOTOS[p.code] || (p.imageKind==='foto' ? '../'+p.image : placeholderFor(p.category));
+  const img = chatImage(p);
   const specs = (p.specList||[]).slice(0,3).map(s=>s.label+': '+s.value).join(' · ');
   const price = p.price==null ? 'Precio a confirmar' : money(p.price);
   const stock = p.price==null ? 'disponibilidad a confirmar' : 'stock real '+p.stock;
-  return '<div class="pc-card"><img src="'+img+'" alt="" loading="lazy" onerror="this.src=\''+placeholderFor(p.category)+'\'"><div>'+
-    '<div class="pc-name">'+esc(p.name.split(' — ')[0])+'</div>'+
-    '<div class="pc-price">'+price+' · '+esc(p.code)+'</div>'+
-    '<div class="pc-meta">'+esc(p.categoryName||p.category)+' · '+stock+(p.brand?' · '+esc(p.brand):'')+'</div>'+
-    (specs?'<div class="pc-specs">'+esc(specs)+'</div>':'')+'</div></div>';
+  const fav = chatFavState(p.code);
+  return '<div class="airi-product" data-pcode="'+esc(p.code)+'"><img src="'+img+'" alt="" loading="lazy" onerror="this.onerror=null;this.src=\''+placeholderFor(p.category)+'\'"><div>'+
+    '<div class="airi-p-name">'+esc(p.name.split(' — ')[0])+'</div>'+
+    '<div class="airi-p-price">'+price+' · '+esc(p.code)+'</div>'+
+    '<div class="airi-p-meta">'+esc(p.categoryName||p.category)+' · '+stock+(p.brand?' · '+esc(p.brand):'')+'</div>'+
+    (specs?'<div class="airi-p-meta">'+esc(specs)+'</div>':'')+
+    '<div class="airi-p-actions">'+
+    '<button type="button" data-airi-view>Ver ficha</button>'+
+    '<button type="button" data-airi-add> Añadir</button>'+
+    '<button type="button" data-airi-fav class="'+(fav?'is-fav':'')+'">'+(fav?'Quitar':'Favorito')+'</button>'+
+    '</div></div></div>';
 }
 function esc(s) { return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function waUrl(msg) { return 'https://wa.me/51986260738?text=' + encodeURIComponent(msg); }
@@ -546,7 +362,7 @@ function answerFor(text) {
   if (topic(/y540|legion y540/)) return { text:'Esta es la foto real de la Lenovo Legion Y540 documentada en GALAX PC REPAIR. No publicamos precio ni existencias sin confirmación: consulta disponibilidad con el equipo por WhatsApp.', products:['PC-Y540'], links:[{text:'Consultar por WhatsApp',url:waUrl('Hola, consulto por la Lenovo Legion Y540.')}] };
   if (topic(/pavilion 15/)) return { text:'Esta es la laptop HP Pavilion 15 con foto real del proyecto. Precio y stock son los registrados en el catálogo; se validan al crear el pedido.', products:['PC-001'] };
   if (topic(/ideapad 3/)) return { text:'Esta es la laptop Lenovo IdeaPad 3 con foto real del proyecto. Precio y stock son los registrados en el catálogo; se validan al crear el pedido.', products:['PC-041'] };
-  if (topic(/^(hola|buenas|hey|que tal)/)) return { text:'¡Hola! Soy Airi, la asistente de GALAX PC REPAIR. Trabajo con el catálogo real: 209 equipos con precios y stock registrados. ¿Buscas una laptop, una computadora, componentes o necesitas servicio técnico?' };
+  if (topic(/^(hola|buenas|hey|que tal)/)) return { text:greetingText() };
   if (topic(/pago|yape|plin|tarjeta|transferencia|visa|mastercard/)) return { text:'En GALAX PC REPAIR puedes coordinar Yape, Plin y transferencia; el pedido queda pendiente hasta que el equipo confirme el pago. La tarjeta solo se habilita con una pasarela oficial y credenciales comerciales. Nunca compartas el número completo de tarjeta ni el CVV por chat.' };
   if (topic(/envio|provincia|lima|recojo|delivery/)) return { text:'Enviamos a todo el Perú. En Lima, el envío a domicilio configurado es S/ 12 y el recojo coordinado en el taller no tiene costo. Para otras regiones se cotiza según destino y courier. Coordinamos los detalles por WhatsApp.' };
   if (topic(/recibo|boleta|factura|sunat|comprobante/)) return { text:'Al confirmar un pedido puedes descargar un recibo PNG con los datos reales de la orden. Es un comprobante comercial interno: no sustituye una factura electrónica SUNAT. Si necesitas documento tributario, coordínalo con el equipo.' };
@@ -561,11 +377,10 @@ function answerFor(text) {
     if (list.length) return { text:'Estos equipos figuran con stock registrado en el catálogo. El stock se valida otra vez al crear el pedido.', products:list.map(p=>p.code) };
     return { text:'No encontré coincidencias con stock disponible para esa búsqueda. Puedo mostrarte otras categorías o derivarte por WhatsApp para consultar disponibilidad.' };
   }
-  if (topic(/whatsapp|contacto|telefono|direccion|horario/)) return { text:'La atención principal es por WhatsApp al +51 986 260 738. Coordinamos compras, recojo y servicio técnico por ese canal. No publicamos una dirección que no esté confirmada.', links:[{text:'Abrir WhatsApp',url:waUrl('Hola GALAX PC REPAIR, necesito ayuda con el catálogo.')}] };
-  if (topic(/camara|foto|imagen|reconocer/)) return { text:'Puedes adjuntar una imagen con el botón de imagen o cámara. El análisis visual todavía no está desplegado, así que no voy a adivinar qué equipo es ni dar un diagnóstico. Puedes enviar la foto por WhatsApp para revisión humana.', links:[{text:'Enviar foto por WhatsApp',url:waUrl('Hola, les envío una foto de un equipo para consultar.')}] };
+  if (topic(/whatsapp|contacto|telefono|direccion|horario/)) return { text:'La atención principal es por WhatsApp al +51 986 260 738 y el grupo oficial de la comunidad. Coordinamos compras, recojo y servicio técnico por ese canal. No publicamos una dirección que no esté confirmada.', links:[{text:'Abrir grupo de WhatsApp',url:WA_GROUP}] };
+  if (topic(/camara|foto|imagen|reconocer/)) return { text:'Puedes adjuntar una imagen con el botón de imagen o cámara. El análisis visual todavía no está desplegado, así que no voy a adivinar qué equipo es ni dar un diagnóstico. Puedes enviar la foto por WhatsApp para revisión humana.', links:[{text:'Enviar foto por WhatsApp',url:waUrl('Hola, les envío una foto para consultar.')}] };
 
   const q = parseQ(text);
-  // Continuidad: si es un seguimiento y no hay categoría nueva, conserva el contexto anterior.
   if (!q.category && context.category && /otro|mas|sigue|tambien|otras|distinto|ademas/.test(t)) q.category = context.category;
   if (!q.brand && context.brand && /otro|mas|sigue|tambien|otras/.test(t)) q.brand = context.brand;
   if (!q.max && context.max && /mas barato|menos de|otro|sigue/.test(t)) q.max = context.max;
@@ -586,21 +401,16 @@ function answerFor(text) {
 /* ==================================================================
    3) Interacción, voz, imágenes y render
    ================================================================== */
-/* Motor de voz: selección femenina natural + limpieza de texto para entonación */
 const DIGITOS_ES = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve'];
 function digitosEnPalabras(n) { return String(n).split('').map((d) => DIGITOS_ES[Number(d)] || d).join(' '); }
 function sanitizeTextForSpeech(raw) {
   let t = String(raw || '');
-  // Códigos de producto: PC-001 -> "código P C cero cero uno"
   t = t.replace(/\b([A-Za-z]{2,4})-(\d{1,5})\b/g, (_, letras, nums) =>
     'código ' + letras.toUpperCase().split('').join(' ') + ' ' + digitosEnPalabras(nums));
-  // Moneda: S/ -> "soles" (se conservan comas para las pausas)
   t = t.replace(/S\/\s*/g, 'soles ').replace(/s\/\s*/g, 'soles ');
-  // Emojis y símbolos que no deben leerse en voz alta
   t = t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, ' ');
   t = t.replace(/[#*_`~|<>«»]/g, ' ').replace(/—|–/g, ', ');
   t = t.replace(/código\s+código\s*/gi, 'código ').replace(/\s+([,;:])/g, '$1');
-  // Comas, puntos y signos de interrogación se conservan para la entonación
   t = t.replace(/\s{2,}/g, ' ').trim();
   return t;
 }
@@ -628,7 +438,6 @@ function pickVoice() {
 }
 function speak(text) {
   if (!('speechSynthesis' in window)) { note('La lectura en voz alta no está disponible en este navegador.'); return Promise.resolve(false); }
-  if (recordedPlaying && airiVoiceAudio) { airiVoiceAudio.pause(); recordedPlaying = false; }
   const clean = sanitizeTextForSpeech(text);
   return new Promise(resolve => {
     speechSynthesis.cancel();
@@ -666,7 +475,7 @@ async function sendMessage(text, image) {
   if (!text && !image) return;
   hideSuggest();
   const q = String(text||'').trim();
-  appendMsg('user', (image?'<img class="preview-img" src="'+image+'" alt="Imagen adjunta">':'') + esc(q||'Analiza esta imagen'), q);
+  appendMsg('user', (image?'<img class="airi-preview-img" src="'+image+'" alt="Imagen adjunta">':'') + esc(q||'Analiza esta imagen'), q);
   history.push({role:'user',text:q}); if (history.length>20) history.shift();
   const typing = showTyping();
   await new Promise(r=>setTimeout(r, 280));
@@ -695,30 +504,49 @@ function renderSuggest(raw) {
   }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||a.p.price-b.p.price).slice(0,4);
   if (!list.length) { hideSuggest(); return; }
   suggest.hidden=false;
-  suggest.innerHTML = '<div class="suggest-head">Coincidencias del catálogo real</div>' + list.map(x=>
+  suggest.innerHTML = '<div class="airi-suggest-head">Coincidencias del catálogo real</div>' + list.map(x=>
     '<button type="button" data-code="'+esc(x.p.code)+'"><span>'+esc(x.p.name.split(' — ')[0])+'</span><small>'+money(x.p.price)+' · '+esc(x.p.code)+'</small></button>').join('');
 }
 
-/* Eventos */
-document.getElementById('assistantBtn').addEventListener('click', () => {
-  const open = panel.classList.toggle('open');
-  panel.setAttribute('aria-hidden', String(!open));
-  if (open) { lastFocus=document.activeElement; init3D(); waveUntil=performance.now()+2800; setTimeout(()=>input.focus(),140); greetOnce(); }
-  else { stopCamera(); hideSuggest(); if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); }
+/* Apertura, cierre y limpieza de la conversación */
+function clearChat() {
+  body.innerHTML=''; history.length=0;
+  Object.assign(context,{category:null,brand:null,use:null,max:null,min:null});
+  greeted = false;
+}
+function openPanel() {
+  panel.classList.add('open'); panel.setAttribute('aria-hidden','false');
+  document.body.classList.add('airi-open');
+  if (airiFab) airiFab.setAttribute('aria-expanded','true');
+  init3D(); waveUntil = performance.now()+2800;
+  setTimeout(()=>input.focus(),140); greetOnce();
+}
+function closePanel() {
+  panel.classList.remove('open'); panel.setAttribute('aria-hidden','true');
+  document.body.classList.remove('airi-open');
+  if (airiFab) airiFab.setAttribute('aria-expanded','false');
+  stopCamera(); hideSuggest();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  clearChat();
+}
+airiFab.addEventListener('click', () => {
+  if (panel.classList.contains('open')) closePanel(); else { lastFocus=document.activeElement; openPanel(); }
 });
-document.getElementById('closeChat').addEventListener('click', ()=>{ panel.classList.remove('open'); panel.setAttribute('aria-hidden','true'); stopCamera(); hideSuggest(); });
-document.getElementById('clearBtn').addEventListener('click', ()=>{ body.innerHTML=''; history.length=0; Object.assign(context,{category:null,brand:null,use:null,max:null,min:null}); });
+document.getElementById('closeChat').addEventListener('click', closePanel);
+
+/* Puente para el storefront (GALAX_STORE) */
+window.GALAX_AIRI = {
+  open: openPanel,
+  close: closePanel,
+  ask: function(text){ openPanel(); setTimeout(function(){ sendMessage(text); }, 160); },
+  isOpen: function(){ return panel.classList.contains('open'); }
+};
+
 let greeted = false;
 function showGreeting() {
-  if (greeted) { playRecordedVoice(); return; }
-  greeted = true;
-  appendMsg('assistant', esc(GREETING), GREETING);
-  playRecordedVoice();
-  const bubble = document.createElement('div');
-  bubble.className = 'airi-msg assistant';
-  bubble.innerHTML = '<div style="font-size:.68rem;color:#a5f3fc;margin-bottom:5px"><i class="fa-solid fa-volume"></i> Voz original de Airi</div><audio controls preload="none" src="' + VOICE_URL + '" style="width:100%;max-width:320px"></audio>';
-  body.appendChild(bubble);
-  body.scrollTop = body.scrollHeight;
+  const g = greetingText();
+  appendMsg('assistant', esc(g), g);
+  if (voiceOut) speak(g);
 }
 function greetOnce() { if (greeted || history.length) return; setTimeout(showGreeting, 650); }
 greetBtn.addEventListener('click', showGreeting);
@@ -729,13 +557,13 @@ voiceBtn.addEventListener('click', ()=>{
   voiceBtn.title=voiceOut?'Silenciar voz':'Activar voz';
   voiceBtn.setAttribute('aria-label',voiceBtn.title);
   if (voiceOut) speak('Voz activada.');
-  else { if ('speechSynthesis' in window) speechSynthesis.cancel(); if (airiVoiceAudio) airiVoiceAudio.pause(); recordedPlaying=false; }
+  else if ('speechSynthesis' in window) speechSynthesis.cancel();
 });
 form.addEventListener('submit', e=>{ e.preventDefault(); sendMessage(input.value, pendingImage); input.value=''; });
 input.addEventListener('keydown', e=>{ if(e.key==='Enter'){e.preventDefault(); sendMessage(input.value,pendingImage); input.value='';} });
 input.addEventListener('input', ()=>{ renderSuggest(input.value); typingUntil=performance.now()+2200; });
 document.querySelectorAll('[data-query]').forEach(b=>b.addEventListener('click',()=>{
-  if(!panel.classList.contains('open')) document.getElementById('assistantBtn').click();
+  if(!panel.classList.contains('open')) openPanel();
   setTimeout(()=>sendMessage(b.dataset.query),120);
 }));
 document.addEventListener('click', e=>{
@@ -743,18 +571,39 @@ document.addEventListener('click', e=>{
   if (code) { hideSuggest(); sendMessage(code.dataset.code); return; }
   const sp = e.target.closest('[data-speak]');
   if (sp) { const m=sp.closest('.airi-msg'); if(m?.dataset.plain) speak(m.dataset.plain); return; }
+  const pcard = e.target.closest('.airi-product[data-pcode]');
+  if (pcard) {
+    const pcode = pcard.getAttribute('data-pcode');
+    const api = storeApi();
+    if (e.target.closest('[data-airi-view]')) { if (api && api.openProduct) api.openProduct(pcode); else note('La ficha del producto se abre en el catálogo de la tienda.'); return; }
+    if (e.target.closest('[data-airi-add]')) { if (api && api.addToCart) api.addToCart(pcode, 1); else note('El carrito se activa cuando termina de cargar la tienda.'); return; }
+    if (e.target.closest('[data-airi-fav]')) {
+      if (api && api.toggleFavorite) { api.toggleFavorite(pcode); refreshChatFavs(); }
+      return;
+    }
+  }
   if (suggest && !suggest.hidden && !e.target.closest('#suggest') && !e.target.closest('#chatInput')) hideSuggest();
 });
+function refreshChatFavs() {
+  document.querySelectorAll('.airi-product[data-pcode]').forEach(card=>{
+    const code = card.getAttribute('data-pcode');
+    const btn = card.querySelector('[data-airi-fav]');
+    if (!btn) return;
+    const on = chatFavState(code);
+    btn.classList.toggle('is-fav', on);
+    btn.textContent = on ? 'Quitar' : 'Favorito';
+  });
+}
 document.addEventListener('keydown', e=>{
   if (e.key!=='Escape') return;
-  if (!suggest.hidden) hideSuggest(); else if (panel.classList.contains('open')) document.getElementById('closeChat').click();
+  if (!suggest.hidden) hideSuggest(); else if (panel.classList.contains('open')) closePanel();
 });
 importBtn.addEventListener('click', ()=>imageInput.click());
 imageInput.addEventListener('change', ()=>{
   const f=imageInput.files?.[0]; if(!f) return;
   if(!/^image\/(jpeg|jpg|png|webp)$/i.test(f.type)){note('Formato no admitido. Usa JPG, PNG o WEBP.');return;}
   if(f.size>8*1024*1024){note('La imagen debe pesar menos de 8 MB.');return;}
-  const r=new FileReader(); r.onload=()=>{ pendingImage=r.result; appendMsg('user','<img class="preview-img" src="'+pendingImage+'" alt="Vista previa">','[imagen]'); }; r.readAsDataURL(f); imageInput.value='';
+  const r=new FileReader(); r.onload=()=>{ pendingImage=r.result; appendMsg('user','<img class="airi-preview-img" src="'+pendingImage+'" alt="Vista previa">','[imagen]'); }; r.readAsDataURL(f); imageInput.value='';
 });
 function stopCamera(){ if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;} }
 cameraBtn.addEventListener('click', async()=>{
@@ -767,7 +616,7 @@ cameraBtn.addEventListener('click', async()=>{
     const cap=document.createElement('button'); cap.type='button'; cap.textContent='Capturar'; cap.style.cssText='border:1px solid rgba(34,211,238,.4);border-radius:999px;padding:4px 10px;color:#a5f3fc;background:transparent;cursor:pointer';
     const can=document.createElement('button'); can.type='button'; can.textContent='Cancelar'; can.style.cssText='border:1px solid rgba(148,163,184,.3);border-radius:999px;padding:4px 10px;color:#94a8c4;background:transparent;cursor:pointer';
     bar.append(cap,can); wrap.appendChild(bar); body.appendChild(wrap); v.srcObject=cameraStream;
-    cap.onclick=()=>{ const c=document.createElement('canvas'); c.width=v.videoWidth||640;c.height=v.videoHeight||480;c.getContext('2d').drawImage(v,0,0,c.width,c.height); pendingImage=c.toDataURL('image/jpeg',.82); wrap.remove(); stopCamera(); appendMsg('user','<img class="preview-img" src="'+pendingImage+'" alt="Foto capturada">','[foto]'); };
+    cap.onclick=()=>{ const c=document.createElement('canvas'); c.width=v.videoWidth||640;c.height=v.videoHeight||480;c.getContext('2d').drawImage(v,0,0,c.width,c.height); pendingImage=c.toDataURL('image/jpeg',.82); wrap.remove(); stopCamera(); appendMsg('user','<img class="airi-preview-img" src="'+pendingImage+'" alt="Foto capturada">','[foto]'); };
     can.onclick=()=>{wrap.remove();stopCamera();};
   } catch(e){ note('No se pudo acceder a la cámara: '+(e?.message||'permiso denegado')); }
 });
@@ -782,91 +631,7 @@ else {
   micBtn.addEventListener('click',()=>{try{recording?recognition.stop():recognition.start();}catch(e){note('No se pudo iniciar el micrófono.');}});
 }
 
-/* ==================================================================
-   4) Barra de acciones: favoritos, comentarios, galería y video
-   (sin estrella; el botón de video solo se crea si hay video real)
-   ================================================================== */
-const MEDIA = {
-  'PC-001':{ images:['producto/Laptop/Laptop-HP-Pavilion-15/Laptop-HP-Pavilion-15.png','../assets/img/optimized/laptop-hp.jpg','../assets/img/productos/LAP-001.png'], video:null },
-  'PC-041':{ images:['producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3.png','../assets/img/optimized/laptop-lenovo.jpg','../assets/img/productos/LAP-002.png'], video:null },
-  'PC-Y540':{ images:['producto/Laptop/Lenovo Legion Y540/Lenovo Legion Y540.webp'], video:null },
-  'GAMING-PC':{ images:[], video:null },
-  'MON-SAMSUNG':{
-    images:['../assets/img/optimized/monitor-samsung.jpg','producto/Monitores/Monitor Samsung 24 Full HD 75Hz/Monitor Samsung 24 Full HD 75Hz_parte 01.jpg','producto/Monitores/Monitor Samsung 24 Full HD 75Hz/Monitor Samsung 24 Full HD 75Hz_parte 02.jpg'],
-    video:'producto/Monitores/Monitor Samsung 24 Full HD 75Hz/Monitor Samsung 24 Full HD_video.mp4'
-  }
-};
-const FAV_KEY='galax_preview_favorites', REV_KEY='galax_preview_reviews';
-function readStore(k,f){try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}}
-function writeStore(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-const favorites=new Set(readStore(FAV_KEY,[]));
-const reviews=readStore(REV_KEY,{});
-const modal=document.getElementById('mediaModal'), modalTitle=document.getElementById('mediaTitle'), modalContent=document.getElementById('mediaContent');
-function openModal(title,html){modalTitle.textContent=title;modalContent.innerHTML=html;modal.classList.add('open');}
-function closeModal(){modal.classList.remove('open');modalContent.innerHTML='';}
-document.getElementById('mediaClose').addEventListener('click',closeModal);
-modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeModal();});
-
-function buildActions(){
-  document.querySelectorAll('.product-card[data-code]').forEach(card=>{
-    const code=card.dataset.code, name=card.dataset.name||code, host=card.querySelector('[data-actions]');
-    if(!host) return;
-    const media=MEDIA[code]||{images:[],video:null};
-    const isFav=favorites.has(code);
-    let html='<button type="button" class="fav'+(isFav?' is-active':'')+'" data-act="fav" aria-label="Añadir a favoritos" aria-pressed="'+isFav+'"><i class="'+(isFav?'fa-solid':'fa-regular')+' fa-heart"></i></button>'+
-      '<button type="button" data-act="comments" aria-label="Ver comentarios"><i class="fa-regular fa-comment"></i></button>'+
-      '<button type="button" data-act="gallery" aria-label="Ver galería"><i class="fa-solid fa-camera"></i><span class="count">'+media.images.length+'</span></button>';
-    if(media.video) html+='<button type="button" class="video" data-act="video" aria-label="Ver video"><i class="fa-solid fa-play"></i> Ver video</button>';
-    host.innerHTML=html;
-    host.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
-      const act=btn.dataset.act;
-      if(act==='fav'){
-        if(favorites.has(code)) favorites.delete(code); else favorites.add(code);
-        writeStore(FAV_KEY,[...favorites]);
-        const on=favorites.has(code);
-        btn.classList.toggle('is-active',on);
-        btn.setAttribute('aria-pressed',String(on));
-        btn.setAttribute('aria-label',on?'Quitar de favoritos':'Añadir a favoritos');
-        btn.innerHTML='<i class="'+(on?'fa-solid':'fa-regular')+' fa-heart"></i>';
-      } else if(act==='comments') openComments(code,name);
-      else if(act==='gallery') openGallery(name,media.images);
-      else if(act==='video') openVideo(name,media.video);
-    }));
-  });
-}
-function openComments(code,name){
-  const list=reviews[code]||[];
-  const html='<div id="reviewList">'+(list.length?list.map(r=>'<div class="review"><b>'+esc(r.author)+'</b> · '+esc(r.rating)+'/5<small>'+esc(r.text)+' · '+esc(r.date)+'</small></div>').join(''):'<p style="color:var(--muted);font-size:.75rem">Aún no hay comentarios. Sé el primero en opinar.</p>')+'</div>'+
-    '<form class="review-form" id="reviewForm"><input id="rvAuthor" placeholder="Tu nombre" required maxlength="60"><input id="rvRating" type="number" min="1" max="5" value="5" aria-label="Calificación"><textarea id="rvText" placeholder="Escribe tu comentario" required maxlength="400" rows="2"></textarea><button type="submit">Publicar</button></form>';
-  openModal('Comentarios · '+name,html);
-  document.getElementById('reviewForm').addEventListener('submit',e=>{
-    e.preventDefault();
-    const author=document.getElementById('rvAuthor').value.trim(), text=document.getElementById('rvText').value.trim(), rating=document.getElementById('rvRating').value;
-    if(!author||!text) return;
-    reviews[code]=[{author,text,rating,date:new Date().toLocaleDateString('es-PE')},...(reviews[code]||[])].slice(0,20);
-    writeStore(REV_KEY,reviews);
-    openComments(code,name);
-  });
-}
-function openGallery(name,images){
-  if(!images.length){openModal(name,'<p style="color:var(--muted);font-size:.75rem">No hay imágenes adicionales registradas.</p>');return;}
-  openModal('Galería · '+name+' ('+images.length+')','<div class="media-gallery">'+images.map(src=>'<img src="'+esc(src)+'" alt="'+esc(name)+'" loading="lazy">').join('')+'</div>');
-}
-function openVideo(name,src){
-  openModal('Video · '+name,'<video class="media-video" controls autoplay playsinline><source src="'+esc(src)+'" type="video/mp4">Tu navegador no puede reproducir este video.</video>');
-}
-buildActions();
-
-loadCatalog().then(()=>{ if(!history.length) note('Listo. Soy Airi y solo uso el catálogo real de GALAX PC REPAIR. Elige un acceso rápido o escríbeme.'); });
+loadCatalog();
 </script>
-
-<div class="media-modal" id="mediaModal" role="dialog" aria-modal="true" aria-label="Detalle del producto">
-  <div class="media-card">
-    <button type="button" class="media-close" id="mediaClose" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
-    <h3 id="mediaTitle"></h3>
-    <div id="mediaContent"></div>
-  </div>
-</div>
 </body>
 </html>

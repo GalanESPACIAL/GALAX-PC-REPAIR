@@ -39,7 +39,8 @@
     if (!configured()) return null;
     if (client) return client;
     if (!loadingPromise) {
-      loadingPromise = loadScript('assets/vendor/supabase.js')
+      const vendorPath = /\/docs\//i.test(location.pathname) ? '../assets/vendor/supabase.js' : 'assets/vendor/supabase.js';
+      loadingPromise = loadScript(vendorPath)
         .then(() => {
           client = window.supabase.createClient(conf.url.replace(/\/$/, ''), conf.anonKey, {
             auth: {
