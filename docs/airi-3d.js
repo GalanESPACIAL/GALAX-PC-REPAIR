@@ -155,6 +155,8 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
               depthWrite: true
             });
             material.name = source.name || '';
+            // Cabello: doble cara para que no se vean huecos/oscuros en la linea del cabello.
+            if (/cabello|hair/i.test(material.name)) material.side = THREE.DoubleSide;
             return material;
           };
 
@@ -234,8 +236,8 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     const ua = bones.upperarm_l;
     const la = bones.lowerarm_l;
     const ha = bones.hand_l;
-    if (ua) ua.rotateZ(2.0 * env);
-    if (la) la.rotateX(-1.8 * env);
+    if (ua) ua.rotateY(-2.2 * env);
+    if (la) la.rotateX(1.2 * env);
     if (ha) ha.rotateZ(wave * 0.5);
   }
 
