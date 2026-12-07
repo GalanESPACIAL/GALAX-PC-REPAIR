@@ -14,7 +14,7 @@ window.GALAX_CONFIG = {
   locale: 'es-PE',
   supabase: {
     url: 'https://jrowxzeazlehlcuewemb.supabase.co',
-    anonKey: ''       // Pega aquí la clave anon pública (sb_publishable_... o JWT anon). Nunca la service_role.
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impyb3d4emVhemxlaGxjdWV3ZW1iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ4NDE3MzEsImV4cCI6MjEwMDQxNzczMX0.RJo0GWJ-250eD0oDTKpVrnIIO7vOzZf-awhFTMu-VR0'       // Pega aquí la clave anon pública (sb_publishable_... o JWT anon). Nunca la service_role.
   },
   functions: {
     aiChat: 'ai-chat',

@@ -1,0 +1,62 @@
+name: Verificar publicación
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Comprobar archivos clave
+        run: |
+          set -e
+          for f in docs/galax_preview.html docs/galax_store.js assets/js/config.js index.html .nojekyll; do
+            test -f "$f" || { echo "Falta $f"; exit 1; }
+          done
+
+      - name: Sin referencias a localhost:8000 en el sitio publicado
+        run: |
+          set -e
+          if grep -RInE 'localhost:8000|127\.0\.0\.1:8000' docs assets/js assets/css assets/data index.html; then
+            echo "Hay referencias a localhost:8000"
+            exit 1
+          fi
+
+      - name: Sin credenciales privadas
+        run: |
+          set -e
+          if grep -RInE 'sbp_[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' docs assets/js .github; then
+            echo "Posible credencial privada versionada"
+            exit 1
+          fi
+
+      - name: Validar JSON del catálogo y contenido
+        run: |
+          set -e
+          for f in assets/data/catalog.json assets/data/content.json assets/data/festive.json assets/data/producto_media.json; do
+            node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$f"
+          done
+
+      - name: Clave anon pública configurada
+        run: |
+          set -e
+          if ! grep -qE "anonKey: '(eyJ|sb_publishable_)" assets/js/config.js; then
+            echo "Falta la clave anon pública en assets/js/config.js"
+            exit 1
+          fi
+
+      - name: Sitio publicado responde
+        run: |
+          set -e
+          code=$(curl -s -o /dev/null -w '%{http_code}' --retry 6 --retry-delay 5 'https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html')
+          echo "HTTP $code"
+          test "$code" = "200"
