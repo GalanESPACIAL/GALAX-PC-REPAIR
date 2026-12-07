@@ -62,6 +62,7 @@
             },
             global: { headers: { 'x-client-info': 'galax-pc-repair-web' } }
           });
+          queueMicrotask(() => { startPresence(); });
           return client;
         })
         .catch((error) => {
@@ -70,6 +71,40 @@
         });
     }
     return loadingPromise;
+  }
+
+  /* Presencia en tiempo real (panel admin): canal compartido con la APK.
+     Solo publica id de usuario (si hay sesion), un anonimo local y la hora.
+     Nunca credenciales. Si Realtime no responde, la web sigue normal. */
+  let presenceChannel = null;
+  async function startPresence() {
+    try {
+      if (!client || presenceChannel || typeof client.channel !== 'function') return;
+      let anonId = 'anon';
+      try {
+        anonId = localStorage.getItem('galax_client_id');
+        if (!anonId) {
+          anonId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+          localStorage.setItem('galax_client_id', anonId);
+        }
+      } catch (e) { /* almacenamiento no disponible */ }
+      const trackNow = async () => {
+        try {
+          const { data } = await client.auth.getUser();
+          const u = data && data.user ? data.user : null;
+          const meta = (u && u.user_metadata) || {};
+          await presenceChannel.track({
+            user_id: u ? u.id : null,
+            anon_id: anonId,
+            nombre: u ? (meta.nombre_completo || meta.nombre || null) : null,
+            at: Date.now()
+          });
+        } catch (e) { /* presencia opcional */ }
+      };
+      presenceChannel = client.channel('galax-presence-v1');
+      presenceChannel.subscribe((status) => { if (status === 'SUBSCRIBED') trackNow(); });
+      setInterval(() => { if (presenceChannel && presenceChannel.state === 'joined') trackNow(); }, 60000);
+    } catch (e) { /* presencia opcional */ }
   }
 
   async function maybe() {
@@ -178,7 +213,7 @@
     if (!c) return null;
     const u = await user();
     if (!u) return null;
-    const { data, error } = await c.from('profiles').select('id,nombre_completo,nombre,apellidos,telefono,direccion,avatar,role,created_at').eq('id', u.id).maybeSingle();
+    const { data, error } = await c.from('profiles').select('id,email,nombre_completo,nombre,apellidos,telefono,direccion,avatar,role,created_at').eq('id', u.id).maybeSingle();
     if (error) throw error;
     // role proviene del servidor; nunca se escribe desde el cliente.
     return data ? Object.assign({ email: u.email, email_confirmed_at: u.email_confirmed_at || null }, data, { role: data.role || 'customer' }) : null;
@@ -192,6 +227,7 @@
     const nombreCompleto = String(patch.nombreCompleto || patch.name || [patch.nombre, patch.apellidos].filter(Boolean).join(' ') || '').trim();
     const payload = {
       id: u.id,
+      email: u.email || null,
       nombre_completo: nombreCompleto || (u.email ? u.email.split('@')[0] : 'Cliente'),
       nombre: patch.nombre != null ? patch.nombre : null,
       apellidos: patch.apellidos != null ? patch.apellidos : null,
@@ -208,7 +244,7 @@
     // Acepta tanto claves normalizadas (code/name/price) como columnas legadas (codigo/nombre/precio_venta).
     const specsRaw = row.specs != null ? row.specs : (row.especificaciones != null ? safeSpecs(row.especificaciones) : {});
     const specs = specsRaw && typeof specsRaw === 'object' ? specsRaw : {};
-    const specList = row.specList && Array.isArray(row.specList) ? row.specList : Object.entries(specs).map(([label, value]) => ({ label, value: String(value) }));
+    const specList = row.specList && Array.isArray(row.specList) ? row.specList : Object.entries(specs).filter(([label]) => !label.startsWith('_')).map(([label, value]) => ({ label, value: String(value) }));
     const code = row.code != null ? row.code : row.codigo;
     const name = row.name != null ? row.name : row.nombre;
     const brand = row.brand != null ? row.brand : row.marca;

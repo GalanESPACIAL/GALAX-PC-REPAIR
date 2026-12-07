@@ -312,6 +312,7 @@
     p.images = images.length ? images : [fixPath('../assets/img/placeholders/' + (p.category === 'computadoras' ? 'desktop' : p.category === 'monitores' ? 'monitor' : 'laptop') + '.svg')];
     p.image = p.images[0];
     p.video = fixPath(extra && extra.video ? extra.video : (p.video || ''));
+    if (!p.video && p.specs && typeof p.specs === 'object' && p.specs._video_url) p.video = fixPath(p.specs._video_url);
     p.price = p.price == null ? null : (Number(p.price) || 0);
     p.compareAt = p.compareAt != null && p.price != null && Number(p.compareAt) > p.price ? Number(p.compareAt) : null;
     p.stock = p.stock == null ? null : (Number(p.stock) || 0);
@@ -320,7 +321,7 @@
     p.available = p.stock > 0 && p.published;
     p.specList = Array.isArray(p.specList) ? p.specList.filter((s) => s && s.label && s.value) : [];
     if (!p.specList.length && p.specs && typeof p.specs === 'object') {
-      p.specList = Object.keys(p.specs).filter((k) => p.specs[k]).map((k) => ({ label: k, value: String(p.specs[k]) }));
+      p.specList = Object.keys(p.specs).filter((k) => p.specs[k] && !k.startsWith('_')).map((k) => ({ label: k, value: String(p.specs[k]) }));
     }
     p.searchBlob = normalize([p.name, p.brand, p.model, p.code, p.description, p.specText, p.categoryName, p.specList.map((s) => s.label + ' ' + s.value).join(' ')].join(' '));
     return p;
