@@ -41,10 +41,11 @@ supabase/
 Edita `assets/js/config.js`:
 
 ```js
-export const CONFIG = {
+window.GALAX_CONFIG = {
+  siteUrl: 'https://galanespacial.github.io/GALAX-PC-REPAIR/',
   supabase: {
     url: 'https://TU-PROYECTO.supabase.co',
-    anonKey: 'TU_ANON_KEY'
+    anonKey: 'TU_ANON_KEY' // clave pública (publishable/anon); nunca service_role
   },
   culqi: {
     publicKey: 'pk_test_...' // o pk_live_... cuando esté listo
@@ -66,9 +67,9 @@ En el SQL Editor de Supabase, en orden:
 ### 3.4 Auth
 
 1. Authentication → Providers → Email: habilitar
-2. Redirect URLs:
-   - `https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html`
-   - `http://127.0.0.1:8000/docs/galax_preview.html` (local)
+2. Redirect URLs (Authentication → URL Configuration):
+   - `https://galanespacial.github.io/GALAX-PC-REPAIR/cuenta.html*`
+   - `https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html*`
 3. Confirmación de correo: opcional
 
 ### 3.5 Rol admin
@@ -112,18 +113,14 @@ Ver `docs/AIRI.md` para detalles. Resumen:
 - Chat: catálogo real (`assets/data/catalog.json`) + Edge Function `ai-chat` (Gemma)
 - Cámara/imagen: `getUserMedia` + Edge Function `visual-search`
 
-## 6. Desarrollo local
+## 6. URL oficial
 
-```bash
-# Servidor estático (Python)
-python -m http.server 8000
+La única URL pública del storefront es:
 
-# O Node
-npx serve .
+`https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html`
 
-# Abrir
-http://127.0.0.1:8000/docs/galax_preview.html
-```
+No se mantienen URLs alternativas ni rutas de desarrollo en la documentación
+del proyecto.
 
 ## 7. Tests
 
@@ -140,16 +137,19 @@ node tests/airi.spec.js
 node tests/airi3d.spec.js
 ```
 
-URL por defecto: `http://127.0.0.1:8000/docs/galax_preview.html`
-Override: `GALAX_TEST_URL=http://... node tests/...`
+URL por defecto: `https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html`
+Override: `GALAX_TEST_URL=https://... node tests/...`
 
 ## 8. Despliegue (GitHub Pages)
 
-1. Push a `main`
-2. GitHub → Settings → Pages → Source: `main` / `docs`
+1. Push a `main`.
+2. GitHub → Settings → Pages → Source: `Deploy from a branch` → `main` / `/ (root)`.
 3. URL: `https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html`
 
-**Importante**: el modelo 3D (`sanara_listo.glb`, 1.47 MB) está en `.gitignore` excepción para que despliegue.
+**Importante**: el archivo `.nojekyll` en la raíz evita que Jekyll procese el
+sitio y garantiza que `docs/`, `assets/` y los archivos con espacios se sirvan
+tal cual. El modelo 3D (`sanara_listo.glb`, 1.47 MB) está excluido de
+`.gitignore` mediante una excepción para que se publique.
 
 ## 9. Variables de entorno (servidor)
 

@@ -114,7 +114,7 @@ Se usan las clases existentes del design system GALAX: `card`, `card-header`, `c
 
 ## 8. Verificación ejecutada (2026-11-20)
 
-Con el servidor de pruebas `php -S 127.0.0.1:8000` y cuentas temporales `qa.*`:
+Con el servidor PHP de pruebas y cuentas temporales `qa.*`:
 
 - El cliente creó una solicitud desde `shop/repair_request.php` → HTTP 302 a `modules/repairs/view.php?id=19`.
 - El personal actualizó diagnóstico/presupuesto (S/ 180.00) y envió el presupuesto (`presupuesto_enviado`) con CSRF y permiso `reparaciones`.

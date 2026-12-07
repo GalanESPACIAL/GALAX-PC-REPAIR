@@ -34,8 +34,8 @@
   --gx-shadow: 0 22px 60px rgba(0, 0, 0, .42);
   --gx-glow: 0 0 0 1px rgba(20, 126, 212, .16), 0 18px 50px rgba(8, 20, 40, .55);
   --gx-max: 1280px;
-  --gx-font: "Segoe UI Variable", "Segoe UI", Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --gx-display: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --gx-font: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --gx-display: "Sora", "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
   --header-h: 74px;
 }
 
@@ -739,6 +739,7 @@ legend { padding: 0; }
 
 /* ---------- Modales y notificaciones ---------- */
 .modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; }
+.modal .backdrop { z-index: 1; }
 .modal-card { position: relative; z-index: 2; width: min(560px, 100%); max-height: 90vh; overflow-y: auto; border: 1px solid var(--gx-line-strong); border-radius: 16px; background: #0a1322; box-shadow: 0 30px 90px rgba(0, 0, 0, .6); padding: 22px; }
 .modal-card h2 { font-size: 1.2rem; margin-bottom: 6px; }
 .modal-card p { color: var(--gx-muted); font-size: .82rem; }

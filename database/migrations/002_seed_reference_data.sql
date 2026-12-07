@@ -65,7 +65,7 @@ SELECT r.id, p.id FROM roles r JOIN permisos p
 
 -- Configuración comercial adicional (sin secretos)
 INSERT INTO `configuracion` (clave, valor, descripcion) VALUES
-('site_url','http://localhost/galax_pc_repair','URL pública de la tienda'),
+('site_url','https://galanespacial.github.io/GALAX-PC-REPAIR/','URL pública de la tienda'),
 ('envio_costo','12.00','Costo de envío a domicilio en PEN'),
 ('descuento_promocional','0','Descuento global temporal en porcentaje'),
 ('chat_historial_dias','30','Días de conservación del historial del chat'),

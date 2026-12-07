@@ -1,7 +1,7 @@
 {
   "meta": {
     "generatedAt": "2026-11-26T14:19:25.502Z",
-    "source": "docs/inventario_categoria1.sql + database/supabase/002_seed_postgres.sql",
+    "source": "inventario verificado GALAX PC REPAIR",
     "productCount": 209,
     "inventoryCount": 200,
     "seedCount": 12,

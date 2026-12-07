@@ -7,57 +7,36 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../../docs/vendor/loaders/GLTFLoader.js';
 
-const MODEL_URL = new URL('../../docs/Cuerpo_SANARA%20IA/sanara_listo.glb', import.meta.url).href;
-const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const bones = {}, basePose = {};
-let panel, stage, fallback, renderer, scene, camera, clock, model3d = null;
-let started = false, waveUntil = 0, waveAmount = 0, waveUp = 1.12, waveLow = -0.45, speakingUntil = 0, typingUntil = 0;
+const MODEL_URL = new URL('../../docs/Cuerpo_SANARA%20IA/sanara_listo.glb?v=20261207a', import.meta.url).href;
+const bones = {};
+let panel, stage, fallback, renderer, scene, camera, clock, model3d = null, mixer = null;
+let started = false, waveUntil = 0, speakingUntil = 0, typingUntil = 0;
+let morphDict = null, morphInf = null, blink = { active: false, start: 0, dur: 0.14 }, nextBlinkAt = 0;
 let rafId = null;
 
-const AXIS_X = new THREE.Vector3(1, 0, 0);
-const AXIS_Y = new THREE.Vector3(0, 1, 0);
-const AXIS_Z = new THREE.Vector3(0, 0, 1);
-const _parentQ = new THREE.Quaternion(), _invParent = new THREE.Quaternion();
-const _axisQ = new THREE.Quaternion(), _deltaQ = new THREE.Quaternion();
-
-function rotateWorld(bone, axis, angle) {
-  if (!bone || !angle) return;
-  bone.parent.getWorldQuaternion(_parentQ);
-  _axisQ.setFromAxisAngle(axis, angle);
-  _invParent.copy(_parentQ).invert();
-  _deltaQ.copy(_invParent).multiply(_axisQ).multiply(_parentQ);
-  bone.quaternion.premultiply(_deltaQ);
-}
-function applyWorldQuat(bone, worldQ) {
-  if (!bone) return;
-  bone.parent.getWorldQuaternion(_parentQ);
-  _invParent.copy(_parentQ).invert();
-  _deltaQ.copy(_invParent).multiply(worldQ).multiply(_parentQ);
-  bone.quaternion.premultiply(_deltaQ);
-  bone.updateWorldMatrix(false, true);
-}
-function lowerArms() {
-  model3d.updateMatrixWorld(true);
-  for (const side of ['l', 'r']) {
-    const up = bones['upperarm_' + side], low = bones['lowerarm_' + side];
-    if (!up || !low) continue;
-    const sPos = new THREE.Vector3(), ePos = new THREE.Vector3();
-    up.getWorldPosition(sPos); low.getWorldPosition(ePos);
-    const dir = ePos.sub(sPos).normalize(), sign = sPos.x < 0 ? -1 : 1;
-    applyWorldQuat(up, new THREE.Quaternion().setFromUnitVectors(dir, new THREE.Vector3(sign * 0.22, -1, 0.05).normalize()));
-    applyWorldQuat(low, new THREE.Quaternion().setFromAxisAngle(AXIS_X, -0.22));
-  }
-  model3d.updateMatrixWorld(true);
-}
 function frameModel() {
-  const head = bones.head, headPos = new THREE.Vector3();
-  if (head) head.getWorldPosition(headPos);
-  const leafPos = headPos.clone();
-  if (bones.head_leaf) bones.head_leaf.getWorldPosition(leafPos);
-  const y = Math.max(headPos.y, leafPos.y) + 0.43;
+  if (!renderer || !camera || !stage) return;
+  const box = new THREE.Box3();
+  model3d.traverse((o) => {
+    if (o.isMesh && o.geometry) {
+      o.geometry.computeBoundingBox();
+      box.union(o.geometry.boundingBox.clone());
+    }
+  });
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
   camera.fov = 18;
-  camera.position.set(headPos.x || 0, y, 2.85);
-  camera.lookAt(headPos.x || 0, y, 0);
+  const topY = box.max.y + 0.10;
+  const bottomY = center.y - size.y * 0.30;
+  const visibleHeight = Math.max(0.35, topY - bottomY);
+  const visibleWidth = Math.max(0.35, size.x * 1.2);
+  const aspect = Math.max(0.2, camera.aspect || 1);
+  const halfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
+  const distH = (visibleHeight * 0.5) / Math.tan(halfFov);
+  const distW = (visibleWidth * 0.5) / (Math.tan(halfFov) * aspect);
+  const dist = Math.max(distH, distW) * 1.03;
+  camera.position.set(center.x, (topY + bottomY) * 0.5, center.z + dist);
+  camera.lookAt(center.x, (topY + bottomY) * 0.5, center.z);
   camera.updateProjectionMatrix();
 }
 function fit() {
@@ -74,26 +53,33 @@ function onModelLoaded(gltf) {
     if (o.isBone) bones[o.name] = o;
     if (o.isMesh) {
       o.frustumCulled = false;
+      if (o.isSkinnedMesh) { morphDict = o.morphTargetDictionary || null; morphInf = o.morphTargetInfluences || null; }
       const src = Array.isArray(o.material) ? o.material[0] : o.material;
-      const tex = src && (src.emissiveMap || src.map);
+      // El GLB actual ya trae baseColorTexture PBR: se usa solo como mapa
+      // difuso, sin duplicarlo en emisión (eso lavaba el sombreado).
+      const tex = src && (src.map || src.emissiveMap);
       if (tex) { tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); }
       o.material = new THREE.MeshStandardMaterial({
         map: tex || null, color: 0xffffff,
-        emissive: new THREE.Color(0xffffff), emissiveMap: tex || null, emissiveIntensity: 0.22,
-        metalness: 0.05, roughness: 0.55, side: THREE.DoubleSide
+        metalness: src && typeof src.metalness === 'number' ? src.metalness : 0.05,
+        roughness: src && typeof src.roughness === 'number' ? src.roughness : 0.55,
+        side: THREE.DoubleSide
       });
     }
   });
   model3d.updateMatrixWorld(true);
-  lowerArms();
-  for (const name of ['upperarm_l', 'lowerarm_l', 'hand_l', 'upperarm_r', 'lowerarm_r', 'hand_r', 'head', 'spine_02', 'spine_03']) {
-    if (bones[name]) basePose[name] = bones[name].quaternion.clone();
+  // Reproducción exclusiva de la animación original Levitate_Idle.
+  mixer = new THREE.AnimationMixer(model3d);
+  if (gltf.animations && gltf.animations.length) {
+    mixer.clipAction(gltf.animations[0]).play();
+    mixer.update(0);
   }
   frameModel();
   if (fallback) fallback.style.display = 'none';
   if (stage && window.ResizeObserver) new ResizeObserver(fit).observe(stage);
   fit();
   waveUntil = performance.now() + 3000;
+  window.__AIRI_DEBUG = { bones, model: model3d, mixer };
   window.__AIRI_3D_READY = true;
 }
 function init() {
@@ -108,14 +94,14 @@ function init() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.1;
   const canvasHost = stage.querySelector('.sanara-canvas') || stage;
   canvasHost.appendChild(renderer.domElement);
   scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xd7ecff, 0x1a1238, 1.55));
-  const key = new THREE.DirectionalLight(0xffffff, 1.9); key.position.set(1.4, 2.7, 2.4); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x8b5cf6, 2.1); rim.position.set(1.2, 2.2, -1.8); scene.add(rim);
-  const face = new THREE.DirectionalLight(0xfff1e2, 1.2); face.position.set(0.5, 2.8, 3.2); scene.add(face);
+  const key = new THREE.DirectionalLight(0xfff5eb, 1.8); key.position.set(2.2, 4.0, -3.2); scene.add(key);
+  const fill = new THREE.HemisphereLight(0xdde8ff, 0x2a2d3d, 0.9); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0x00e5ff, 1.4); rim.position.set(-1.6, 2.8, 3.2); scene.add(rim);
+  const front = new THREE.DirectionalLight(0xffffff, 0.9); front.position.set(0, 2.2, -2.6); scene.add(front);
   camera = new THREE.PerspectiveCamera(18, 1, 0.01, 40);
   clock = new THREE.Clock();
   fit();
@@ -123,21 +109,39 @@ function init() {
   (function loop() {
     rafId = requestAnimationFrame(loop);
     if (!renderer || !scene || !camera) return;
-    const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime, now = performance.now();
+    const dt = Math.min(clock.getDelta(), 0.05), now = performance.now();
     if (model3d) {
-      for (const name in basePose) bones[name].quaternion.copy(basePose[name]);
-      const m = reduced ? 0.25 : 1;
-      rotateWorld(bones.head, AXIS_Y, Math.sin(t * 0.65) * 0.10 * m + (now < typingUntil ? 0.08 : 0));
-      rotateWorld(bones.head, AXIS_X, Math.sin(t * 0.9) * 0.03 * m + (now < speakingUntil ? 0.05 : 0));
-      rotateWorld(bones.spine_02, AXIS_Y, Math.sin(t * 0.45) * 0.024 * m);
-      rotateWorld(bones.spine_03, AXIS_Y, Math.sin(t * 0.55) * 0.014 * m);
-      const target = now < waveUntil ? 1 : 0;
-      waveAmount += (target - waveAmount) * Math.min(1, dt * 7);
-      if (waveAmount > 0.002) {
-        const swing = Math.sin(t * 8.5) * 0.16;
-        rotateWorld(bones.upperarm_l, AXIS_Z, (waveUp + swing * 0.6) * waveAmount);
-        rotateWorld(bones.lowerarm_l, AXIS_Z, (waveLow + swing * 1.2) * waveAmount);
-        rotateWorld(bones.hand_l, AXIS_Z, Math.sin(t * 8.5 + 0.5) * 0.18 * waveAmount);
+      // Única fuente de movimiento del esqueleto: Levitate_Idle original.
+      if (mixer) mixer.update(dt);
+      // Morphs: parpadeo automatico, boca (solo TTS) y sonrisa expresiva.
+      if (morphDict && morphInf) {
+        const idxBlink = morphDict.blink;
+        const idxMouth = morphDict.mouthOpen;
+        const idxSmile = morphDict.smile;
+        const inf = morphInf;
+        if (idxBlink !== undefined) {
+          if (now < nextBlinkAt) {
+            if (blink.active) {
+              const bt = Math.min(1, (now - blink.start) / blink.dur);
+              inf[idxBlink] = bt >= 1 ? 0 : 1 - bt * bt;
+              if (bt >= 1) blink.active = false;
+            }
+          } else {
+            blink.active = true;
+            blink.start = now;
+            blink.dur = 120 + Math.random() * 80;
+            nextBlinkAt = now + 3000 + Math.random() * 2000;
+            inf[idxBlink] = 1;
+          }
+        }
+        if (idxMouth !== undefined) {
+          const mouthTarget = now < speakingUntil ? 1 : 0;
+          inf[idxMouth] += (mouthTarget - inf[idxMouth]) * Math.min(1, dt * 14);
+        }
+        if (idxSmile !== undefined) {
+          const smileTarget = now < waveUntil ? 0.45 : 0.2;
+          inf[idxSmile] += (smileTarget - inf[idxSmile]) * Math.min(1, dt * 6);
+        }
       }
     }
     if (panel.classList.contains('is-open') && !document.hidden) renderer.render(scene, camera);

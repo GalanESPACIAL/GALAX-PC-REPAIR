@@ -4,7 +4,7 @@
 Edita `assets/js/config.js`:
 
 ```js
-supabase: { url: 'https://TU-PROYECTO.supabase.co', anonKey: 'TU_CLAVE_ANON' }
+supabase: { url: 'https://jrowxzeazlehlcuewemb.supabase.co', anonKey: 'TU_CLAVE_ANON' }
 ```
 
 Nunca agregues `service_role`, claves de Culqi secretas, tokens de Gemma ni contraseñas.
@@ -17,13 +17,18 @@ Ejecuta en este orden en el SQL Editor de Supabase:
 3. `supabase/migrations/202611260002_catalog_seed.sql`
 4. `supabase/migrations/202611260003_store_backend.sql`
 
+Si solo necesitas Auth + perfil + favoritos + carrito + pedidos, también puedes pegar
+`docs/SUPABASE_AUTH_RLS.sql` (idempotente). Para la tienda completa (contenido,
+festivos y RPC de catálogo) ejecuta además `202611260003_store_backend.sql`.
+
 ## Auth
 - Habilita Email/Password.
-- Redirect URLs:
-  - `https://galanespacial.github.io/GALAX-PC-REPAIR/cuenta.html`
-  - `https://galanespacial.github.io/GALAX-PC-REPAIR/cuenta.html?confirmado=1`
-  - `https://galanespacial.github.io/GALAX-PC-REPAIR/cuenta.html?recuperar=1`
-  - `http://127.0.0.1:5173/cuenta.html` para pruebas locales.
+- En **Authentication → URL Configuration → Redirect URLs** agrega (o usa wildcard `*`):
+  - `https://galanespacial.github.io/GALAX-PC-REPAIR/cuenta.html*`
+  - `https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html*`
+- El cliente usa `cuenta.html?confirmado=1`, `cuenta.html?recuperar=1` y
+  `cuenta.html?correo=actualizado` en el sitio principal; en `docs/galax_preview.html`
+  vuelve a la misma SPA con `#/cuenta`.
 - Activa confirmación de correo si quieres verificación real.
 
 ## Rol administrador

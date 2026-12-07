@@ -26,11 +26,11 @@
 ]}
 </script>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../assets/vendor/fonts/google-fonts.css">
+<link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="../assets/css/galax.css">
-<link rel="stylesheet" href="galax_store.css">
-<link rel="stylesheet" href="galax.css">
+<link rel="stylesheet" href="galax_store.css?v=20261207a">
+<link rel="stylesheet" href="galax.css?v=20261207a">
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.js"}}
 </script>
@@ -42,8 +42,14 @@
 <canvas id="festiveCanvas" aria-hidden="true"></canvas>
 
 <div class="gx-topbar"><div class="container gx-topbar-inner">
-  <div class="gx-topbar-left"><span class="gx-flag">🇵🇪</span> PEN S/ · USD $</div>
+  <div class="gx-topbar-left gx-topbar-benefits">
+    <span class="gx-benefit"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Envíos a domicilio</span>
+    <span class="gx-benefit"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Yape · Plin · Transferencia</span>
+    <span class="gx-benefit"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>Stock y precios reales</span>
+    <span class="gx-benefit"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg>Soporte por WhatsApp</span>
+  </div>
   <div class="gx-topbar-right">
+    <span class="gx-topbar-note">🇵🇪 PEN S/ · USD $</span>
     <a href="#/acerca">Acerca de</a>
     <a href="#/contacto">Contacto</a>
     <a href="#/soporte">Soporte</a>
@@ -61,7 +67,8 @@
   </a>
   <form class="gx-header-search" id="headerSearchForm" role="search" aria-label="Buscar en la tienda">
     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input id="headerSearchInput" type="search" placeholder="Buscar productos, marcas, modelos…" aria-label="Buscar productos" autocomplete="off">
+    <input id="headerSearchInput" type="search" placeholder="Buscar productos, marcas, modelos…" aria-label="Buscar productos (pulsa / para enfocar)" autocomplete="off">
+    <kbd class="gx-search-kbd" aria-hidden="true">/</kbd>
     <button class="gx-cam-btn" id="headerCamBtn" type="button" aria-label="Buscar con cámara" title="Buscar con cámara">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>
     </button>
@@ -85,6 +92,11 @@
 
 <main id="app" class="gx-view" aria-live="polite"></main>
 <div id="site-footer"></div>
+
+<div id="scrollProgress" class="gx-scroll-progress" aria-hidden="true"><span id="scrollProgressBar"></span></div>
+<button type="button" id="toTop" class="gx-to-top" aria-label="Volver arriba" title="Volver arriba" hidden>
+  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
 
 <div id="menuOverlay" class="gx-menu-overlay" hidden></div>
 <div id="searchOverlay" class="gx-search-overlay" hidden></div>
@@ -285,9 +297,9 @@
 <script src="../assets/js/i18n.js" defer></script>
 <script src="../assets/js/config.js" defer></script>
 <script src="../assets/js/supabase-client.js" defer></script>
-<script src="galax_store.js" defer></script>
+<script src="galax_store.js?v=20261207a" defer></script>
 
-<script type="module" src="airi.js"></script>
+<script type="module" src="airi.js?v=20261207a"></script>
 <script src="block-inspect.js"></script>
 </body>
 </html>

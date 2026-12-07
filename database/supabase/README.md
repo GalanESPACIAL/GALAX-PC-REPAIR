@@ -48,7 +48,7 @@ No ejecutar los archivos MySQL (`database.sql`, `database/backups/*.sql`, `datab
 Actuales (código PHP existente, `config/database.php` y `ai_service/`):
 
 - `GALAX_DB_HOST`, `GALAX_DB_NAME`, `GALAX_DB_USER`, `GALAX_DB_PASS` — por defecto `localhost` / `ventas_informatica` / `root` / vacío. Para Supabase: host del pooler, `postgres`, usuario `postgres.<ref>` y la contraseña del proyecto (usar la cadena `postgresql://...` de Settings → Database).
-- `GALAX_SITE_URL`, `GALAX_SITE_NAME`, `GALAX_TIMEZONE` — `http://localhost/galax_pc_repair`, `GALAX PC REPAIR`, `America/Lima`.
+- `GALAX_SITE_URL`, `GALAX_SITE_NAME`, `GALAX_TIMEZONE` — `https://galanespacial.github.io/GALAX-PC-REPAIR/`, `GALAX PC REPAIR`, `America/Lima`.
 - `GEMMA_MODEL_PATH`, `GEMMA_API_TOKEN`, `GEMMA_HOST`, `GEMMA_PORT`, `GEMMA_TIMEOUT`, `GEMMA_MAX_NEW_TOKENS`, `GEMMA_DTYPE` — ver `ai_service/config.example.env`. El token NUNCA se envía al navegador.
 
 Nuevas recomendadas si se usa el API/Edge de Supabase o un backend Node:
@@ -71,7 +71,7 @@ Nuevas recomendadas si se usa el API/Edge de Supabase o un backend Node:
    SELECT id, 'Administrador Sistema' FROM auth.users WHERE email = 'admin@ventas.com'
    ON CONFLICT (id) DO NOTHING;
    ```
-4. **Configuración comercial**: revisar `configuracion.site_url` (por defecto `http://localhost/galax_pc_repair`), `promo_fin` (demo, vence 2026-11-22), `ai_api_url` y `whatsapp_numero`.
+4. **Configuración comercial**: revisar `configuracion.site_url` (por defecto la URL oficial de GitHub Pages), `promo_fin` (demo, vence 2026-11-22), `ai_api_url` y `whatsapp_numero`.
 5. **Backend PHP**: `config/database.php` sigue construyendo un DSN `mysql:` y usa pdo_mysql. Para operar contra Supabase hay que migrar el código de conexión a `pdo_pgsql` (o `pgsql` vía PDO) y adaptar las sentencias MySQL-específicas del lado PHP. **Este cambio de código NO está incluido en estos archivos SQL**, por orden expresa de no modificar archivos existentes.
 6. **Imágenes**: las rutas sembradas son las exactas del backup (`assets/img/productos/*.svg`). El roadmap (D15) documenta que en la BD final los productos 1 y 2 pasaron a `LAP-001.png` / `LAP-002.png`; hay un `UPDATE` opcional comentado en el seed si se quiere reproducir ese estado. No se inventaron rutas ni imágenes. Si los archivos se sirven desde Supabase Storage, hay que actualizar `product_image_url()` en PHP (fuera del alcance de estos SQL).
 7. **Datos de QA**: no se siembran pedidos, reparaciones, tickets, carritos ni conversaciones IA: el roadmap confirma que se eliminaron antes del estado final. Sólo se conservan los 4 eventos reales de `audit_log`.

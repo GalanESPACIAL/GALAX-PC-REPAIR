@@ -3,7 +3,7 @@
  * GALAX PC REPAIR — Prueba de humo HTTP.
  *
  * Uso:
- *   C:\xampp\php\php.exe tests\smoke.php http://127.0.0.1:8000
+ *   C:\xampp\php\php.exe tests\smoke.php <URL_DEL_SERVIDOR>
  *
  * Requiere el servidor PHP en marcha (php -S o Apache) y la BD migrada.
  * No modifica datos: solo GET públicos y health checks.
@@ -13,7 +13,11 @@ if (PHP_SAPI !== 'cli') {
     exit(1);
 }
 
-$base = rtrim($argv[1] ?? 'http://127.0.0.1:8000', '/');
+$base = rtrim($argv[1] ?? '', '/');
+if ($base === '') {
+    fwrite(STDERR, "Uso: php tests/smoke.php <URL_DEL_SERVIDOR>\n");
+    exit(2);
+}
 $fail = 0;
 $pass = 0;
 

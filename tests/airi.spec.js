@@ -1,6 +1,6 @@
 /** Verificación del botón Asistente IA en 3 viewports. node tests/airi.spec.js */
 const { chromium } = require('playwright');
-const URL = process.env.GALAX_TEST_URL || 'http://127.0.0.1:8000/docs/galax_preview.html';
+const URL = process.env.GALAX_TEST_URL || 'https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html';
 const VIEWPORTS = [
   { name: 'Desktop', width: 1440, height: 900 },
   { name: 'Tablet', width: 768, height: 1024 },

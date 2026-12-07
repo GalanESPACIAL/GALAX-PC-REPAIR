@@ -29,7 +29,7 @@ let recognition = null;
 let recording = false;
 let lastFocus = null;
 let pendingImage = null;
-let cameraStream = null;
+let pendingPreviewEl = null;
 let greeted = false;
 
 try {
@@ -50,7 +50,7 @@ function ensureAvatar() {
   if (avatarFailed) return Promise.resolve(null);
   if (avatarLoading) return avatarLoading;
 
-  avatarLoading = import('./airi-3d.js')
+  avatarLoading = import('./airi-3d.js?v=20261207a')
     .then(({ createAiriAvatar }) => {
       const instance = createAiriAvatar({
         stage,
@@ -292,7 +292,7 @@ function answerFor(text) {
   if (topic(/pavilion 15/)) return { text: 'Esta es la laptop HP Pavilion 15 con foto real del proyecto. Precio y stock son los registrados en el catálogo; se validan al crear el pedido.', products: ['PC-001'] };
   if (topic(/ideapad 3/)) return { text: 'Esta es la laptop Lenovo IdeaPad 3 con foto real del proyecto. Precio y stock son los registrados en el catálogo; se validan al crear el pedido.', products: ['PC-041'] };
   if (topic(/^(hola|buenas|hey|que tal)/)) return { text: greetingText() };
-  if (topic(/pago|yape|plin|tarjeta|transferencia|visa|mastercard/)) return { text: 'En GALAX PC REPAIR puedes coordinar Yape, Plin y transferencia; el pedido queda pendiente hasta que el equipo confirme el pago. La tarjeta solo se habilita con una pasarela oficial y credenciales comerciales. Nunca compartas el número completo de tarjeta ni el CVV por chat.' };
+  if (topic(/pago|yape|plin|tarjeta|transferencia|visa|mastercard/)) return { text: 'En GALAX PC REPAIR puedes coordinar Yape, Plin y transferencia; el pedido queda pendiente hasta que el equipo confirme el pago. El pago con tarjeta se habilitará con cobro seguro; por ahora puedes coordinar Yape, Plin o transferencia. Nunca compartas el número completo de tarjeta ni el CVV por chat.' };
   if (topic(/envio|provincia|lima|recojo|delivery/)) return { text: 'Enviamos a todo el Perú. En Lima, el envío a domicilio configurado es S/ 12 y el recojo coordinado en el taller no tiene costo. Para otras regiones se cotiza según destino y courier. Coordinamos los detalles por WhatsApp.' };
   if (topic(/recibo|boleta|factura|sunat|comprobante/)) return { text: 'Al confirmar un pedido puedes descargar un recibo PNG con los datos reales de la orden. Es un comprobante comercial interno: no sustituye una factura electrónica SUNAT. Si necesitas documento tributario, coordínalo con el equipo.' };
   if (topic(/garantia|devolucion|cambio/)) return { text: 'La garantía depende del fabricante y del producto; GALAX canaliza el caso sin prometer una cobertura distinta. Los cambios y devoluciones se evalúan según la normativa peruana y el estado del equipo. Escríbenos con tu código de pedido.' };
@@ -307,7 +307,7 @@ function answerFor(text) {
     return { text: 'No encontré coincidencias con stock disponible para esa búsqueda. Puedo mostrarte otras categorías o derivarte por WhatsApp para consultar disponibilidad.' };
   }
   if (topic(/whatsapp|contacto|telefono|direccion|horario/)) return { text: 'La atención principal es por WhatsApp al +51 986 260 738 y el grupo oficial de la comunidad. Coordinamos compras, recojo y servicio técnico por ese canal. No publicamos una dirección que no esté confirmada.', links: [{ text: 'Abrir grupo de WhatsApp', url: WA_GROUP }] };
-  if (topic(/camara|foto|imagen|reconocer/)) return { text: 'Puedes adjuntar una imagen con el botón de imagen o cámara. El análisis visual todavía no está desplegado, así que no voy a adivinar qué equipo es ni dar un diagnóstico. Puedes enviar la foto por WhatsApp para revisión humana.', links: [{ text: 'Enviar foto por WhatsApp', url: waUrl('Hola, les envío una foto para consultar.') }] };
+  if (topic(/camara|foto|imagen|reconocer/)) return { text: 'Puedes adjuntar una imagen con el botón de imagen o cámara. Si el análisis visual no está disponible, te avisaré claramente y no voy a adivinar qué equipo es ni dar un diagnóstico. Puedes enviar la foto por WhatsApp para revisión humana.', links: [{ text: 'Enviar foto por WhatsApp', url: waUrl('Hola, les envío una foto para consultar.') }] };
 
   const q = parseQ(text);
   if (!q.category && context.category && /otro|mas|sigue|tambien|otras|distinto|ademas/.test(t)) q.category = context.category;
@@ -456,6 +456,35 @@ function renderAnswer(a) {
   return html;
 }
 
+async function imageAnswer(image) {
+  const api = storeApi();
+  if (api && typeof api.analyzeImage === 'function') {
+    const result = await api.analyzeImage(image);
+    if (result && result.available && !result.error) {
+      if (result.products && result.products.length) {
+        return {
+          text: result.reply || 'Encontré estas coincidencias en el catálogo real. Confirma modelo, precio y stock antes de comprar.',
+          products: result.products
+        };
+      }
+      return {
+        text: result.reply || 'No encontré coincidencias claras en el catálogo publicado. Puedes intentar con otra foto, buscar por nombre o modelo, o enviarla por WhatsApp para revisión humana.',
+        links: [{ text: 'Enviar foto por WhatsApp', url: waUrl('Hola, les envío una foto para consultar.') }]
+      };
+    }
+    if (result && result.available && result.error) {
+      return {
+        text: 'No pude completar la búsqueda visual en este momento. No voy a inventar resultados. Intenta de nuevo o envía la foto por WhatsApp para revisión humana.',
+        links: [{ text: 'Enviar foto por WhatsApp', url: waUrl('Hola, les envío una foto para consultar.') }]
+      };
+    }
+  }
+  return {
+    text: 'El análisis automático de imágenes aún no está disponible en la tienda. No voy a adivinar el modelo ni dar un diagnóstico. Puedes buscar por nombre, marca o modelo, o enviar la foto por WhatsApp para revisión humana.',
+    links: [{ text: 'Enviar foto por WhatsApp', url: waUrl('Hola, les envío una foto para consultar.') }]
+  };
+}
+
 async function sendMessage(text, image) {
   if (!text && !image) return;
   hideSuggest();
@@ -468,10 +497,7 @@ async function sendMessage(text, image) {
   await new Promise((r) => setTimeout(r, 280));
   let a;
   if (image) {
-    a = {
-      text: 'Recibí la imagen, pero el análisis visual todavía no está desplegado. No voy a adivinar el modelo ni dar un diagnóstico. Puedes enviarla por WhatsApp para revisión humana.',
-      links: [{ text: 'Enviar foto por WhatsApp', url: waUrl('Hola, les envío una foto para consultar.') }]
-    };
+    a = await imageAnswer(image);
   } else {
     a = answerFor(q);
   }
@@ -480,7 +506,7 @@ async function sendMessage(text, image) {
   history.push({ role: 'assistant', text: a.text });
   if (history.length > 20) history.shift();
   if (voiceOut) speak(a.text);
-  pendingImage = null;
+  clearPendingImage();
 }
 
 /* ------------------------------------------------------------------
@@ -557,7 +583,6 @@ function closePanel() {
   panel.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('airi-open');
   if (airiFab) airiFab.setAttribute('aria-expanded', 'false');
-  stopCamera();
   hideSuggest();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   if (avatar) avatar.setSpeaking(0);
@@ -692,7 +717,8 @@ function refreshChatFavs() {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if (document.getElementById('modalRoot') && document.getElementById('modalRoot').children.length) return;
   if (suggest && !suggest.hidden) hideSuggest();
   else if (panel.classList.contains('open')) closePanel();
 });
@@ -700,6 +726,23 @@ document.addEventListener('keydown', (e) => {
 /* ------------------------------------------------------------------
    Imagen, cámara y micrófono
    ------------------------------------------------------------------ */
+function clearPendingImage() {
+  pendingImage = null;
+  if (pendingPreviewEl) { pendingPreviewEl.remove(); pendingPreviewEl = null; }
+}
+
+function setPendingImage(dataUrl) {
+  clearPendingImage();
+  pendingImage = dataUrl;
+  if (!form || !form.parentNode) return;
+  const el = document.createElement('div');
+  el.className = 'airi-image-preview';
+  el.innerHTML = '<img src="' + dataUrl + '" alt="Imagen adjunta"><span>Imagen lista para enviar</span><button type="button" aria-label="Quitar imagen"><i class="fa-solid fa-xmark"></i></button>';
+  el.querySelector('button').addEventListener('click', clearPendingImage);
+  form.parentNode.insertBefore(el, form);
+  pendingPreviewEl = el;
+}
+
 if (importBtn && imageInput) {
   importBtn.addEventListener('click', () => imageInput.click());
   imageInput.addEventListener('change', () => {
@@ -708,66 +751,20 @@ if (importBtn && imageInput) {
     if (!/^image\/(jpeg|jpg|png|webp)$/i.test(f.type)) { note('Formato no admitido. Usa JPG, PNG o WEBP.'); return; }
     if (f.size > 8 * 1024 * 1024) { note('La imagen debe pesar menos de 8 MB.'); return; }
     const r = new FileReader();
-    r.onload = () => {
-      pendingImage = r.result;
-      appendMsg('user', '<img class="airi-preview-img" src="' + pendingImage + '" alt="Vista previa">', '[imagen]');
-    };
+    r.onload = () => setPendingImage(r.result);
     r.readAsDataURL(f);
     imageInput.value = '';
   });
 }
 
-function stopCamera() {
-  if (cameraStream) {
-    cameraStream.getTracks().forEach((t) => t.stop());
-    cameraStream = null;
-  }
-}
-
 if (cameraBtn) {
-  cameraBtn.addEventListener('click', async () => {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      note('La cámara no está disponible. Puedes importar una imagen.');
+  cameraBtn.addEventListener('click', () => {
+    const api = storeApi();
+    if (api && typeof api.openCamera === 'function') {
+      api.openCamera({ context: 'airi' });
       return;
     }
-    try {
-      cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-      const v = document.createElement('video');
-      v.autoplay = true;
-      v.muted = true;
-      v.playsInline = true;
-      v.style.cssText = 'width:100%;border-radius:10px';
-      const wrap = document.createElement('div');
-      wrap.className = 'airi-msg user';
-      wrap.appendChild(v);
-      const bar = document.createElement('div');
-      bar.style.cssText = 'display:flex;gap:6px;margin-top:6px';
-      const cap = document.createElement('button');
-      cap.type = 'button';
-      cap.textContent = 'Capturar';
-      cap.className = 'airi-chip-btn';
-      const can = document.createElement('button');
-      can.type = 'button';
-      can.textContent = 'Cancelar';
-      can.className = 'airi-chip-btn is-ghost';
-      bar.append(cap, can);
-      wrap.appendChild(bar);
-      body.appendChild(wrap);
-      v.srcObject = cameraStream;
-      cap.onclick = () => {
-        const c = document.createElement('canvas');
-        c.width = v.videoWidth || 640;
-        c.height = v.videoHeight || 480;
-        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-        pendingImage = c.toDataURL('image/jpeg', 0.82);
-        wrap.remove();
-        stopCamera();
-        appendMsg('user', '<img class="airi-preview-img" src="' + pendingImage + '" alt="Foto capturada">', '[foto]');
-      };
-      can.onclick = () => { wrap.remove(); stopCamera(); };
-    } catch (e) {
-      note('No se pudo acceder a la cámara: ' + (e?.message || 'permiso denegado'));
-    }
+    note('La cámara se activa cuando termina de cargar la tienda. También puedes importar una imagen.');
   });
 }
 
@@ -788,7 +785,13 @@ if (micBtn) {
       input.value = txt.trim();
       if (e.results[e.results.length - 1].isFinal) sendMessage(input.value);
     };
-    recognition.onerror = (e) => note('No se pudo usar el micrófono: ' + e.error);
+    recognition.onerror = (e) => {
+      const reason = e && e.error;
+      if (reason === 'no-speech') note('No escuché ninguna frase. Intenta de nuevo o escribe tu consulta.');
+      else if (reason === 'not-allowed' || reason === 'service-not-allowed') note('No se concedió permiso para usar el micrófono. Puedes escribir tu consulta.');
+      else if (reason === 'audio-capture') note('No encontramos un micrófono disponible. Puedes escribir tu consulta.');
+      else note('El dictado por voz no está disponible en este momento. Puedes escribir tu consulta.');
+    };
     micBtn.addEventListener('click', () => {
       try {
         recording ? recognition.stop() : recognition.start();

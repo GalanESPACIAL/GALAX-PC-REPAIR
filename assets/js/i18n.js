@@ -261,11 +261,29 @@
   let switcher = null;
   function renderSwitcher() {
     if (!switcher) return;
-    switcher.querySelectorAll('button').forEach((b) => {
+    switcher.querySelectorAll('button[data-lang]').forEach((b) => {
       const active = b.getAttribute('data-lang') === lang;
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
+  }
+  function closeLangMenu() {
+    if (!switcher) return;
+    const menu = switcher.querySelector('.gx-lang-menu');
+    const btn = switcher.querySelector('.gx-lang-btn');
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    switcher.classList.remove('is-open');
+  }
+  function toggleLangMenu() {
+    if (!switcher) return;
+    const menu = switcher.querySelector('.gx-lang-menu');
+    const btn = switcher.querySelector('.gx-lang-btn');
+    if (!menu) return;
+    const willOpen = menu.hidden;
+    menu.hidden = !willOpen;
+    if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+    switcher.classList.toggle('is-open', willOpen);
   }
   function buildSwitcher() {
     const wrap = document.createElement('div');
@@ -273,13 +291,22 @@
     wrap.setAttribute('role', 'group');
     wrap.setAttribute('aria-label', 'Idioma / Language');
     wrap.innerHTML =
-      '<button type="button" data-lang="es" aria-label="Español">ES</button>' +
-      '<span aria-hidden="true">|</span>' +
-      '<button type="button" data-lang="en" aria-label="English">EN</button>';
+      '<button type="button" class="gx-lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Cambiar idioma / Change language">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.9 5.7 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.7-3.9-9S9.4 5.6 12 3Z"/></svg>' +
+        '<span class="gx-lang-label">Language</span>' +
+        '<svg class="gx-lang-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</button>' +
+      '<div class="gx-lang-menu" hidden>' +
+        '<button type="button" data-lang="es" aria-label="Español">Español</button>' +
+        '<button type="button" data-lang="en" aria-label="English">English</button>' +
+      '</div>';
     wrap.addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-lang]');
-      if (b) setLang(b.getAttribute('data-lang'));
+      const langBtn = e.target.closest('button[data-lang]');
+      if (langBtn) { setLang(langBtn.getAttribute('data-lang')); closeLangMenu(); return; }
+      if (e.target.closest('.gx-lang-btn')) { toggleLangMenu(); }
     });
+    document.addEventListener('click', (e) => { if (switcher && !switcher.contains(e.target)) closeLangMenu(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLangMenu(); });
     return wrap;
   }
   function mount() {
@@ -310,11 +337,18 @@
     const style = document.createElement('style');
     style.id = 'gx-i18n-style';
     style.textContent =
-      '.gx-lang{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;letter-spacing:.04em;color:inherit;opacity:.9}' +
-      '.gx-lang button{background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 4px;border-radius:6px;opacity:.65}' +
-      '.gx-lang button.is-active{opacity:1;color:#22d3ee;text-decoration:underline}' +
-      '.gx-lang span{opacity:.4}' +
-      '@media (max-width:767px){.gx-lang button{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;font-size:.8rem}}';
+      '.gx-lang{position:relative;display:inline-flex;align-items:center}' +
+      '.gx-lang-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:inherit;font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:5px 11px;border-radius:999px;cursor:pointer;opacity:.95;white-space:nowrap;line-height:1}' +
+      '.gx-lang-btn:hover,.gx-lang-btn[aria-expanded="true"],.gx-lang.is-open .gx-lang-btn{opacity:1;border-color:#22d3ee}' +
+      '.gx-lang-btn svg{width:13px;height:13px;flex:none}' +
+      '.gx-lang-caret{transition:transform .18s ease}' +
+      '.gx-lang.is-open .gx-lang-caret{transform:rotate(180deg)}' +
+      '.gx-lang-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:128px;background:#0b1220;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:4px;display:flex;flex-direction:column;gap:2px;box-shadow:0 14px 34px rgba(0,0,0,.5);z-index:80}' +
+      '.gx-lang-menu[hidden]{display:none}' +
+      '.gx-lang-menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;color:inherit;font:inherit;font-size:.78rem;padding:8px 10px;border-radius:7px;cursor:pointer;opacity:.85}' +
+      '.gx-lang-menu button:hover{background:rgba(34,211,238,.12);opacity:1}' +
+      '.gx-lang-menu button.is-active{color:#22d3ee;opacity:1;font-weight:700}' +
+      '@media (max-width:767px){.gx-lang-btn{padding:6px 9px;font-size:.68rem}.gx-lang-menu{right:auto;left:0;min-width:112px}}';
     document.head.appendChild(style);
   }
 

@@ -214,7 +214,7 @@ INSERT INTO public.configuracion (id, clave, valor, descripcion) VALUES
     (8,  'stock_alerta',    '5',               'Stock minimo para alerta'),
     (9,  'promo_fin',       '2026-11-22 23:59:59', 'DEMO: fecha de finalizacion de la promocion mostrada en el hero; cambiar en Configuracion'),
     (10, 'whatsapp_numero', '+51 986 260 738', 'Numero real de WhatsApp para contacto'),
-    (12, 'site_url',        'http://localhost/galax_pc_repair', 'URL pública de la tienda'),
+    (12, 'site_url',        'https://galanespacial.github.io/GALAX-PC-REPAIR/', 'URL pública de la tienda'),
     (13, 'envio_costo',     '12.00',           'Costo de envío a domicilio en PEN'),
     (14, 'descuento_promocional', '0',         'Descuento global temporal en porcentaje'),
     (15, 'chat_historial_dias', '30',          'Días de conservación del historial del chat'),

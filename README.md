@@ -10,6 +10,13 @@
 > catálogo real (209 productos), carrito, favoritos, auth Supabase, pedidos,
 > pagos (Yape/Plin/transferencia/tarjeta Culqi) y asistente Airi 3D.
 > Ver `docs/SETUP.md` para configuración completa.
+>
+> **URL oficial:** https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html
+>
+> La conexión con Supabase usa únicamente la URL del proyecto y la clave
+> pública `anon`/`publishable` en `assets/js/config.js`. Nunca se publica la
+> `service_role`. En este checkout `anonKey` está vacío: la tienda funciona con
+> el catálogo local y las funciones cloud se activan al pegar la clave pública.
 
 **Estado de migración:** el proyecto tiene dos sistemas:
 1. **Storefront Supabase** (actual): estático + Supabase Auth/DB + Edge Functions.
@@ -37,7 +44,12 @@ inteligencia artificial con modelo local Gemma.
 - MySQL 5.7+ / MariaDB 10.4+.
 - Python 3.10+ (solo para el servicio de IA; opcional para la tienda).
 
-## Instalación
+## Instalación de la plataforma PHP (legado, opcional)
+
+> La tienda oficial es el storefront estático publicado en GitHub Pages. Esta
+> sección solo aplica si vas a ejecutar la plataforma PHP heredada en un
+> servidor propio; no es necesaria para usar
+> https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html.
 
 1. Copia la carpeta a `htdocs/galax_pc_repair` (XAMPP) o configura un virtual host.
 2. Crea la base de datos e importa el esquema. Opción A (recomendada, incluye
@@ -61,11 +73,12 @@ inteligencia artificial con modelo local Gemma.
    | Variable | Defecto |
    |---|---|
    | `GALAX_DB_HOST` / `GALAX_DB_NAME` / `GALAX_DB_USER` / `GALAX_DB_PASS` | localhost / ventas_informatica / root / (vacío) |
-   | `GALAX_SITE_URL` | `http://localhost/galax_pc_repair` |
+   | `GALAX_SITE_URL` | URL pública del host PHP que configures (no es la URL oficial del storefront) |
    | `GALAX_SITE_NAME` | `GALAX PC REPAIR` |
    | `GEMMA_API_TOKEN` | (vacío → `/chat` del servicio IA cerrado) |
 
-4. Accede a la tienda: `http://localhost/galax_pc_repair/` (redirige a `shop/`).
+4. Accede al storefront oficial: https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html.
+   La plataforma PHP legado se sirve desde el host que configures.
 
 ## Credenciales de demostración (password: `admin123`)
 
@@ -125,8 +138,8 @@ Get-ChildItem -Recurse -Filter *.php | ForEach-Object { C:\xampp\php\php.exe -l 
 :: Contrato del servicio IA (sin modelo)
 cd ai_service && python -m unittest -v test_contract
 
-:: Humo HTTP (requiere servidor: php -S 127.0.0.1:8000 -t .)
-C:\xampp\php\php.exe tests\smoke.php http://127.0.0.1:8000
+:: Humo HTTP (requiere servidor PHP en marcha)
+C:\xampp\php\php.exe tests\smoke.php <URL_DEL_SERVIDOR>
 ```
 
 ## Notas

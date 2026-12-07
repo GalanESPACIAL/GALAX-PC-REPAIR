@@ -21,6 +21,16 @@
     return base;
   }
 
+  function isDocsStorefront() {
+    return /\/docs\/galax_preview\.html$/i.test(location.pathname);
+  }
+
+  function authRedirect(query) {
+    const base = siteBase();
+    if (isDocsStorefront()) return base + 'docs/galax_preview.html' + query + '#/cuenta';
+    return base + 'cuenta.html' + query;
+  }
+
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       if (window.supabase && window.supabase.createClient) return resolve();
@@ -114,7 +124,7 @@
           telefono: opts.phone || opts.telefono || null
         },
         // Ruta de proyecto correcta en GitHub Pages. Supabase debe añadirla a Redirect URLs.
-        emailRedirectTo: siteBase() + 'cuenta.html?confirmado=1'
+        emailRedirectTo: authRedirect('?confirmado=1')
       }
     });
     if (error) throw error;
@@ -133,19 +143,19 @@
 
   async function resendConfirmation(email) {
     const c = await init();
-    const { error } = await c.auth.resend({ type: 'signup', email: String(email || '').trim().toLowerCase(), options: { emailRedirectTo: siteBase() + 'cuenta.html?confirmado=1' } });
+    const { error } = await c.auth.resend({ type: 'signup', email: String(email || '').trim().toLowerCase(), options: { emailRedirectTo: authRedirect('?confirmado=1') } });
     if (error) throw error;
   }
 
   async function updateEmail(email) {
     const c = await init();
-    const { error } = await c.auth.updateUser({ email: String(email || '').trim().toLowerCase(), options: { emailRedirectTo: siteBase() + 'cuenta.html?correo=actualizado' } });
+    const { error } = await c.auth.updateUser({ email: String(email || '').trim().toLowerCase(), options: { emailRedirectTo: authRedirect('?correo=actualizado') } });
     if (error) throw error;
   }
 
   async function resetPassword(email) {
     const c = await init();
-    const redirectTo = siteBase() + 'cuenta.html?recuperar=1';
+    const redirectTo = authRedirect('?recuperar=1');
     const { error } = await c.auth.resetPasswordForEmail(String(email || '').trim().toLowerCase(), { redirectTo });
     if (error) throw error;
   }

@@ -25,6 +25,9 @@ gemma-4-E4B-it/
 !docs/Cuerpo_SANARA IA/sanara_listo.glb
 !docs/models/airi/sanara_listo.glb
 
+# Backups locales (no forman parte del sitio publicado)
+backups/
+
 # Temporales
 *.log
 .DS_Store

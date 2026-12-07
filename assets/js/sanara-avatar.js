@@ -11,9 +11,17 @@ if (container) {
   const fallback = container.querySelector('.sanara-fallback');
   const panel = document.getElementById('chatPanel');
   const visible = () => !panel || panel.classList.contains('open');
-  const MODEL_URL = new URL('../../docs/Cuerpo_SANARA%20IA/sanara_listo.glb', import.meta.url).href;
+  const MODEL_URL = new URL('../../docs/Cuerpo_SANARA%20IA/sanara_listo.glb?v=20261207a', import.meta.url).href;
 
   let renderer;
+  let skinnedMesh = null;
+  let morphDict = null;
+  let morphInf = null;
+  let blink = { active: false, start: 0, dur: 140 };
+  let nextBlinkAt = 0;
+  let mixer = null;
+  let lastFrameT = 0;
+  const bones = {};
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch (err) {
@@ -28,7 +36,7 @@ if (container) {
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.1;
     renderer.domElement.setAttribute('aria-hidden', 'true');
     container.appendChild(renderer.domElement);
 
@@ -36,19 +44,17 @@ if (container) {
     // Entorno de estudio: aporta reflejos suaves y volumen al material PBR.
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.add(new THREE.HemisphereLight(0xf2f6ff, 0x3a3350, 1.7));
-    const key = new THREE.DirectionalLight(0xffffff, 2.4);
-    key.position.set(2, 4, 3);
+    const key = new THREE.DirectionalLight(0xfff5eb, 1.8);
+    key.position.set(2.2, 4.0, -3.0);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xdfe8ff, 1.4);
-    fill.position.set(-2.5, 1.5, 2.5);
+    const fill = new THREE.HemisphereLight(0xdde8ff, 0x2a2d3d, 0.9);
     scene.add(fill);
-    const rim = new THREE.DirectionalLight(0x7aa2ff, 1.2);
-    rim.position.set(-3, 2, -2);
+    const rim = new THREE.DirectionalLight(0x00e5ff, 1.4);
+    rim.position.set(-1.6, 2.8, 3.2);
     scene.add(rim);
-    const glow = new THREE.PointLight(0x22d3ee, 3, 4, 2);
-    glow.position.set(0, 0.9, 1.6);
-    scene.add(glow);
+    const front = new THREE.DirectionalLight(0xffffff, 0.9);
+    front.position.set(0, 2.2, -2.6);
+    scene.add(front);
 
     const camera = new THREE.PerspectiveCamera(40, stageW() / stageH(), 0.01, 100);
 
@@ -60,29 +66,36 @@ if (container) {
         pivot.position.y = -0.12;
         scene.add(pivot);
 
-        /* El GLB trae el color base en negro y la textura como EMISIVA: se ve
-         * plana y sin volumen. Se reutiliza esa textura como albedo PBR y se
-         * deja un emisivo tenue para conservar los brillos neón. */
+        /* El GLB actual trae baseColorTexture PBR. Se conserva como albedo
+         * difuso y se apaga la emisión: si no hay emissiveMap, un emisivo
+         * blanco lavaba el material y ocultaba el sombreado. Los GLB antiguos
+         * que solo traían la textura como EMISIVA se siguen leyendo bien:
+         * esa textura pasa a map y la emisión queda en cero. */
         const maxAniso = renderer.capabilities.getMaxAnisotropy();
         gltf.scene.traverse((o) => {
+          if (o.isBone) { bones[o.name] = o; return; }
           if (!o.isMesh) return;
           o.frustumCulled = false; // el skinning desplaza los bounds reales
+          if (o.isSkinnedMesh) { skinnedMesh = o; morphDict = o.morphTargetDictionary || null; morphInf = o.morphTargetInfluences || null; }
           const mats = Array.isArray(o.material) ? o.material : [o.material];
           mats.forEach((m) => {
             if (!m) return;
-            const tex = m.map || m.emissiveMap;
+            const baseMap = m.map || null;
+            const legacyMap = baseMap ? null : (m.emissiveMap || null);
+            const tex = baseMap || legacyMap;
             if (tex) {
               tex.colorSpace = THREE.SRGBColorSpace;
               tex.anisotropy = maxAniso;
               tex.needsUpdate = true;
-              if (!m.map) m.map = tex;
+              if (!baseMap) m.map = tex;
             }
             if (m.color) m.color.set(0xffffff);
-            if (m.emissive) m.emissive.set(0xffffff);
-            if ('emissiveIntensity' in m) m.emissiveIntensity = 0.32;
-            if ('metalness' in m) m.metalness = 0.1;
-            if ('roughness' in m) m.roughness = 0.62;
-            if ('envMapIntensity' in m) m.envMapIntensity = 1.15;
+            if (m.emissive) m.emissive.set(0x000000);
+            if ('emissiveMap' in m) m.emissiveMap = null;
+            if ('emissiveIntensity' in m) m.emissiveIntensity = 0;
+            if ('metalness' in m) m.metalness = typeof m.metalness === 'number' ? m.metalness : 0.02;
+            if ('roughness' in m) m.roughness = typeof m.roughness === 'number' ? m.roughness : 0.58;
+            if ('envMapIntensity' in m) m.envMapIntensity = 1.0;
             m.needsUpdate = true;
           });
         });
@@ -120,10 +133,14 @@ if (container) {
         const frame = () => {
           renderer.setSize(stageW(), stageH(), false);
           camera.aspect = stageW() / stageH();
+          const topY = box.max.y + 0.10;
+          const bottomY = center.y - size.y * 0.30;
+          const visibleHeight = Math.max(0.35, topY - bottomY);
+          const visibleWidth = Math.max(0.35, size.x * 1.2);
           const t = Math.tan(camera.fov * Math.PI / 360);
-          const dist = Math.max((size.y / 2) / t, (size.x / 2) / (t * camera.aspect)) * 1.0;
-          camera.position.set(center.x, center.y, center.z + dist);
-          camera.lookAt(center);
+          const dist = Math.max((visibleHeight * 0.5) / t, (visibleWidth * 0.5) / (t * camera.aspect)) * 1.03;
+          camera.position.set(center.x, (topY + bottomY) * 0.5, center.z + dist);
+          camera.lookAt(center.x, (topY + bottomY) * 0.5, center.z);
           camera.updateProjectionMatrix();
           positionMouth();
         };
@@ -151,26 +168,59 @@ if (container) {
         };
         window.sanaraSpeak(2600);
 
-        /* Comportamiento humano: respiración, miradas, inclinaciones y
-         * reacciones: mira al chat mientras escriben y asiente al hablar. */
+        // Reproducción exclusiva de la animación original Levitate_Idle.
+        // Sin IK, sin fases y sin rotaciones manuales de columna/brazos.
+        mixer = new THREE.AnimationMixer(gltf.scene);
+        if (gltf.animations && gltf.animations.length) {
+          mixer.clipAction(gltf.animations[0]).play();
+          mixer.update(0);
+        }
+        window.__SANARA_DEBUG = { bones, mixer, model: gltf.scene };
+
+        /* Comportamiento humano: mirada fija al chat, sin forzar el esqueleto. */
         (function animate() {
           requestAnimationFrame(animate);
           if (!visible()) return; // no consumir GPU con el chat cerrado
           const t = performance.now();
+          const dt = lastFrameT ? Math.min((t - lastFrameT) / 1000, 0.05) : 0;
+          lastFrameT = t;
           const speaking = !!(mouth && mouth.classList.contains('speaking'));
-          const inputEl = document.getElementById('chatInput');
-          const typing = !!(inputEl && document.activeElement === inputEl && inputEl.value.trim());
-          const breath = Math.sin(t * 0.0017) * 0.005;
-          const sway = Math.sin(t * 0.00043) * 0.028;
-          const tilt = Math.sin(t * 0.00031 + 1.1) * 0.010;
-          const nod = Math.sin(t * 0.00027 + 0.6) * 0.006;
-          pivot.position.y = -0.12 + breath;
-          pivot.rotation.set(
-            nod + (speaking ? 0.012 : 0),
-            baseYaw + sway + (typing && !speaking ? 0.05 : 0),
-            tilt
-          );
+          // Postura erguida y centrada: sin balanceos ni inclinaciones del pivote.
+          pivot.position.y = -0.12;
+          pivot.rotation.set(0, baseYaw, 0);
           positionMouth();
+          // Única fuente de movimiento del esqueleto: Levitate_Idle original.
+          if (mixer) mixer.update(dt);
+          // Morphs: parpadeo automatico, boca (solo TTS) y sonrisa.
+          if (skinnedMesh && morphDict && morphInf) {
+            const idxBlink = morphDict.blink;
+            const idxMouth = morphDict.mouthOpen;
+            const idxSmile = morphDict.smile;
+            const inf = morphInf;
+            if (idxBlink !== undefined) {
+              if (t < nextBlinkAt) {
+                if (blink.active) {
+                  const bt = Math.min(1, (t - blink.start) / blink.dur);
+                  inf[idxBlink] = bt >= 1 ? 0 : 1 - bt * bt;
+                  if (bt >= 1) blink.active = false;
+                }
+              } else {
+                blink.active = true;
+                blink.start = t;
+                blink.dur = 120 + Math.random() * 80;
+                nextBlinkAt = t + 3000 + Math.random() * 2000;
+                inf[idxBlink] = 1;
+              }
+            }
+            if (idxMouth !== undefined) {
+              const mouthTarget = speaking ? 1 : 0;
+              inf[idxMouth] += (mouthTarget - inf[idxMouth]) * 0.25;
+            }
+            if (idxSmile !== undefined) {
+              const smileTarget = speaking ? 0.4 : 0.18;
+              inf[idxSmile] += (smileTarget - inf[idxSmile]) * 0.1;
+            }
+          }
           renderer.render(scene, camera);
         })();
       },

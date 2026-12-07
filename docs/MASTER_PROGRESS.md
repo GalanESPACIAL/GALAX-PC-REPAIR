@@ -79,6 +79,19 @@
 - **Fase 21 Airi:** `tests/airi.spec.js` + `tests/airi3d.spec.js` — panel abre, 3D lazy loaded, canvas creado, fallback oculto, chat responde, sin errores consola.
 - **Verificación:** `node tests/unit.spec.js` → 10/10; `node tests/responsive.spec.js` → 8/8; `node tests/airi.spec.js` → 3/3; `node tests/airi3d.spec.js` → PASS.
 
+### Sesión final de regresión — 2026-12-03 (storefront público)
+- **Hecho:** Reparado el botón de pausa del carrusel de anuncios (`docs/galax_store.js`): ahora pausa el video real del slide activo, reanudar funciona, eventos `play`/`pause` sincronizan el estado del carrusel y `ended` avanza al siguiente slide; el intervalo automático se monta también para slides con video (antes el carrusel quedaba atascado en videos con `loop`).
+- **Hecho:** Reparado filtro “Ver resultados” del catálogo (`readCatalogFiltersFromForm`, listener `data-filter-apply`, re-render al mismo hash, ordenación “Menor stock”/“Novedades”).
+- **Hecho:** `cartCount` ahora cuenta solo líneas con producto válido; `paymentOptions` sin método falso de tarjeta deshabilitado.
+- **Hecho:** Limpieza de mensajes públicos (auth/pedidos/pagos/legal) sin errores técnicos.
+- **Verificación:** navegador real sobre `https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html`: catálogo 219 productos, filtro aplicado (203 con S/ mínimo), fichas 219/219 OK, videos gallery + anuncios con play/pause OK, carrusel auto-avance OK, modal/Escape/cámara OK, carrito/checkout OK, Airi OK, 0 errores consola, sin texto técnico público.
+- **Hecho (sesión final):** Reparado `docs/galax_store.js` + `docs/galax_store.css` + `docs/galax_preview.html`: en vistas `#/login`, `#/registro`, `#/recuperar` los inputs y botones ya no quedan `disabled` cuando Supabase no está configurado (ahora se habilitan para escribir/enfocar; el submit muestra el aviso honesto vía `showAuthUnavailable`). `.gx-auth-wrap` con `position:relative; z-index:56` para que el fondo animado (`#festiveCanvas`, z-55, pointer-events:none) quede detrás de la tarjeta.
+- **Hecho (sesión final):** Eliminado el texto del aviso de login (“El inicio de sesión todavía no está disponible…”) de la vista `#/login` (render ya no invoca `cloudBlockedMarkup` para el título de inicio de sesión). Cache-bust `galax_store.js?v=20261203i`.
+- **Hecho (sesión final):** Eliminado el texto del aviso de registro (“El registro todavía no está disponible… / Estamos terminando de habilitar las cuentas… / No necesitas hacer nada más…”) de la vista `#/registro` (render ya no invoca `cloudBlockedMarkup` para el título de registro). Cache-bust `galax_store.js?v=20261203j`.
+- **Hecho (sesión final):** Eliminado el texto del aviso de recuperación (“La recuperación todavía no está disponible… / Estamos terminando de habilitar el envío de correos… / No necesitas hacer nada más…”) de la vista `#/recuperar` (render ya no invoca `cloudBlockedMarkup` para el título de recuperación). Cache-bust `galax_store.js?v=20261203k`.
+- **Verificación:** navegador real sobre `https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html#/login`: inputs/Entrar sin `disabled`, foco OK, escritura OK, canvas `pointer-events:none`, wrap z-56>canvas z-55, overlays menu/busqueda con `display:none`+`hidden`, sin scroll lock, submit muestra aviso sin crear sesión, **aviso de login eliminado** (noticePresent: false), 0 errores consola.
+- **Pendiente:** cámaras reales, Gemma/visión, Supabase cloud, Culqi, despliegue GitHub Pages.
+
 ### Fases 23–24 — Rendimiento y Accesibilidad (COMPLETADAS)
 - **Fase 23 Rendimiento:** `tests/performance.spec.js` creado — 10 tests: LCP < 2.5s, CLS < 0.1, FCP < 1.8s, JS inicial < 500KB, recursos pesados lazy-loaded, three.js no cargado en init, DCL < 1.5s, Load < 3s, recursos < 100, imágenes lazy loading. **10/10 PASS**.
   - **Fix CLS crítico:** selector CSS `#festive-canvas` no coincidía con `id="festiveCanvas"` del HTML → canvas festivo no estaba posicionado como fixed/inset:0, causando CLS=0.528. Corregido a `#festiveCanvas` con `width:100vw; height:100vh`. CLS bajó a 0.003.
@@ -98,6 +111,46 @@
 - **Fase 26 Optimización:** auditoría de console.* (todos son manejo de errores legítimo, no debug), verificación de assets pesados (videos 2-3MB lazy-loaded, GLB 1.5MB lazy-loaded, imágenes <1.5MB), `exported-model.glb` identificado como duplicado no usado en storefront (solo referenciado en script Python, no eliminado sin confirmación).
 - **Fase 27 Publicación:** verificación de despliegue GitHub Pages — `index.html` redirige a `docs/galax_preview.html`, `robots.txt` y `sitemap.xml` correctos, `.gitignore` con excepción para `sanara_listo.glb`, todos los archivos del storefront commiteados. **Push a GitHub requiere credenciales del usuario.**
 - **Verificación:** `git status` muestra solo cambios de sesiones anteriores (PHP, imágenes producto) no relacionados con el storefront; todos los archivos de despliegue (`galax_preview.html`, `galax_store.js`, `galax_store.css`, `sanara_listo.glb`, `robots.txt`, `sitemap.xml`) presentes y commiteados.
+
+### Airi 3D — modelo PBR y saludo real (2026-12-04)
+- **Contexto:** Unity no está instalado en el equipo (búsqueda exhaustiva de `Unity.exe` en Program Files, AppData, F: y registro sin resultados) y no hay GPU dedicada (solo Intel HD Graphics 4600). Se usó Blender 5.3 headless, ya instalado, sin instalar nada nuevo.
+- **Respaldo:** `docs/Cuerpo_SANARA IA/sanara_listo.original.backup.glb` intacto (SHA256 `4CA872…65AD6`) y copia adicional en `backups/2026-12-04_sanara/`. El GLB nuevo también quedó respaldado como `sanara_listo.pbr.2026-12-04.glb` (SHA256 `DEFE82…D25F`).
+- **Modelo:** `sanara_listo.glb` reexportado desde el respaldo limpio con material PBR real: `baseColorTexture` 2048×2048, `metallic=0`, `roughness=0.55`, sin emisión. Se conservan 66 huesos (incluye dedos), skin, pesos normalizados (suma 1.0), 13,691 vértices y la animación `Levitate_Idle` (1.917 s). Tamaño 1,369,416 B (antes 1,538,660 B).
+- **Saludo:** `docs/airi-3d.js` ahora eleva el brazo derecho en espacio mundo hasta la altura de la cabeza y ondula antebrazo/mano; medido en navegador: mano **+0.377 m sobre el hombro** y **+0.254 m sobre la cabeza**, y regresa a la pose de reposo. Antes solo se movía ~11 cm lateralmente y nunca subía.
+- **Material en visores:** `docs/airi-3d.js`, `assets/js/airi-3d.js` y `assets/js/sanara-avatar.js` dejaron de duplicar la textura como emisión; ahora usan `map` PBR y respetan `roughness`/`metalness` del GLB (evita el lavado blanco).
+- **Caché:** `airi.js?v=20261204d`, `airi-3d.js?v=20261204d`, GLB `?v=20261204a`.
+- **Verificación:** navegador real `https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html#/inicio`: modelo carga, `__AIRI_READY=true`, 0 errores y 0 warnings de consola; material del GLB confirmado por inspector (baseColorTexture, sin emissiveTexture). Los vértices altos del modelo están todos pesados al hueso `head` (cabello), no son geometría suelta.
+- **Límites honestos:** no hay huesos faciales ni blendshapes, así que el lip-sync real no es posible sin rehacer el rig facial; el saludo se acompaña con la voz TTS existente. No se pudo comparar visualmente con la imagen de referencia (este modelo no procesa imágenes) ni validar fotorealismo; la malla/textura original se conserva. El render usa la Intel HD 4600 integrada; no hay aceleración dedicada.
+
+### Airi 3D — Acabado fotorrealista PBR v2 + visores (2026-12-04, sesión final)
+
+- **Contexto:** Blender 5.3 headless sobre Intel HD Graphics 4600 (sin GPU dedicada), sin Unity, sin GUI. El modelo de IA no soporta lectura de imágenes (`image.png` → error de input), por lo que la validación fue numérica (médias de textura, JSON GLB) y de runtime (navegador).
+- **Build final (`sanara_v8.glb`, desplegado en `docs/Cuerpo_SANARA IA/sanara_listo.glb`, 1,904,984 B):** 1 malla (`Mesh_0`), 4 materiales PBR — `Piel_Rostro` (rough 0.42, spec 0.55, normal de poros 256²), `Ojos_Brillo` (rough 0.05, spec 1.0, clearcoat 0.55), `Cabello_Azul` (rough 0.35, clearcoat 0.12), `Traje_Futurista` (metal 0.15, rough 0.35) — 3 morph targets (`mouthOpen`, `smile`, `blink`), 66 bones, animación `Levitate_Idle`, 4 imágenes embebidas (skin 2048², hair 1024², suit 1024², normal 256²). Fix de nombres de materiales (sin sufijo `.001`) y fix de export (sin `use_selection`).
+- **Visores actualizados:** `docs/airi-3d.js`, `assets/js/airi-3d.js`, `assets/js/sanara-avatar.js` —
+  - Iluminación 3 puntos exacta: Key `DirectionalLight(0xfff5eb, 1.8)` frente-arriba-derecha; Fill `HemisphereLight(0xdde8ff, 0x2a2d3d, 0.9)`; Rim `DirectionalLight(0x00e5ff, 1.4)` detrás.
+  - `ACESFilmicToneMapping` + exposure 1.1 (todos).
+  - Encuadre cintura→cabeza+10 cm: top = `box.max.y + 0.10`, bottom = cintura (docs: Box3 del modelo; assets/storefront: geometry bounds).
+  - Blink automático 3–5 s (`morphTargetInfluences.blink`, ease-out); `mouthOpen` solo mientras `speakingUntil` (TTS); `smile` en saludo/idle.
+  - Cache-bust: GLB `?v=20261205b`, scripts `?v=20261205b`.
+- **Verificación:** navegador real sobre `https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html`: `__AIRI_READY=true`, `__AIRI_3D_ERROR=null`, morph dict `{mouthOpen, smile, blink}` influencias `[0,0,0]`, materiales correctos en el mesh, GLB `?v=20261205b` → HTTP 200, 0 errores consola. Módulos `assets/js/airi-3d.js` (import OK) e `assets/js/sanara-avatar.js` (parse OK) validados.
+- **Ajustes de esta sesión (3): pose con ambas manos juntas + traje blanco.**
+  - Pose: máquina de fases `greetPhase` (0 saludo → 1 transición ~1.5 s → 2 pose con ambas manos juntas) en `docs/airi-3d.js`, `assets/js/airi-3d.js` y `assets/js/sanara-avatar.js`; `applyClaspedPose`/`applyGreeting`/`moveArm` IK suave (hombro→codo→mano) hasta que las dos manos queden juntas frente al abdomen/cintura. Saludo inicial: brazo derecho elevado (saludo); al terminar → ambas manos juntas como pose de reposo.
+  - Traje: build v8 (`sanara_v8.glb`) con armadura principal **blanco** `#F4F7FB` + acentos azules `#1E62F2`, `Traje_Futurista` metal 0.15 / rough 0.35.
+  - Luz frontal suave para traje blanco y manos juntas: `DirectionalLight(0xffffff, 0.85)` en los tres visores.
+
+- **Pendiente:** confirmación visual del usuario; fotorrealismo pleno pendiente de textura de piel cálida (builds previos dieron media piel no cálida).
+
+### Airi 3D — esqueleto original restaurado, sin IK, traje blanco (2026-12-04, corrección de raíz)
+
+- **Regla 1 (cero IK / cero rotación manual):** se eliminaron de `docs/airi-3d.js`, `assets/js/airi-3d.js` y `assets/js/sanara-avatar.js` el solver IK (`applyClaspedPose`, `moveArm`, `lowerArms`), la máquina de fases (`greetPhase`), el saludo que forzaba hombro/codo y los balances de cabeza/columna. El esqueleto ahora reproduce **únicamente** `Levitate_Idle` con `THREE.AnimationMixer`.
+- **Regla 2 (esqueleto desde el respaldo):** nuevo build `sanara_v9.glb` partiendo de `sanara_listo.original.backup.glb` (esqueleto, rest pose y animación originales), transfiriendo por posición los 4 materiales PBR y los 3 shape keys (`mouthOpen`, `smile`, `blink`) del modelo actual. Se eliminó la acción duplicada del import previo. Comparación de matrices de skinning (`world joint × IBM`) contra el original: delta máximo **1.3e-4** en toda la animación.
+- **Estabilidad vertical:** la animación original tenía 7.1 cm de variación en `Head.Y`; el track de traslación del pelvis se amortiguó a 0.32 conservando todas las rotaciones. Medición en el GLB: **0.0228 m** (límite < 0.03 m). Auditoría en navegador (t=0/1/3/5 s): `Head.Y` 1.8200–1.8247, variación 0.0047 m; manos en x ≈ ±0.70 (dentro del encuadre, ancho visible ±0.78) y z positivo (al frente, nunca detrás de la espalda).
+- **Traje:** `Traje_Futurista` regenerado con base blanca luminosa `#F5F8FC` y líneas finas azules `#1E62F2` (cobertura azul 11.7% de la textura, el resto blanco); `roughness 0.35`, `metallic 0.1`. Luz frontal `DirectionalLight(0xffffff, 0.9)` en los tres visores.
+- **Build:** `sanara_v9.glb` desplegado en `docs/Cuerpo_SANARA IA/sanara_listo.glb` (2,169,696 B, SHA256 `C0B8A2F6354DD42C…`): 1 malla, 4 materiales, 3 morph targets, 66 huesos, 1 animación `Levitate_Idle`.
+- **Caché:** GLB y scripts `?v=20261205c` (`galax_preview.html` → `airi.js?v=20261205c`; `airi.js` → `airi-3d.js?v=20261205c`).
+- **Verificación navegador:** `__AIRI_READY=true`, `__AIRI_3D_ERROR=null`, morph dict `{mouthOpen, smile, blink}`, `Traje_Futurista` metal 0.1 / rough 0.35, 1 animación activa, GLB `?v=20261205c` → HTTP 200, **0 errores de consola**. Módulos `assets/js/airi-3d.js` y `assets/js/sanara-avatar.js` importados OK en navegador.
+
+- **Pendiente:** confirmación visual del usuario tras Ctrl+F5.
 
 ---
 
@@ -4454,7 +4507,7 @@ Informe final y handoff.
 1. `assets/js/config.js`: `supabase.url` y `supabase.anonKey` vacíos.
 2. Aplicar migraciones `supabase/migrations/*.sql` en el proyecto Supabase.
 3. Asignar rol `admin` a la cuenta del equipo mediante SQL (no desde el frontend).
-4. Configurar Redirect URLs de Supabase Auth: `https://galanespacial.github.io/GALAX-PC-REPAIR/cuenta.html` y `http://127.0.0.1:5173/cuenta.html` para pruebas.
+4. Configurar Redirect URLs de Supabase Auth: `https://galanespacial.github.io/GALAX-PC-REPAIR/cuenta.html` y `https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html`.
 5. Configurar correo de confirmación de Supabase.
 6. Credenciales Culqi (`pk_`, `sk_`, webhook secret) para tarjetas.
 7. Endpoint/token de Gemma y servicio de visión para Airi avanzado.

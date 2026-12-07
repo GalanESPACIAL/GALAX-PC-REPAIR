@@ -10,7 +10,7 @@
 | Ruta | Contenido |
 |---|---|
 | `index.php` | Redirige a login o dashboard. No existe tienda pública. |
-| `config/database.php` | PDO singleton. Credenciales root/sin password. `SITE_NAME=TechVentas Pro`, `SITE_URL=http://localhost/proyecto`. |
+| `config/database.php` | PDO singleton. Credenciales root/sin password. `SITE_NAME=TechVentas Pro`, `SITE_URL` por defecto local (histórico). |
 | `includes/auth.php` | Sesiones, `hasPermission()` basada en campo `roles.permisos` (CSV), CSRF ausente, flash, `h()`, `generateCode()` (usa MAX(id), no atómico). |
 | `includes/functions.php` | `money()`, `fecha()`, `badgeEstado()`, `paginate()` (helper no usado), `getStats()`. |
 | `includes/header.php` / `footer.php` | Layout único de panel; **no hay layout público**. Sidebar con enlaces a 8 módulos. |
@@ -124,7 +124,7 @@ Diseño adoptado: **evolución compatible, no reemplazo**. Se conservaron usuari
 
 ### Detalle de la misión 14 (prueba end-to-end)
 
-Ejecutada con `php -S 127.0.0.1:8000 -t 'D:\GAlAX PC REPAIR'` y `GALAX_SITE_URL=http://127.0.0.1:8000` por el junction roto de Apache:
+Ejecutada con el servidor PHP integrado y `GALAX_SITE_URL` apuntando al servidor de pruebas, por el junction roto de Apache:
 
 ```
 LOGIN qa.cliente@galax.local: OK

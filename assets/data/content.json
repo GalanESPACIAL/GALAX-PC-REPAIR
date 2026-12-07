@@ -26,7 +26,7 @@
     "promoTitle": "Equipos para trabajo, estudio y gaming",
     "promoText": "Catálogo con inventario real de GALAX PC REPAIR. Consulta stock y coordina tu compra por WhatsApp o desde tu cuenta.",
     "aboutTitle": "Un taller, una tienda y una comunidad tecnológica",
-    "aboutText": "GALAX PC REPAIR reúne venta de equipos, componentes, reparación y soporte en un solo lugar. Este sitio conserva la identidad gamer del proyecto y ahora funciona sin depender de XAMPP: el catálogo puede operar con Supabase y la tienda se publica como sitio estático.",
+    "aboutText": "GALAX PC REPAIR reúne venta de equipos, componentes, reparación y soporte en un solo lugar. Este sitio conserva la identidad gamer del proyecto y mantiene el catálogo real en una tienda moderna.",
     "servicesTitle": "Servicio técnico con seguimiento",
     "servicesText": "Diagnóstico, reparación, mantenimiento y configuración de redes. Cada servicio se coordina con el taller."
   },
@@ -36,7 +36,7 @@
     "paragraphs": [
       "GALAX PC REPAIR nace como un proyecto de tecnología y servicio técnico: venta de computadoras, laptops y componentes, además de reparación, mantenimiento y soporte.",
       "La identidad visual del lobo y el circuito forma parte del proyecto original. Este rediseño conserva el logo, los colores, las fotografías y los videos existentes, y moderniza la experiencia de compra.",
-      "La tienda está preparada para operar con Supabase (catálogo, cuentas, favoritos y pedidos) y publicarse como sitio estático sin necesidad de mantener una computadora encendida con XAMPP."
+      "La tienda permite consultar el catálogo real, guardar favoritos y coordinar compras. Las cuentas y pedidos en línea se habilitan cuando el servicio está disponible."
     ],
     "image": "assets/img/store/galax-store.jpg"
   },
@@ -45,19 +45,19 @@
       "Yape",
       "Plin",
       "Transferencia bancaria",
-      "Tarjeta (Culqi, cuando esté habilitado)"
+      "Tarjeta cuando esté disponible"
     ],
-    "note": "Los pagos con tarjeta se procesan mediante una pasarela oficial cuando las credenciales comerciales estén configuradas. GALAX PC REPAIR nunca solicita el número completo de tarjeta ni el CVV por chat.",
+    "note": "Los pagos con tarjeta se procesan con un proveedor seguro cuando están disponibles. GALAX PC REPAIR nunca solicita el número completo de tarjeta ni el CVV por chat.",
     "yapePlinNote": "Para Yape o Plin, el pedido queda pendiente hasta que el equipo confirme la transferencia. No se marca como pagado por presionar un botón."
   },
   "shipping": {
-    "note": "Envíos coordinados a todo el Perú. En Lima, el costo de envío a domicilio configurado es S/ 12. Para otras regiones se cotiza según destino y courier.",
+    "note": "Envíos coordinados a todo el Perú. En Lima, el costo de envío a domicilio es S/ 12. Para otras regiones se cotiza según destino y courier.",
     "pickup": "Recojo coordinado en el taller (sin costo de envío).",
     "time": "El plazo se confirma al validar stock y destino."
   },
   "policies": {
     "terms": "El uso de esta tienda implica aceptar las condiciones comerciales de GALAX PC REPAIR. Los precios están expresados en soles peruanos (PEN) e incluyen IGV cuando corresponde. La disponibilidad se valida al confirmar el pedido. Las imágenes referenciales no sustituyen una verificación del producto.",
-    "privacy": "Usamos los datos que proporcionas (nombre, contacto, dirección y datos del pedido) para gestionar la compra, la entrega y el soporte. No vendemos datos personales. El historial de Airi se guarda en tu dispositivo y puedes borrarlo desde Configuración. Cuando Supabase está conectado, las cuentas y pedidos se almacenan en la nube con políticas de acceso por usuario.",
+    "privacy": "Usamos los datos que proporcionas (nombre, contacto, dirección y datos del pedido) para gestionar la compra, la entrega y el soporte. No vendemos datos personales. El historial de Airi se guarda en tu dispositivo y puedes borrarlo desde Configuración. Cuando la cuenta está activa, los datos se guardan de forma segura.",
     "returns": "Los cambios y devoluciones se evalúan según el estado del producto, la garantía del fabricante y la normativa peruana aplicable. Coordina cualquier caso por WhatsApp o desde tu cuenta con el número de pedido.",
     "warranty": "La garantía depende del fabricante y del producto. GALAX PC REPAIR brinda soporte para canalizar la garantía; no se promete una cobertura distinta a la ofrecida por el fabricante.",
     "receipt": "El recibo PNG es un comprobante comercial interno generado con los datos del pedido. No sustituye automáticamente una factura electrónica SUNAT."
@@ -121,11 +121,11 @@
   "faq": [
     {
       "q": "¿Los precios y el stock son reales?",
-      "a": "El catálogo se construye con el inventario del proyecto (200 equipos con precio y stock) y los productos del seed de Supabase. No se generan precios ni stock ficticios. Si Supabase está conectado, la base de datos es la fuente de verdad."
+      "a": "El catálogo se construye con el inventario real del proyecto: precios y stock registrados. No se generan precios ni stock ficticios. El stock se vuelve a validar al crear el pedido."
     },
     {
       "q": "¿Cómo compro?",
-      "a": "Agrega productos al carrito, completa tus datos y elige el método de pago. En modo local el pedido se registra en tu dispositivo y se confirma por WhatsApp. Con Supabase conectado, el pedido se guarda en la nube y queda pendiente hasta validar el pago."
+      "a": "Agrega productos al carrito, completa tus datos y elige el método de pago. Si no tienes sesión, el pedido se registra en tu dispositivo y se confirma por WhatsApp. Con cuenta activa, el pedido se guarda y queda pendiente hasta validar el pago."
     },
     {
       "q": "¿Puedo pagar con Yape o Plin?",
@@ -136,8 +136,8 @@
       "a": "No. Airi busca en el catálogo real y muestra solo productos existentes. Si no encuentra una coincidencia, lo dice y ofrece contactar al taller."
     },
     {
-      "q": "¿Necesito XAMPP?",
-      "a": "No para esta tienda estática. El hosting estático sirve el frontend y Supabase cubre datos, cuentas y pedidos. El panel PHP heredado se conserva en el proyecto como referencia, pero la tienda nueva no depende de él."
+      "q": "¿Necesito instalar algo para usar la tienda?",
+      "a": "No. Puedes usar la tienda desde el navegador, consultar el catálogo real, guardar favoritos en tu dispositivo y coordinar tu pedido. No se requiere software adicional."
     }
   ]
 }

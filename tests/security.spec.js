@@ -3,7 +3,7 @@
  * Uso: node tests/security.spec.js
  */
 const { chromium } = require('playwright');
-const URL = process.env.GALAX_TEST_URL || 'http://127.0.0.1:8000/docs/galax_preview.html';
+const URL = process.env.GALAX_TEST_URL || 'https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html';
 const fs = require('fs');
 const path = require('path');
 
@@ -113,7 +113,7 @@ function assert(name, cond, extra) {
     return [...document.querySelectorAll('iframe')].map(f => f.src);
   });
   const untrustedIframes = iframes.filter(src =>
-    src && !src.includes('galanespacial.github.io') && !src.includes('127.0.0.1') && !src.includes('localhost')
+    src && !src.includes('galanespacial.github.io')
   );
   assert('Sin iframes externos no confiables', untrustedIframes.length === 0, untrustedIframes.join(', '));
 
@@ -145,8 +145,7 @@ function assert(name, cond, extra) {
     return [...domains];
   });
   const untrustedDomains = imgDomains.filter(d =>
-    !d.includes('galanespacial.github.io') && !d.includes('127.0.0.1') && !d.includes('localhost') &&
-    !d.includes('githubusercontent.com') && !d.includes('github.com')
+    !d.includes('galanespacial.github.io') && !d.includes('githubusercontent.com')
   );
   assert('Imágenes solo de dominios confiables', untrustedDomains.length === 0, untrustedDomains.join(', '));
 

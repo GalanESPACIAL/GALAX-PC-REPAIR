@@ -5,7 +5,7 @@
  */
 const { chromium } = require('playwright');
 
-const BASE = process.env.GALAX_TEST_URL || 'http://127.0.0.1:8000/docs/galax_preview.html';
+const BASE = process.env.GALAX_TEST_URL || 'https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html';
 
 const VIEWPORTS = [
   { name: 'Mobile S',        width: 320,  height: 568 },

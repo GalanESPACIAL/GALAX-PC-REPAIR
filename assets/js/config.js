@@ -13,8 +13,8 @@ window.GALAX_CONFIG = {
   currency: 'PEN',
   locale: 'es-PE',
   supabase: {
-    url: '',          // Ej.: https://abcdefgh.supabase.co
-    anonKey: ''       // Clave pública "anon" / "publishable" del proyecto
+    url: 'https://jrowxzeazlehlcuewemb.supabase.co',
+    anonKey: ''       // Pega aquí la clave anon pública (sb_publishable_... o JWT anon). Nunca la service_role.
   },
   functions: {
     aiChat: 'ai-chat',

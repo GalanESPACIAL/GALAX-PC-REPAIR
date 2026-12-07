@@ -1,6 +1,6 @@
 /** Verificación del 3D de Airi con import dinámico de three.js. node tests/airi3d.spec.js */
 const { chromium } = require('playwright');
-const URL = process.env.GALAX_TEST_URL || 'http://127.0.0.1:8000/docs/galax_preview.html';
+const URL = process.env.GALAX_TEST_URL || 'https://galanespacial.github.io/GALAX-PC-REPAIR/docs/galax_preview.html';
 
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader', '--enable-webgl'] });
