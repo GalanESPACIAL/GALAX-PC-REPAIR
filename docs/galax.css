@@ -19,8 +19,8 @@
   right: 14px;
   bottom: 14px;
   z-index: 90;
-  width: min(1000px, calc(100% - 28px));
-  height: min(690px, calc(100dvh - 28px));
+  width: min(1060px, calc(100% - 28px));
+  height: min(660px, calc(100dvh - 28px));
   display: block;
   border-radius: 20px;
   border: 1.5px solid rgba(34, 211, 238, .72);
@@ -60,13 +60,7 @@
 }
 
 #airiPanel::after {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  z-index: 9;
-  border: 1px solid rgba(34, 211, 238, .12);
-  border-radius: 15px;
-  pointer-events: none;
+  content: none;
 }
 
 /* ------------------------------------------------------------------
@@ -77,7 +71,7 @@
   left: 0;
   top: 0;
   bottom: 0;
-  width: 46%;
+  width: 38%;
   z-index: 0;
   overflow: hidden;
   border-right: 1px solid rgba(34, 211, 238, .38);
@@ -160,7 +154,7 @@
    ------------------------------------------------------------------ */
 #airiPanel .airi-side {
   position: absolute;
-  left: 46%;
+  left: 38%;
   right: 0;
   top: 0;
   bottom: 0;
@@ -169,7 +163,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  padding-bottom: 118px;
+  padding-bottom: 0;
   background:
     linear-gradient(180deg, rgba(7, 17, 32, .96), rgba(5, 12, 24, .98)),
     repeating-linear-gradient(90deg, rgba(34, 211, 238, .04) 0 1px, transparent 1px 34px),
@@ -294,7 +288,11 @@
   flex-direction: column;
   gap: 11px;
   overflow-y: auto;
-  padding: clamp(18px, 4.5vh, 34px) 20px 12px;
+  margin: 14px 18px 0;
+  padding: 18px 20px 12px;
+  border: 1px solid rgba(34, 211, 238, .28);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(6, 16, 30, .55), rgba(4, 10, 22, .45));
   scroll-behavior: smooth;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -310,40 +308,30 @@
 
 #airiPanel .airi-welcome {
   position: relative;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   align-self: stretch;
   width: 100%;
   max-width: none;
-  min-height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding: clamp(30px, 9vh, 68px) clamp(20px, 2.6vw, 30px) clamp(20px, 3vh, 30px);
-  border: 1.5px solid rgba(34, 211, 238, .78);
-  border-radius: 18px;
-  background:
-    linear-gradient(158deg, rgba(9, 38, 52, .74), rgba(5, 16, 30, .66) 58%, rgba(12, 12, 34, .6)),
-    radial-gradient(280px 180px at 10% 0%, rgba(34, 211, 238, .1), transparent 70%);
-  box-shadow:
-    0 0 26px rgba(34, 211, 238, .28),
-    0 0 62px rgba(34, 211, 238, .08),
-    inset 0 0 42px rgba(34, 211, 238, .045);
-  backdrop-filter: blur(10px);
+  padding: 8px 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
   overflow: hidden;
 }
 
 #airiPanel .airi-welcome::after {
-  content: '';
-  position: absolute;
-  inset: 7px;
-  border: 1px solid rgba(34, 211, 238, .1);
-  border-radius: 12px;
-  pointer-events: none;
+  content: none;
 }
 
 #airiPanel .airi-welcome strong {
   display: block;
-  margin: 0 0 clamp(34px, 10.5vh, 74px);
+  margin: 0 0 26px;
   font-size: clamp(1.85rem, 2.5vw, 2.2rem);
   line-height: 1;
   font-weight: 800;
@@ -374,7 +362,7 @@
 #airiPanel .airi-body.has-messages .airi-welcome {
   flex: 0 0 auto;
   min-height: 0;
-  padding: 17px 20px;
+  padding: 8px 2px 0;
 }
 
 #airiPanel .airi-body.has-messages .airi-welcome strong {
@@ -610,12 +598,10 @@
    Barra inferior
    ------------------------------------------------------------------ */
 #airiPanel .airi-compose {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 8px;
-  z-index: 8;
-  padding: 0;
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  padding: 10px 18px 6px;
   border: 0;
   background: transparent;
 }
@@ -712,7 +698,7 @@
   border: 0;
   border-radius: 0;
   clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
-  background: linear-gradient(135deg, rgba(8, 116, 145, .78), rgba(79, 38, 145, .78));
+  background: linear-gradient(90deg, rgba(37, 99, 235, .94), rgba(8, 145, 178, .94));
   color: #fff;
   font-size: .78rem;
   font-weight: 900;
@@ -849,8 +835,8 @@
     border-radius: 17px;
   }
 
-  #airiPanel .airi-stage { width: 43%; }
-  #airiPanel .airi-side { left: 43%; padding-bottom: 116px; }
+  #airiPanel .airi-stage { width: 38%; }
+  #airiPanel .airi-side { left: 38%; padding-bottom: 0; }
   #airiPanel .airi-head { min-height: 68px; padding: 11px 14px; }
   #airiPanel .airi-avatar { width: 42px; height: 42px; }
   #airiPanel .airi-head strong { font-size: 1.02rem; }
@@ -859,7 +845,7 @@
   #airiPanel .airi-welcome { padding: 20px; }
   #airiPanel .airi-welcome strong { font-size: 1.9rem; margin-bottom: 38px; }
   #airiPanel .airi-quick { max-width: 100%; padding: 2px 14px 12px; }
-  #airiPanel .airi-compose { left: 10px; right: 10px; bottom: 7px; }
+  #airiPanel .airi-compose { position: relative; left: auto; right: auto; bottom: auto; padding: 10px 14px 4px; }
   #airiPanel .airi-form { min-height: 56px; padding-left: 14px; }
   #airiPanel .airi-form .airi-send { width: 132px; height: 46px; }
   #airiPanel .airi-footnote { font-size: .6rem; }
@@ -890,7 +876,7 @@
     left: 0;
     right: 0;
     top: 210px;
-    padding-bottom: 112px;
+    padding-bottom: 0;
   }
 
   #airiPanel .airi-head { min-height: 62px; padding: 9px 12px; gap: 9px; }
@@ -900,14 +886,14 @@
   #airiPanel .airi-head-actions { gap: 6px; }
   #airiPanel .airi-head-actions button { width: 35px; height: 35px; font-size: .9rem; }
 
-  #airiPanel .airi-body { padding: 12px 12px 8px; gap: 9px; }
+  #airiPanel .airi-body { padding: 12px 12px 8px; gap: 9px; margin: 10px 12px 0; }
   #airiPanel .airi-welcome { padding: 16px; border-radius: 15px; }
   #airiPanel .airi-welcome strong { font-size: 1.65rem; margin-bottom: 22px; }
   #airiPanel .airi-welcome p { font-size: .86rem; line-height: 1.65; max-width: 100%; }
   #airiPanel .airi-quick { gap: 7px; padding: 2px 12px 10px; }
   #airiPanel .airi-quick button { padding: 7px 12px; font-size: .74rem; }
 
-  #airiPanel .airi-compose { left: 8px; right: 8px; bottom: 6px; }
+  #airiPanel .airi-compose { position: relative; left: auto; right: auto; bottom: auto; padding: 8px 12px 4px; }
   #airiPanel .airi-form { min-height: 52px; gap: 2px; padding: 5px 5px 5px 12px; border-radius: 12px; }
   #airiPanel .airi-form input { font-size: .86rem; padding: 6px 4px; }
   #airiPanel .airi-form > button:not(.airi-send) { width: 34px; height: 34px; font-size: .95rem; }
@@ -919,7 +905,7 @@
 
 @media (max-width: 480px) {
   #airiPanel .airi-stage { height: 180px; }
-  #airiPanel .airi-side { top: 180px; padding-bottom: 108px; }
+  #airiPanel .airi-side { top: 180px; padding-bottom: 0; }
   #airiPanel .airi-head { min-height: 56px; padding: 7px 10px; }
   #airiPanel .airi-avatar { width: 34px; height: 34px; }
   #airiPanel .airi-head-actions button { width: 32px; height: 32px; font-size: .82rem; }

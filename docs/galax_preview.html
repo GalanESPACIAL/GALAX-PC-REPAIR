@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="../assets/css/galax.css">
 <link rel="stylesheet" href="galax_store.css?v=20261207c">
-<link rel="stylesheet" href="galax.css?v=20261207c">
+<link rel="stylesheet" href="galax.css?v=20261207j">
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.js"}}
 </script>
@@ -277,7 +277,6 @@
       <button type="button" data-query="Quiero reparar mi equipo">Reparación</button>
       <button type="button" data-query="Quiero servicio técnico">Soporte</button>
     </div>
-  </div>
   <div class="airi-compose">
     <div class="airi-suggest" id="suggest" hidden></div>
     <form class="airi-form" id="chatForm">
@@ -292,6 +291,7 @@
     <div class="airi-footnote">Airi usa el catálogo real y puede equivocarse. Confirma stock y compatibilidad con el equipo. No compartas datos de tarjeta por chat. <a href="https://chat.whatsapp.com/I7Syor85Jia6lfE6oIJ7tX?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">Privacidad</a>.</div>
     <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" hidden aria-label="Subir imagen para análisis">
   </div>
+  </div>
 </div>
 
 <script src="../assets/js/i18n.js?v=20261207c" defer></script>
@@ -305,7 +305,7 @@
   window.__galaxLoadAiri = function () {
     if (window.GALAX_AIRI) return Promise.resolve(window.GALAX_AIRI);
     if (!loading) {
-      loading = import('./airi.js?v=20261207g').then(function () {
+      loading = import('./airi.js?v=20261207j').then(function () {
         return window.GALAX_AIRI || null;
       }).catch(function () { return null; });
     }

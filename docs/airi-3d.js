@@ -187,9 +187,9 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
       modelSize = modelBox.getSize(new THREE.Vector3());
       modelCenter = modelBox.getCenter(new THREE.Vector3());
 
-      // Cintura: el pelvis está a ~26 % del alto del Box3; 30 % da un
-      // margen seguro para que la cadera no se recorte.
-      waistY = modelBox.min.y + modelSize.y * 0.30;
+      // Cintura: se muestra el cuerpo hasta la cadera (como el render de
+      // referencia: cabeza, torso y armadura con las placas abdominales).
+      waistY = modelBox.min.y + modelSize.y * 0.20;
 
       resize();
       if (fallback) fallback.hidden = true;
