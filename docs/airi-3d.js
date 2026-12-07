@@ -234,11 +234,9 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     const ua = bones.upperarm_r;
     const la = bones.lowerarm_r;
     const ha = bones.hand_r;
-    if (ua) ua.rotateZ(-2.05 * env);
-    if (la) la.rotateZ(-0.55 * env + wave * 0.35);
+    if (ua) ua.rotateZ(2.05 * env);
+    if (la) la.rotateZ(0.45 * env + wave * 0.35);
     if (ha) ha.rotateZ(wave * 0.55);
-    const head = bones.head;
-    if (head) head.rotateZ(0.06 * env);
   }
 
   function startGreeting(ms = GREET_MS) {
@@ -375,8 +373,8 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
   scene = new THREE.Scene();
 
   // Iluminación de estudio 3 puntos.
-  const key = new THREE.DirectionalLight(0xfff5eb, 1.8);
-  key.position.set(2.2, 4.0, -3.2);
+  const key = new THREE.DirectionalLight(0xfff5eb, 1.9);
+  key.position.set(2.2, 4.0, 3.2);
   scene.add(key);
 
   const fill = new THREE.HemisphereLight(0xdde8ff, 0x2a2d3d, 0.9);
@@ -386,8 +384,8 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
   rim.position.set(-1.6, 2.8, 3.2);
   scene.add(rim);
 
-  const front = new THREE.DirectionalLight(0xffffff, 0.9);
-  front.position.set(0, 2.2, -2.6);
+  const front = new THREE.DirectionalLight(0xffffff, 1.1);
+  front.position.set(0, 2.2, 2.6);
   scene.add(front);
 
   camera = new THREE.PerspectiveCamera(28, 1, 0.01, 100);
