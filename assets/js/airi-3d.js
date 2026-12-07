@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../../docs/vendor/loaders/GLTFLoader.js';
 
-const MODEL_URL = new URL('../../docs/Cuerpo_SANARA%20IA/airi_nuevo.glb?v=20261207d', import.meta.url).href;
+const MODEL_URL = new URL('../../docs/Cuerpo_SANARA%20IA/airi_nuevo.glb?v=20261207i', import.meta.url).href;
 const bones = {};
 let panel, stage, fallback, renderer, scene, camera, clock, model3d = null, mixer = null;
 let started = false, waveUntil = 0, speakingUntil = 0, typingUntil = 0;

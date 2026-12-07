@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL_PATH = './Cuerpo_SANARA IA/airi_nuevo.glb?v=20261207d';
+const MODEL_PATH = './Cuerpo_SANARA IA/airi_nuevo.glb?v=20261207i';
 const GREET_MS = 2500;
 
 /**

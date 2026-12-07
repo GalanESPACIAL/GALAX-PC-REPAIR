@@ -11,7 +11,7 @@ if (container) {
   const fallback = container.querySelector('.sanara-fallback');
   const panel = document.getElementById('chatPanel');
   const visible = () => !panel || panel.classList.contains('open');
-  const MODEL_URL = new URL('../../docs/Cuerpo_SANARA%20IA/airi_nuevo.glb?v=20261207d', import.meta.url).href;
+  const MODEL_URL = new URL('../../docs/Cuerpo_SANARA%20IA/airi_nuevo.glb?v=20261207i', import.meta.url).href;
 
   let renderer;
   let skinnedMesh = null;
