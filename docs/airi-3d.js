@@ -220,7 +220,7 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
   }
 
   /**
-   * Saludo de bienvenida: levanta el brazo derecho y lo balancea.
+   * Saludo de bienvenida: levanta el brazo (lado derecho de la pantalla) y lo balancea.
    * Se aplica despues del mixer en cada frame (rotacion aditiva sobre
    * la pose Levitate_Idle) y regresa suavemente al reposo.
    */
@@ -231,12 +231,12 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     const env = Math.sin(Math.PI * Math.pow(t, 0.85));
     if (env <= 0.001) return;
     const wave = Math.sin((now - greetStart) * 0.012) * env;
-    const ua = bones.upperarm_r;
-    const la = bones.lowerarm_r;
-    const ha = bones.hand_r;
-    if (ua) ua.rotateZ(2.05 * env);
-    if (la) la.rotateZ(0.45 * env + wave * 0.35);
-    if (ha) ha.rotateZ(wave * 0.55);
+    const ua = bones.upperarm_l;
+    const la = bones.lowerarm_l;
+    const ha = bones.hand_l;
+    if (ua) ua.rotateZ(2.0 * env);
+    if (la) la.rotateX(-1.8 * env);
+    if (ha) ha.rotateZ(wave * 0.5);
   }
 
   function startGreeting(ms = GREET_MS) {
