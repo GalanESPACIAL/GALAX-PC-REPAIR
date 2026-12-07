@@ -311,6 +311,21 @@
     }
     return loading;
   };
+  // El boton flotante debe abrir el chat aunque airi.js aun no haya cargado:
+  // en catalogo la banda "Habla con Airi" no entra en pantalla y el modulo
+  // no se carga solo. En captura: si estaba cerrado, lo abre al terminar de
+  // cargar; el toggle propio de airi.js queda intacto para cerrar.
+  var airiFabBtn = document.getElementById('airiFab');
+  if (airiFabBtn) {
+    airiFabBtn.addEventListener('click', function () {
+      var wasOpen = !!(window.GALAX_AIRI && typeof window.GALAX_AIRI.isOpen === 'function' && window.GALAX_AIRI.isOpen());
+      if (!wasOpen) {
+        window.__galaxLoadAiri().then(function (api) {
+          if (api && typeof api.open === 'function' && !api.isOpen()) api.open();
+        });
+      }
+    }, true);
+  }
   window.addEventListener('load', function () {
     var band = document.querySelector('.gx-airi-band');
     if (!band || !('IntersectionObserver' in window)) return;
