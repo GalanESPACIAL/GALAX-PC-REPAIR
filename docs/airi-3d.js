@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL_PATH = './Cuerpo_SANARA IA/sanara_listo.glb?v=20261207a';
+const MODEL_PATH = './Cuerpo_SANARA IA/airi_nuevo.glb?v=20261207d';
 const GREET_MS = 2500;
 
 /**
@@ -20,6 +20,7 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
 
   const panelOpen = typeof isPanelOpen === 'function' ? isPanelOpen : () => true;
   const bones = {};
+  const skinnedMeshes = [];
 
   let renderer = null;
   let scene = null;
@@ -109,6 +110,8 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     // Única fuente de movimiento del esqueleto: Levitate_Idle original.
     if (mixer) mixer.update(dt);
 
+    applyGreetingWave(now);
+
     if (skinned) updateMorphs(now, dt);
 
     if (panelOpen() && !document.hidden) renderer.render(scene, camera);
@@ -123,7 +126,7 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
 
         if (object.isMesh) {
           object.frustumCulled = false;
-          if (object.isSkinnedMesh) skinned = object;
+          if (object.isSkinnedMesh) { skinned = object; skinnedMeshes.push(object); }
 
           const convert = (source) => {
             if (!source) return source;
@@ -141,7 +144,7 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
             }
             const material = new THREE.MeshStandardMaterial({
               map: texture,
-              color: 0xffffff,
+              color: source.color ? source.color.clone() : 0xffffff,
               emissive: new THREE.Color(0x000000),
               emissiveMap: null,
               emissiveIntensity: 0,
@@ -216,6 +219,28 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     }
   }
 
+  /**
+   * Saludo de bienvenida: levanta el brazo derecho y lo balancea.
+   * Se aplica despues del mixer en cada frame (rotacion aditiva sobre
+   * la pose Levitate_Idle) y regresa suavemente al reposo.
+   */
+  function applyGreetingWave(now) {
+    if (now >= greetEnd || !panelOpen()) return;
+    const total = Math.max(1, greetEnd - greetStart);
+    const t = Math.min(1, Math.max(0, (now - greetStart) / total));
+    const env = Math.sin(Math.PI * Math.pow(t, 0.85));
+    if (env <= 0.001) return;
+    const wave = Math.sin((now - greetStart) * 0.012) * env;
+    const ua = bones.upperarm_r;
+    const la = bones.lowerarm_r;
+    const ha = bones.hand_r;
+    if (ua) ua.rotateZ(-2.05 * env);
+    if (la) la.rotateZ(-0.55 * env + wave * 0.35);
+    if (ha) ha.rotateZ(wave * 0.55);
+    const head = bones.head;
+    if (head) head.rotateZ(0.06 * env);
+  }
+
   function startGreeting(ms = GREET_MS) {
     if (!ready) {
       pendingGreet = true;
@@ -237,11 +262,17 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
   }
 
   function setMorphValue(name, value) {
-    if (!morphDict || !morphInfluences) return false;
-    const index = morphDict[name];
-    if (index === undefined) return false;
-    morphInfluences[index] = value;
-    return true;
+    let applied = false;
+    for (const mesh of skinnedMeshes) {
+      const dict = mesh.morphTargetDictionary;
+      const inf = mesh.morphTargetInfluences;
+      if (!dict || !inf) continue;
+      const index = dict[name];
+      if (index === undefined) continue;
+      inf[index] = value;
+      applied = true;
+    }
+    return applied;
   }
 
   /**
@@ -281,6 +312,16 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
       const smileTarget = now < greetEnd ? 0.45 : 0.15;
       const smileLerp = Math.min(1, dt * 6);
       inf[idxSmile] += (smileTarget - inf[idxSmile]) * smileLerp;
+    }
+
+    // El nuevo cuerpo trae 4 mallas skinned (piel/ojos/cabello/traje):
+    // se aplican los mismos valores de expresion a todas.
+    for (const mesh of skinnedMeshes) {
+      if (!mesh.morphTargetInfluences || mesh === skinned) continue;
+      const other = mesh.morphTargetInfluences;
+      if (idxBlink !== undefined) other[idxBlink] = inf[idxBlink];
+      if (idxMouth !== undefined) other[idxMouth] = inf[idxMouth];
+      if (idxSmile !== undefined) other[idxSmile] = inf[idxSmile];
     }
   }
 

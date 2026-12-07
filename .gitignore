@@ -23,6 +23,7 @@ gemma-4-E4B-it/
 
 # Excepción: modelo 3D de Airi (necesario para el asistente en producción)
 !docs/Cuerpo_SANARA IA/sanara_listo.glb
+!docs/Cuerpo_SANARA IA/airi_nuevo.glb
 !docs/models/airi/sanara_listo.glb
 
 # Backups locales (no forman parte del sitio publicado)
