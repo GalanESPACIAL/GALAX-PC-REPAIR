@@ -296,11 +296,11 @@
 
   const EXTRA_MEDIA = {
     'PC-001': {
-      images: ['assets/img/productos/LAP-001.png', 'assets/img/optimized/laptop-hp.jpg'],
+      images: ['assets/img/productos/LAP-001.webp', 'assets/img/optimized/laptop-hp.jpg'],
       video: 'docs/producto/Laptop/Laptop-HP-Pavilion-15/Laptop-HP-Pavilion-15_video01.mp4'
     },
     'PC-041': {
-      images: ['assets/img/productos/LAP-002.png', 'assets/img/optimized/laptop-lenovo.jpg', 'docs/producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3_01.png', 'docs/producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3_02.jpg'],
+      images: ['assets/img/productos/LAP-002.webp', 'assets/img/optimized/laptop-lenovo.jpg', 'docs/producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3_01.webp', 'docs/producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3_02.jpg'],
       video: null
     }
   };
@@ -966,7 +966,7 @@
   function adSlides() {
     return ADS.map((ad, index) => {
       const media = ad.type === 'video'
-        ? '<video src="' + attr(fixPath(ad.src)) + '" poster="' + attr(fixPath(ad.poster || '')) + '" controls muted playsinline preload="metadata"' + (ad.autoplay ? ' autoplay' : '') + (ad.loop ? ' loop' : '') + ' data-ad-video="' + index + '"' + (ad.autoplay ? ' data-ad-autoplay="1"' : '') + '></video>'
+        ? '<video src="' + attr(fixPath(ad.src)) + '" poster="' + attr(fixPath(ad.poster || '')) + '" controls muted playsinline preload="none"' + (ad.loop ? ' loop' : '') + ' data-ad-video="' + index + '"' + (ad.autoplay ? ' data-ad-autoplay="1"' : '') + '></video>'
         : '<img src="' + attr(fixPath(ad.src)) + '" alt="' + attr(ad.title) + '" loading="' + (index === 0 ? 'eager' : 'lazy') + '">';
       return '<div class="gx-ad-slide" data-ad-slide="' + index + '">' + media +
         '<div class="gx-ad-copy"><span class="eyebrow">' + esc(ad.eyebrow) + '</span><h3>' + esc(ad.title) + '</h3><p>' + esc(ad.text) + '</p><a class="btn btn-primary btn-sm" href="' + attr(ad.url) + '">' + esc(ad.cta) + ' ' + icon('arrowRight', 'icon-sm') + '</a></div></div>';
@@ -3363,17 +3363,23 @@
     const toggle = $('#menuToggle');
     if (toggle) toggle.setAttribute('aria-expanded', 'false');
   }
+  function withAiri(action) {
+    if (window.GALAX_AIRI && typeof window.GALAX_AIRI.open === 'function') { action(window.GALAX_AIRI); return; }
+    toast('Cargando Airi…', 'info');
+    const loader = window.__galaxLoadAiri;
+    if (typeof loader !== 'function') { toast('Airi se está cargando. Intenta de nuevo en un segundo.', 'info'); return; }
+    loader().then(function () {
+      if (window.GALAX_AIRI && typeof window.GALAX_AIRI.open === 'function') action(window.GALAX_AIRI);
+      else toast('Airi no está disponible en este momento.', 'error');
+    });
+  }
   function openAiri() {
     closeMenu();
-    if (window.GALAX_AIRI && typeof window.GALAX_AIRI.open === 'function') window.GALAX_AIRI.open();
-    else toast('Airi se está cargando. Intenta de nuevo en un segundo.', 'info');
+    withAiri(function (airi) { airi.open(); });
   }
   function askAiri(text) {
     closeMenu();
-    if (window.GALAX_AIRI && typeof window.GALAX_AIRI.ask === 'function') {
-      window.GALAX_AIRI.open();
-      window.GALAX_AIRI.ask(text);
-    } else toast('Airi se está cargando. Intenta de nuevo en un segundo.', 'info');
+    withAiri(function (airi) { airi.open(); if (typeof airi.ask === 'function') airi.ask(text); });
   }
 
   /* ------------------------------------------------------------------ */

@@ -29,8 +29,8 @@
 <link rel="stylesheet" href="../assets/vendor/fonts/google-fonts.css">
 <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="../assets/css/galax.css">
-<link rel="stylesheet" href="galax_store.css?v=20261207a">
-<link rel="stylesheet" href="galax.css?v=20261207a">
+<link rel="stylesheet" href="galax_store.css?v=20261207c">
+<link rel="stylesheet" href="galax.css?v=20261207c">
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.js"}}
 </script>
@@ -294,12 +294,36 @@
   </div>
 </div>
 
-<script src="../assets/js/i18n.js" defer></script>
-<script src="../assets/js/config.js" defer></script>
-<script src="../assets/js/supabase-client.js" defer></script>
-<script src="galax_store.js?v=20261207a" defer></script>
+<script src="../assets/js/i18n.js?v=20261207c" defer></script>
+<script src="../assets/js/config.js?v=20261207c" defer></script>
+<script src="../assets/js/supabase-client.js?v=20261207c" defer></script>
+<script src="galax_store.js?v=20261207c" defer></script>
 
-<script type="module" src="airi.js?v=20261207a"></script>
+<script>
+(function () {
+  var loading = null;
+  window.__galaxLoadAiri = function () {
+    if (window.GALAX_AIRI) return Promise.resolve(window.GALAX_AIRI);
+    if (!loading) {
+      loading = import('./airi.js?v=20261207c').then(function () {
+        return window.GALAX_AIRI || null;
+      }).catch(function () { return null; });
+    }
+    return loading;
+  };
+  window.addEventListener('load', function () {
+    var band = document.querySelector('.gx-airi-band');
+    if (!band || !('IntersectionObserver' in window)) return;
+    var obs = new IntersectionObserver(function (entries) {
+      if (entries.some(function (entry) { return entry.isIntersecting; })) {
+        obs.disconnect();
+        window.__galaxLoadAiri();
+      }
+    }, { rootMargin: '400px' });
+    obs.observe(band);
+  });
+})();
+</script>
 <script src="block-inspect.js"></script>
 </body>
 </html>

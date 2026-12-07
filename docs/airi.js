@@ -100,7 +100,7 @@ if ('requestIdleCallback' in window) {
    Catálogo real
    ------------------------------------------------------------------ */
 const PHOTOS = {
-  'PC-001': 'producto/Laptop/Laptop-HP-Pavilion-15/Laptop-HP-Pavilion-15.png',
+  'PC-001': 'producto/Laptop/Laptop-HP-Pavilion-15/Laptop-HP-Pavilion-15.webp',
   'PC-041': 'producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3.png',
   'PC-Y540': 'producto/Laptop/Lenovo Legion Y540/Lenovo Legion Y540.webp'
 };

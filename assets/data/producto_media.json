@@ -26,7 +26,7 @@
           "name": "Laptop-HP-Pavilion-15",
           "label": "Laptop-HP-Pavilion-15",
           "images": [
-            "docs/producto/Laptop/Laptop-HP-Pavilion-15/Laptop-HP-Pavilion-15.png"
+            "docs/producto/Laptop/Laptop-HP-Pavilion-15/Laptop-HP-Pavilion-15.webp"
           ],
           "video": "docs/producto/Laptop/Laptop-HP-Pavilion-15/Laptop-HP-Pavilion-15_video01.mp4",
           "match": [
@@ -37,7 +37,7 @@
           "name": "Laptop-Lenovo-IdeaPad-3",
           "label": "Laptop-Lenovo-IdeaPad-3",
           "images": [
-            "docs/producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3_01.png",
+            "docs/producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3_01.webp",
             "docs/producto/Laptop/Laptop-Lenovo-IdeaPad-3/Laptop-Lenovo-IdeaPad-3_02.jpg"
           ],
           "video": null,
