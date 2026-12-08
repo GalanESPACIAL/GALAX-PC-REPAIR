@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208f';
+const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208i';
 const GREET_MS = 2500;
 
 /**
@@ -34,6 +34,8 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
   let modelCenter = null;
   let waistY = 0;
   let focusX = null;
+  let restPelvisY = null;
+  let restRootY = null;
   let ready = false;
   let disposed = false;
   let rafId = 0;
@@ -83,7 +85,7 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     // Encuadre: corona apenas sobre la cabeza hasta debajo de la cintura
     // (incluye abdominales/caderas) para que el corte inferior se apoye en
     // el borde del escenario y se desvanezca con la viñeta, sin flotar cortado.
-    const topY = modelBox.max.y + 0.06;
+    const topY = modelBox.max.y + 0.22;
     const bottomY = waistY;
     const visibleHeight = Math.max(0.35, topY - bottomY);
     // 1.20x de aire horizontal para que brazos y cabello entren completos.
@@ -92,14 +94,14 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     const halfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
     const distanceForHeight = (visibleHeight * 0.5) / Math.tan(halfFov);
     const distanceForWidth = (visibleWidth * 0.5) / (Math.tan(halfFov) * aspect);
-    const distance = Math.max(distanceForHeight, distanceForWidth) * 1.07;
+    const distance = Math.max(distanceForHeight, distanceForWidth) * 1.18;
 
     // Eje anatomico cabeza/columna, no el centro del Box3: el volumen del
     // cabello desplaza ese centro y corria todo el modelo de lado.
     const centerX = focusX === null ? modelCenter.x : focusX;
     // La camara mira apenas mas abajo para subir el rostro hacia el centro
     // del halo luminoso del fondo del escenario.
-    const centerY = (topY + bottomY) * 0.5 - visibleHeight * 0.04;
+    const centerY = (topY + bottomY) * 0.5 - visibleHeight * 0.02;
     camera.position.set(centerX, centerY, modelCenter.z + distance);
     camera.lookAt(centerX, centerY, modelCenter.z);
     camera.near = Math.max(0.01, distance * 0.02);
@@ -116,7 +118,11 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     const now = performance.now();
 
     // Única fuente de movimiento del esqueleto: Levitate_Idle original.
+    // Sin levitación visible: se fija la altura de pelvis/raíz en reposo
+    // tras cada update (se conserva el resto del idle: respiración/saludo).
     if (mixer) mixer.update(dt);
+    if (bones.pelvis && restPelvisY !== null) bones.pelvis.position.y = restPelvisY;
+    if (bones.root && restRootY !== null) bones.root.position.y = restRootY;
 
     applyGreetingWave(now);
 
@@ -237,6 +243,11 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
       // Reproducción exclusiva de la animación original Levitate_Idle.
       // Sin IK, sin fases y sin rotaciones manuales de columna/brazos.
       mixer = new THREE.AnimationMixer(model);
+      // Sin levitación: capturar la altura en reposo ANTES de reproducir
+      // el clip, para fijarla en cada frame (ver animate()).
+      if (bones.pelvis) restPelvisY = bones.pelvis.position.y;
+      if (bones.root) restRootY = bones.root.position.y;
+
       if (gltf.animations && gltf.animations.length) {
         mixer.clipAction(gltf.animations[0]).play();
         mixer.update(0);
@@ -246,8 +257,8 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
       modelSize = modelBox.getSize(new THREE.Vector3());
       modelCenter = modelBox.getCenter(new THREE.Vector3());
 
-      // Cintura: cuerpo completo con piernas visibles (recorte bajo los pies
-      // para que el modelo con piernas entre entero en el escenario).
+      // Recorte en falda/cadera: la falda se funde con la viñeta inferior
+      // del escenario, sin que se note la ausencia de piernas/pies.
       waistY = modelBox.min.y + modelSize.y * 0.16;
       const focusBones = [bones.head, bones.spine_03].filter(Boolean);
       if (focusBones.length) {
