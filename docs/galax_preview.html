@@ -298,7 +298,7 @@
 <script src="../assets/js/config.js?v=20261207c" defer></script>
 <script src="../assets/js/supabase-client.js?v=20261207h" defer></script>
 <script src="../assets/vendor/jspdf.umd.min.js" defer></script>
-<script src="galax_store.js?v=20261207o" defer></script>
+<script src="galax_store.js?v=20261207p" defer></script>
 
 <script>
 (function () {
@@ -306,25 +306,27 @@
   window.__galaxLoadAiri = function () {
     if (window.GALAX_AIRI) return Promise.resolve(window.GALAX_AIRI);
     if (!loading) {
-      loading = import('./airi.js?v=20261207j').then(function () {
+      loading = import('./airi.js?v=20261207k').then(function () {
         return window.GALAX_AIRI || null;
       }).catch(function () { return null; });
     }
     return loading;
   };
-  // El boton flotante debe abrir el chat aunque airi.js aun no haya cargado:
-  // en catalogo la banda "Habla con Airi" no entra en pantalla y el modulo
-  // no se carga solo. En captura: si estaba cerrado, lo abre al terminar de
-  // cargar; el toggle propio de airi.js queda intacto para cerrar.
+  // El boton flotante abre el mismo modal del chat aunque airi.js aun no
+  // haya cargado: en catalogo la banda "Habla con Airi" no entra en pantalla
+  // y el modulo no se carga solo. Este enlace es el unico dueno del clic del
+  // FAB en esta pagina (airi.js lo respeta con dataset.galaxAiriBound).
   var airiFabBtn = document.getElementById('airiFab');
   if (airiFabBtn) {
+    airiFabBtn.dataset.galaxAiriBound = '1';
     airiFabBtn.addEventListener('click', function () {
-      var wasOpen = !!(window.GALAX_AIRI && typeof window.GALAX_AIRI.isOpen === 'function' && window.GALAX_AIRI.isOpen());
-      if (!wasOpen) {
-        window.__galaxLoadAiri().then(function (api) {
-          if (api && typeof api.open === 'function' && !api.isOpen()) api.open();
-        });
+      if (window.GALAX_AIRI && typeof window.GALAX_AIRI.isOpen === 'function' && window.GALAX_AIRI.isOpen()) {
+        if (typeof window.GALAX_AIRI.close === 'function') window.GALAX_AIRI.close();
+        return;
       }
+      window.__galaxLoadAiri().then(function (api) {
+        if (api && typeof api.open === 'function' && !api.isOpen()) api.open();
+      });
     }, true);
   }
   window.addEventListener('load', function () {

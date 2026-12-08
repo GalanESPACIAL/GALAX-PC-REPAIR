@@ -3382,7 +3382,7 @@
   }
   function askAiri(text) {
     closeMenu();
-    withAiri(function (airi) { airi.open(); if (typeof airi.ask === 'function') airi.ask(text); });
+    withAiri(function (airi) { if (typeof airi.ask === 'function') airi.ask(text); else airi.open(); });
   }
 
   /* ------------------------------------------------------------------ */

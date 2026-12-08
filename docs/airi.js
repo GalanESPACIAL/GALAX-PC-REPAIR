@@ -589,7 +589,9 @@ function closePanel() {
   clearChat();
 }
 
-if (airiFab) {
+/* Respaldo: el FAB solo enlaza aqui si la pagina no lo hizo antes
+   (galax_preview.html lo marca con dataset.galaxAiriBound). */
+if (airiFab && !airiFab.dataset.galaxAiriBound) {
   airiFab.addEventListener('click', () => {
     if (panel.classList.contains('open')) {
       closePanel();
@@ -600,8 +602,11 @@ if (airiFab) {
   });
 }
 
-const closeBtn = document.getElementById('closeChat');
-if (closeBtn) closeBtn.addEventListener('click', closePanel);
+/* La X cierra el mismo panel sin importar qué botón lo abrió: se escucha
+   por delegación para que funcione aunque el botón se recree en el DOM. */
+document.addEventListener('click', function (event) {
+  if (event.target.closest && event.target.closest('#closeChat')) closePanel();
+});
 
 if (clearBtn) {
   clearBtn.addEventListener('click', () => {
