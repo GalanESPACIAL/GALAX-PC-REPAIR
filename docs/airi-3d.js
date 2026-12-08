@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208b';
+const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208e';
 const GREET_MS = 2500;
 
 /**
@@ -246,8 +246,8 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
       modelSize = modelBox.getSize(new THREE.Vector3());
       modelCenter = modelBox.getCenter(new THREE.Vector3());
 
-      // Cintura: se muestra el cuerpo hasta la cadera (como el render de
-      // referencia: cabeza, torso y armadura con las placas abdominales).
+      // Cintura: cuerpo completo con piernas visibles (recorte bajo los pies
+      // para que el modelo con piernas entre entero en el escenario).
       waistY = modelBox.min.y + modelSize.y * 0.16;
       const focusBones = [bones.head, bones.spine_03].filter(Boolean);
       if (focusBones.length) {
