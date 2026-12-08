@@ -985,6 +985,7 @@
     const faq = (state.content.faq || []).slice(0, 6);
     const b = brand();
     const showcase = showcaseRaw ? {
+      code: 'MON-003',
       name: showcaseRaw.name,
       brand: showcaseRaw.brand,
       description: showcaseRaw.description,
@@ -992,6 +993,7 @@
       video: fixPath(showcaseRaw.video || ''),
       specs: showcaseRaw.specs || []
     } : null;
+    const showcaseProduct = showcase ? state.productMap.get('MON-003') : null;
     const heroImage = fixPath('../assets/img/store/galax-store.jpg');
     const airiImage = fixPath('../assets/img/optimized/airi.jpg');
     const aboutImage = fixPath((state.content.about && state.content.about.image) || '../assets/img/store/galax-store.jpg');
@@ -1033,8 +1035,8 @@
       '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Selección del catálogo</span><h2>Productos destacados</h2><p>Precios y stock tomados del inventario real. Las imágenes referenciales están señaladas; no se presentan como fotos del producto.</p></div><a class="gx-link-more" href="#/catalogo?sort=relevance">Explorar más ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
         productGrid(featured, '') + '</div></section>' +
       (realPhotos.length ? '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Material real</span><h2>Productos con foto real</h2><p>Solo los productos que tienen una fotografía real registrada en el proyecto muestran la etiqueta <strong>Foto real</strong>. Los demás usan una imagen referencial claramente identificada.</p></div></div>' + productGrid(realPhotos, '') + '</div></section>' : '') +
-      (showcase ? '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Documentado en el proyecto</span><h2>' + esc(showcase.name) + '</h2><p>' + esc(showcase.description) + '</p></div><button type="button" class="btn btn-soft btn-sm" data-open-showcase>' + icon('camera', 'icon-sm') + 'Ver fotos y video</button></div>' +
-        '<div class="gx-showcase-grid"><article class="gx-showcase-card"><div class="gx-showcase-media"><img src="' + attr(showcase.images[0] || '') + '" alt="' + attr(showcase.name) + '" loading="lazy" width="600" height="400"><div class="gx-media-badges"><span class="gx-media-btn">' + icon('camera') + '<span>' + showcase.images.length + '</span></span>' + (showcase.video ? '<span class="gx-media-btn gx-video-btn">' + icon('video') + '<span>Video</span></span>' : '') + '</div></div><div class="gx-showcase-body"><h3>' + esc(showcase.name) + '</h3><p>' + esc(showcase.brand || 'Samsung') + ' · ' + esc((showcase.specs || []).join(' · ')) + '</p><div class="gx-showcase-actions"><button type="button" class="btn btn-primary btn-sm" data-open-showcase>Ver ficha</button><a class="btn btn-ghost btn-sm" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">Consultar</a></div></div></article></div></div></section>' : '') +
+      (showcase ? '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Monitor destacado</span><h2>' + esc(showcase.name) + '</h2><p>' + esc(showcase.description) + '</p></div><button type="button" class="btn btn-soft btn-sm" data-open-product="MON-003">' + icon('camera', 'icon-sm') + 'Ver ficha</button></div>' +
+        '<div class="gx-showcase-grid"><article class="gx-showcase-card"><div class="gx-showcase-media"><img src="' + attr(showcase.images[0] || '') + '" alt="' + attr(showcase.name) + '" loading="lazy" width="600" height="400"><div class="gx-media-badges"><span class="gx-media-btn">' + icon('camera') + '<span>' + showcase.images.length + '</span></span>' + (showcase.video ? '<span class="gx-media-btn gx-video-btn">' + icon('video') + '<span>Video</span></span>' : '') + '</div></div><div class="gx-showcase-body"><h3>' + esc(showcase.name) + '</h3><p>' + esc(showcase.brand || 'Samsung') + ' · ' + esc((showcase.specs || []).join(' · ')) + '</p><div class="gx-price-row"><div class="price"><small>Precio</small><strong>' + money(showcaseProduct ? showcaseProduct.price : 499) + '</strong></div><span class="gx-stock">' + esc(showcaseProduct ? stockInfo(showcaseProduct).text : 'Stock: 5') + '</span></div><div class="gx-showcase-actions"><button type="button" class="btn btn-primary btn-sm" data-add="MON-003">' + icon('cart', 'icon-sm') + 'Añadir</button><button type="button" class="btn btn-ghost btn-sm" data-open-product="MON-003">Ver ficha</button></div></div></article></div></div></section>' : '') +
       '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Servicio técnico</span><h2>' + esc(home.servicesTitle || 'Servicio técnico con seguimiento') + '</h2><p>' + esc(home.servicesText || '') + '</p></div><a class="gx-link-more" href="#/servicios">Ver servicios ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
         '<div class="gx-service-grid">' + services.map((s) => '<article class="gx-service-card"><span class="icon-wrap">' + icon(serviceIcon(s)) + '</span><h3>' + esc(s.name) + '</h3><p>' + esc(s.description) + '</p><a class="btn btn-ghost btn-sm" href="#/servicios">Solicitar información ' + icon('arrowRight', 'icon-sm') + '</a></article>').join('') + '</div></div></section>' +
       '<section class="gx-section"><div class="container"><div class="gx-airi-band"><img src="' + attr(airiImage) + '" alt="Airi, asistente de GALAX PC REPAIR" loading="lazy" width="400" height="400"><div class="gx-airi-band-copy"><span class="eyebrow">Asistente del catálogo</span><h2>Habla con Airi</h2><p>Airi conserva su identidad y su cuerpo 3D. Consulta productos reales, precios y stock. Si no encuentra una coincidencia, lo dice y te deriva al grupo oficial. No inventa productos ni pagos.</p><div class="gx-airi-prompts"><button type="button" data-airi-ask="laptop para estudiar hasta 3500">Laptop para estudiar</button><button type="button" data-airi-ask="computadora gaming">Computadora gaming</button><button type="button" data-airi-ask="envíos y recojo">Envíos y recojo</button><button type="button" data-airi-ask="servicio técnico">Servicio técnico</button></div><div class="gx-flex gx-wrap"><button type="button" class="btn btn-violet" data-airi-open>' + icon('sparkles', 'icon-sm') + 'Abrir chat de Airi</button><a class="btn btn-ghost" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Grupo oficial</a></div></div></div></div></section>' +
@@ -1145,34 +1147,11 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Ficha de showcase (material real, no producto inventado)           */
-  /* ------------------------------------------------------------------ */
-  function openShowcase() {
-    const raw = state.catalog && state.catalog.showcase && state.catalog.showcase[0];
-    if (!raw) { toast('No hay material de showcase disponible.', 'info'); return; }
-    const images = (raw.images || []).map(fixPath);
-    const video = fixPath(raw.video || '');
-    const media = images[0] ? '<img src="' + attr(images[0]) + '" alt="' + attr(raw.name) + '">' : '';
-    const thumbs = images.map((src, i) => '<button type="button" data-showcase-media="' + i + '"><img src="' + attr(src) + '" alt=""></button>').join('') + (video ? '<button type="button" data-showcase-media="video">' + icon('video') + '</button>' : '');
-    openModal(
-      '<div class="modal gx-product-modal" role="dialog" aria-modal="true" aria-labelledby="showcaseTitle"><div class="backdrop is-open" data-close-modal></div><div class="modal-card"><button type="button" class="icon-btn modal-close" data-close-modal aria-label="Cerrar">' + icon('close') + '</button>' +
-        '<div class="gx-product-layout"><div class="gx-product-gallery"><div class="gx-gallery-main" id="showcaseMain">' + media + '</div><div class="gx-gallery-thumbs">' + thumbs + '</div></div>' +
-        '<div class="gx-product-info"><span class="gx-brand-line">Material real del proyecto</span><h2 id="showcaseTitle">' + esc(raw.name) + '</h2><p class="gx-product-desc">' + esc(raw.description || '') + '</p><div class="gx-product-price-row"><div><span class="gx-muted gx-tiny">Precio y stock</span><strong style="display:block;font-size:1.05rem">Se confirman por WhatsApp</strong></div><span class="badge badge-amber">No publicado como producto</span></div>' +
-          '<div class="gx-spec-table">' + (raw.specs || []).map((s) => '<div class="gx-spec-row"><span>Característica</span><strong>' + esc(s) + '</strong></div>').join('') + '</div>' +
-          '<p class="gx-product-note">Este material documenta un equipo real del proyecto, pero no se publica como producto con precio o stock inventado. Consulta disponibilidad con el equipo.</p>' +
-          '<div class="gx-product-buy"><a class="btn btn-primary" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Consultar por WhatsApp</a><button type="button" class="btn btn-ghost" data-close-modal>Volver</button></div>' +
-        '</div></div></div></div>'
-    );
-    const main = $('#showcaseMain');
-    $$('[data-showcase-media]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const value = btn.getAttribute('data-showcase-media');
-        if (value === 'video' && video) main.innerHTML = '<video src="' + attr(video) + '" controls playsinline preload="metadata"></video>';
-        else if (images[Number(value)]) main.innerHTML = '<img src="' + attr(images[Number(value)]) + '" alt="' + attr(raw.name) + '">';
-      });
-    });
-  }
+  /* Ficha del monitor Samsung 24 (MON-003): usa la ficha normal de producto */
+  function openShowcase() { openProduct('MON-003'); }
 
+  /* ------------------------------------------------------------------ */
+  
   /* ------------------------------------------------------------------ */
   /* Catálogo                                                           */
   /* ------------------------------------------------------------------ */
