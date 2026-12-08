@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208p';
+const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208q';
 const GREET_MS = 2500;
 
 /**
@@ -262,9 +262,10 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
       modelSize = modelBox.getSize(new THREE.Vector3());
       modelCenter = modelBox.getCenter(new THREE.Vector3());
 
-      // Cuerpo completo visible: recorte bajo los pies (min.y) para que
-      // se vea de la cabeza a los pies dentro del escenario.
-      waistY = modelBox.min.y - 0.02;
+      // Cuadro ajustado a la imagen de referencia: el borde inferior del
+      // encuadre corta a media pierna/muslo y la viñeta lo funde, para
+      // que no se note donde termina el modelo (sin piernas visibles).
+      waistY = modelBox.min.y + modelSize.y * 0.14;
       const focusBones = [bones.head, bones.spine_03].filter(Boolean);
       if (focusBones.length) {
         focusX = focusBones.reduce((sum, b) => sum + b.getWorldPosition(new THREE.Vector3()).x, 0) / focusBones.length;
