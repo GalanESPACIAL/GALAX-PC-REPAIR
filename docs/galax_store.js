@@ -2443,7 +2443,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Recibo PNG                                                         */
+  /* Recibo PDF                                                         */
   /* ------------------------------------------------------------------ */
   function loadCanvasImage(src) {
     return new Promise((resolve) => {
@@ -2452,22 +2452,6 @@
       img.onerror = () => resolve(null);
       img.src = src;
     });
-  }
-  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
-    const words = String(text || '').split(/\s+/);
-    let line = '';
-    let lines = 0;
-    for (let i = 0; i < words.length; i++) {
-      const test = line ? line + ' ' + words[i] : words[i];
-      if (ctx.measureText(test).width > maxWidth && line) {
-        ctx.fillText(line, x, y + lines * lineHeight);
-        line = words[i];
-        lines++;
-        if (maxLines && lines >= maxLines - 1) { line = line + '…'; break; }
-      } else line = test;
-    }
-    ctx.fillText(line, x, y + lines * lineHeight);
-    return y + (lines + 1) * lineHeight;
   }
   async function downloadReceipt(code) {
     const order = findOrder(code);
@@ -2506,16 +2490,22 @@
       doc.setTextColor(15, 23, 42);
       doc.text('Cliente', 15, y);
       doc.text('Estado', 122, y);
-      doc.text('Pago', 162, y);
+      doc.text('Pago', 167, y);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10.5);
       doc.setTextColor(51, 65, 85);
-      doc.text(String(cust.name || '—'), 15, y + 6);
-      doc.text(String(cust.phone || '—') + ' · ' + String(cust.email || ''), 15, y + 12);
-      doc.text(String(cust.address || 'Recojo coordinado'), 15, y + 18);
-      doc.text(statusLabel(order.status), 122, y + 6);
-      doc.text(String(order.payment || '—'), 162, y + 6);
-      y += 30;
+      const paymentLabels = { yape: 'Yape', plin: 'Plin', transfer: 'Transferencia bancaria', transferencia: 'Transferencia bancaria', card: 'Tarjeta', tarjeta: 'Tarjeta' };
+      const paymentText = paymentLabels[String(order.payment || '').toLowerCase()] || String(order.payment || '—');
+      const customerLines = doc.splitTextToSize(String(cust.name || '—'), 97)
+        .concat(doc.splitTextToSize([String(cust.phone || '—'), String(cust.email || '')].filter(Boolean).join(' · '), 97))
+        .concat(doc.splitTextToSize(String(cust.address || 'Recojo coordinado'), 97));
+      const statusLines = doc.splitTextToSize(statusLabel(order.status), 40);
+      const paymentLines = doc.splitTextToSize(paymentText, 28);
+      const infoY = y + 6;
+      doc.text(customerLines, 15, infoY);
+      doc.text(statusLines, 122, infoY);
+      doc.text(paymentLines, 167, infoY);
+      y = infoY + Math.max(customerLines.length, statusLines.length, paymentLines.length) * 5 + 10;
       doc.setDrawColor(203, 213, 225);
       doc.setLineWidth(0.3);
       doc.line(15, y, 195, y);
@@ -2605,7 +2595,7 @@
       const footer = 'GALAX PC REPAIR · ' + (brand().location || 'Lima, Perú') + ' · ' + WA_GROUP;
       doc.text(doc.splitTextToSize(footer, 180), 15, y);
 
-      doc.save('GALAX-recibo-' + order.code + '.pdf');
+      doc.save('Voucher_GALAX_PC_REPAIR_' + order.code + '.pdf');
       toast('Recibo PDF descargado.', 'success');
     } catch (error) {
       console.error('[GALAX] Recibo:', error);
