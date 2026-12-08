@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208m';
+const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208n';
 const GREET_MS = 2500;
 
 /**
@@ -36,6 +36,7 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
   let focusX = null;
   let restPelvisY = null;
   let restRootY = null;
+  let bindArmQuats = null;
   let ready = false;
   let disposed = false;
   let rafId = 0;
@@ -247,6 +248,10 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
       // el clip, para fijarla en cada frame (ver animate()).
       if (bones.pelvis) restPelvisY = bones.pelvis.position.y;
       if (bones.root) restRootY = bones.root.position.y;
+      bindArmQuats = {};
+      ['upperarm_l', 'lowerarm_l', 'hand_l'].forEach((n) => {
+        if (bones[n]) bindArmQuats[n] = bones[n].quaternion.clone();
+      });
 
       if (gltf.animations && gltf.animations.length) {
         mixer.clipAction(gltf.animations[0]).play();
@@ -302,6 +307,17 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
    * la pose Levitate_Idle) y regresa suavemente al reposo.
    */
   function applyGreetingWave(now) {
+    // El idle ya no anima los brazos (pose cruzada fija en el GLB):
+    // restaurar siempre el reposo antes de aplicar el saludo para que
+    // no haya acumulacion ni saltos al terminar.
+    const ua0 = bones.upperarm_l;
+    const la0 = bones.lowerarm_l;
+    const ha0 = bones.hand_l;
+    if (bindArmQuats) {
+      if (ua0 && bindArmQuats.upperarm_l) ua0.quaternion.copy(bindArmQuats.upperarm_l);
+      if (la0 && bindArmQuats.lowerarm_l) la0.quaternion.copy(bindArmQuats.lowerarm_l);
+      if (ha0 && bindArmQuats.hand_l) ha0.quaternion.copy(bindArmQuats.hand_l);
+    }
     if (now >= greetEnd || !panelOpen()) return;
     const total = Math.max(1, greetEnd - greetStart);
     const t = Math.min(1, Math.max(0, (now - greetStart) / total));
