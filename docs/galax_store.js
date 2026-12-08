@@ -502,6 +502,74 @@
     applyProductoMedia();
     state.festive.events = (state.festive.events || []).map(normalizeFestiveEvent);
     state.loading = false;
+    // Sincronización nube (APK ADMIN -> Supabase -> Web): galería/vídeos
+    // por producto y anuncios. Best-effort: si falla, se conserva lo local.
+    try { await applyCloudMediaAndAds(); } catch (e) { /* silencioso por diseño */ }
+  }
+
+  /* Une la galería/vídeos de producto_media y los anuncios de
+     store_anuncios administrados desde la APK con el catálogo ya cargado.
+     Mantiene el estándar de galería (principal + medidas + info + vídeo). */
+  async function applyCloudMediaAndAds() {
+    if (!CLOUD || !state.products) return;
+    const base = (CFG && CFG.supabase && CFG.supabase.url) || '';
+    const key = (CFG && CFG.supabase && CFG.supabase.anonKey) || '';
+    if (!base || !key) return;
+    // fetch directo REST (anon, lectura publica por RLS)
+    const headers = { apikey: key, Authorization: 'Bearer ' + key };
+    const mediaRes = await fetch(base + '/rest/v1/producto_media?select=producto_id,tipo,url,orden,es_principal&order=producto_id.asc,orden.asc&limit=2000', { headers: headers });
+    if (mediaRes.ok) {
+      const rows = await mediaRes.json();
+      const byProduct = new Map();
+      (rows || []).forEach((r) => {
+        if (!r || !r.url) return;
+        const list = byProduct.get(String(r.producto_id)) || { fotos: [], videos: [] };
+        if (r.tipo === 'video') list.videos.push(r.url);
+        else if (r.es_principal) list.fotos.unshift(r.url);
+        else list.fotos.push(r.url);
+        byProduct.set(String(r.producto_id), list);
+      });
+      state.products.forEach((p) => {
+        if (p.id == null) return;
+        const m = byProduct.get(String(p.id));
+        if (!m) return;
+        const uniq = (arr) => arr.filter((v, i) => arr.indexOf(v) === i);
+        if (m.fotos.length) {
+          p.images = uniq(m.fotos.concat(p.images || []));
+          p.image = p.images[0];
+        }
+        if (m.videos.length && !p.video) p.video = m.videos[0];
+        if (m.fotos.length) p.imageKind = 'foto';
+      });
+      standardizeGalleryImages();
+    }
+    const adsRes = await fetch(base + '/rest/v1/store_anuncios?select=titulo,descripcion,imagen_url,video_url,enlace_url,tipo,orden&activo=eq.true&order=orden.asc&limit=50', { headers: headers });
+    if (adsRes.ok) {
+      const ads = await adsRes.json();
+      if (Array.isArray(ads) && ads.length) {
+        const now = Date.now();
+        const mapped = ads.filter((a) => a && a.titulo).map((a) => ({
+          id: 'db-' + a.id,
+          name: a.titulo,
+          theme: a.tipo || 'banner',
+          effect: a.video_url ? 'video' : 'festive',
+          message: a.descripcion || '',
+          cta: { text: 'Ver más', url: a.enlace_url || '#/catalogo' },
+          link: a.enlace_url || '',
+          image: a.imagen_url || '',
+          video: a.video_url || '',
+          colors: null,
+          density: 45,
+          priority: 50,
+          start: null,
+          end: null,
+          start_at: null,
+          end_at: null,
+          enabled: true
+        }));
+        state.festive.events = mapped.concat(state.festive.events || []);
+      }
+    }
   }
 
   function normalizeFestiveEvent(event) {
