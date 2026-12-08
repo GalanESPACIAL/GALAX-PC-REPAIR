@@ -1,0 +1,41 @@
+-- Comentarios en castellano para las tablas publicas de GALAX PC REPAIR.
+-- Se muestran en el Schema Visualizer / Table Editor de Supabase.
+-- Idempotente: solo actualiza descripciones, no toca datos ni estructura.
+COMMENT ON TABLE public.categorias IS 'Categorías de productos del catálogo';
+COMMENT ON TABLE public.productos IS 'Productos del catálogo (precios en soles, stock y publicación)';
+COMMENT ON TABLE public.profiles IS 'Perfiles de usuario registrados (rol cliente/admin)';
+COMMENT ON TABLE public.store_favorites IS 'Productos favoritos guardados por usuario';
+COMMENT ON TABLE public.store_cart_items IS 'Carrito de compras en la nube por usuario';
+COMMENT ON TABLE public.store_orders IS 'Pedidos realizados en la tienda';
+COMMENT ON TABLE public.store_order_items IS 'Detalle de productos de cada pedido';
+COMMENT ON TABLE public.store_content IS 'Contenido publicado de la tienda (borrador y publicado)';
+COMMENT ON TABLE public.store_content_versions IS 'Historial de versiones del contenido de la tienda';
+COMMENT ON TABLE public.store_festive_events IS 'Eventos festivos y de temporada de la tienda';
+COMMENT ON TABLE public.carritos IS 'Carritos de compra por sesión';
+COMMENT ON TABLE public.carrito_items IS 'Ítems dentro de cada carrito';
+COMMENT ON TABLE public.carrito_historial IS 'Historial de carritos';
+COMMENT ON TABLE public.clientes IS 'Clientes registrados del negocio';
+COMMENT ON TABLE public.ventas IS 'Ventas registradas';
+COMMENT ON TABLE public.detalle_ventas IS 'Detalle de líneas de cada venta';
+COMMENT ON TABLE public.pedidos IS 'Pedidos del módulo administrativo';
+COMMENT ON TABLE public.pedido_detalles IS 'Detalle de pedidos administrativos';
+COMMENT ON TABLE public.proveedores IS 'Proveedores de productos e insumos';
+COMMENT ON TABLE public.compras_proveedor IS 'Compras realizadas a proveedores';
+COMMENT ON TABLE public.inventario_movimientos IS 'Movimientos de entrada/salida de inventario';
+COMMENT ON TABLE public.garantias IS 'Garantías asociadas a productos vendidos';
+COMMENT ON TABLE public.tickets IS 'Tickets de soporte técnico';
+COMMENT ON TABLE public.respuestas_tickets IS 'Respuestas a tickets de soporte';
+COMMENT ON TABLE public.reparaciones IS 'Órdenes de reparación técnica';
+COMMENT ON TABLE public.reparacion_historial IS 'Historial de estados de reparaciones';
+COMMENT ON TABLE public.reparacion_repuestos IS 'Repuestos usados en cada reparación';
+COMMENT ON TABLE public.servicios IS 'Servicios técnicos ofrecidos';
+COMMENT ON TABLE public.ai_conversaciones IS 'Conversaciones con el asistente IA';
+COMMENT ON TABLE public.ai_mensajes IS 'Mensajes del asistente IA';
+COMMENT ON TABLE public.notificaciones IS 'Notificaciones del sistema';
+COMMENT ON TABLE public.audit_log IS 'Registro de auditoría de operaciones';
+COMMENT ON TABLE public.configuracion IS 'Configuración general de la tienda';
+COMMENT ON TABLE public.migraciones IS 'Control de migraciones aplicadas';
+COMMENT ON TABLE public.permisos IS 'Permisos del sistema administrativo';
+COMMENT ON TABLE public.roles IS 'Roles de usuario del sistema';
+COMMENT ON TABLE public.rol_permiso IS 'Asignación de permisos por rol';
+COMMENT ON TABLE public.usuarios IS 'Usuarios del sistema administrativo';
