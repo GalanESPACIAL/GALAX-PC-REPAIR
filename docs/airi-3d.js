@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL_PATH = './Cuerpo_SANARA IA/airi_nuevo.glb?v=20261207i';
+const MODEL_PATH = './Cuerpo_SANARA IA/airi_realista.glb?v=20261207k';
 const GREET_MS = 2500;
 
 /**
@@ -33,6 +33,7 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
   let modelSize = null;
   let modelCenter = null;
   let waistY = 0;
+  let focusX = null;
   let ready = false;
   let disposed = false;
   let rafId = 0;
@@ -79,8 +80,10 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     if (!camera || !modelBox || !modelSize || !modelCenter) return;
 
     const aspect = Math.max(0.2, camera.aspect || 1);
-    // Encuadre exacto: desde la linea de cintura hasta 10 cm por encima de la cabeza.
-    const topY = modelBox.max.y + 0.10;
+    // Encuadre: corona apenas sobre la cabeza hasta debajo de la cintura
+    // (incluye abdominales/caderas) para que el corte inferior se apoye en
+    // el borde del escenario y se desvanezca con la viñeta, sin flotar cortado.
+    const topY = modelBox.max.y + 0.06;
     const bottomY = waistY;
     const visibleHeight = Math.max(0.35, topY - bottomY);
     // 1.20x de aire horizontal para que brazos y cabello entren completos.
@@ -89,11 +92,16 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     const halfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
     const distanceForHeight = (visibleHeight * 0.5) / Math.tan(halfFov);
     const distanceForWidth = (visibleWidth * 0.5) / (Math.tan(halfFov) * aspect);
-    const distance = Math.max(distanceForHeight, distanceForWidth) * 1.03;
+    const distance = Math.max(distanceForHeight, distanceForWidth) * 1.07;
 
-    const centerY = (topY + bottomY) * 0.5;
-    camera.position.set(modelCenter.x, centerY, modelCenter.z + distance);
-    camera.lookAt(modelCenter.x, centerY, modelCenter.z);
+    // Eje anatomico cabeza/columna, no el centro del Box3: el volumen del
+    // cabello desplaza ese centro y corria todo el modelo de lado.
+    const centerX = focusX === null ? modelCenter.x : focusX;
+    // La camara mira apenas mas abajo para subir el rostro hacia el centro
+    // del halo luminoso del fondo del escenario.
+    const centerY = (topY + bottomY) * 0.5 - visibleHeight * 0.04;
+    camera.position.set(centerX, centerY, modelCenter.z + distance);
+    camera.lookAt(centerX, centerY, modelCenter.z);
     camera.near = Math.max(0.01, distance * 0.02);
     camera.far = Math.max(20, distance * 12);
     camera.updateProjectionMatrix();
@@ -142,20 +150,57 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
               texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
               texture.needsUpdate = true;
             }
-            const material = new THREE.MeshStandardMaterial({
+            if (source.normalMap) source.normalMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            if (source.roughnessMap) source.roughnessMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            if (source.metalnessMap) source.metalnessMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            const matName = String(source.name || '').toLowerCase();
+            const tuned = {
+              clearcoat: 0, clearcoatRoughness: 0.28, sheen: 0,
+              sheenColor: new THREE.Color(0x9fd8ff), sheenRoughness: 0.55,
+              envMapIntensity: 0.85, normalScale: 0.65
+            };
+            if (/piel/.test(matName)) {
+              Object.assign(tuned, { sheen: 0.35, sheenColor: new THREE.Color(0xffd9c2), sheenRoughness: 0.6, clearcoat: 0.05, envMapIntensity: 0.5, normalScale: 0.35 });
+            } else if (/ojo/.test(matName)) {
+              Object.assign(tuned, { clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.25, normalScale: 0.2 });
+            } else if (/cabello|hair/.test(matName)) {
+              Object.assign(tuned, { sheen: 1, sheenColor: new THREE.Color(0x6db4ff), sheenRoughness: 0.45, clearcoat: 0.22, clearcoatRoughness: 0.4, envMapIntensity: 0.9, normalScale: 1 });
+            } else if (/traje/.test(matName)) {
+              Object.assign(tuned, { clearcoat: 0.55, clearcoatRoughness: 0.28, envMapIntensity: 1, normalScale: 0.55 });
+            } else if (/armadura|cromo/.test(matName)) {
+              Object.assign(tuned, { clearcoat: 0.15, clearcoatRoughness: 0.2, envMapIntensity: 1.35, normalScale: 0.3 });
+            } else if (/dorado|gold/.test(matName)) {
+              Object.assign(tuned, { envMapIntensity: 1.25 });
+            } else if (/gema/.test(matName)) {
+              Object.assign(tuned, { clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.2 });
+            } else if (/articulacion/.test(matName)) {
+              Object.assign(tuned, { envMapIntensity: 0.7 });
+            }
+            const material = new THREE.MeshPhysicalMaterial({
               map: texture,
               color: source.color ? source.color.clone() : 0xffffff,
-              emissive: new THREE.Color(0x000000),
-              emissiveMap: null,
-              emissiveIntensity: 0,
+              normalMap: source.normalMap || null,
+              normalScale: new THREE.Vector2(tuned.normalScale, tuned.normalScale),
+              roughnessMap: source.roughnessMap || null,
+              metalnessMap: source.metalnessMap || null,
+              emissive: legacyMap ? new THREE.Color(0x000000) : (source.emissive ? source.emissive.clone() : new THREE.Color(0x000000)),
+              emissiveMap: legacyMap ? null : (source.emissiveMap || null),
+              emissiveIntensity: legacyMap ? 0 : (typeof source.emissiveIntensity === 'number' ? source.emissiveIntensity : 1),
               metalness: typeof source.metalness === 'number' ? source.metalness : 0.02,
               roughness: typeof source.roughness === 'number' ? source.roughness : 0.58,
-              side: THREE.FrontSide,
+              clearcoat: tuned.clearcoat,
+              clearcoatRoughness: tuned.clearcoatRoughness,
+              sheen: tuned.sheen,
+              sheenColor: tuned.sheenColor,
+              sheenRoughness: tuned.sheenRoughness,
+              envMapIntensity: tuned.envMapIntensity,
+              // Doble cara en mallas skinned: cierra los huecos que deja el
+              // recorte de triangulos al deformar con la animacion/morphs.
+              side: object.isSkinnedMesh ? THREE.DoubleSide : THREE.FrontSide,
               transparent: false,
               depthWrite: true
             });
             material.name = source.name || '';
-            // Cabello: doble cara para que no se vean huecos/oscuros en la linea del cabello.
             if (/cabello|hair/i.test(material.name)) material.side = THREE.DoubleSide;
             return material;
           };
@@ -189,7 +234,11 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
 
       // Cintura: se muestra el cuerpo hasta la cadera (como el render de
       // referencia: cabeza, torso y armadura con las placas abdominales).
-      waistY = modelBox.min.y + modelSize.y * 0.20;
+      waistY = modelBox.min.y + modelSize.y * 0.16;
+      const focusBones = [bones.head, bones.spine_03].filter(Boolean);
+      if (focusBones.length) {
+        focusX = focusBones.reduce((sum, b) => sum + b.getWorldPosition(new THREE.Vector3()).x, 0) / focusBones.length;
+      }
 
       resize();
       if (fallback) fallback.hidden = true;
@@ -202,6 +251,7 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
         },
         size: modelSize.toArray(),
         waistY,
+        focusX,
         camera: camera.position.toArray(),
         bones: ['head', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r'].reduce((acc, name) => {
           if (bones[name]) acc[name] = bones[name].getWorldPosition(new THREE.Vector3()).toArray();
@@ -374,19 +424,55 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
 
   scene = new THREE.Scene();
 
+  // Entorno de estudio procedural (PMREM): da reflejos reales a la armadura
+  // metalica, brillo corneal a los ojos y volumen suave a piel/cabello.
+  try {
+    const envCanvas = document.createElement('canvas');
+    envCanvas.width = 512;
+    envCanvas.height = 256;
+    const ectx = envCanvas.getContext('2d');
+    const grad = ectx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#22364f');
+    grad.addColorStop(0.55, '#0a1626');
+    grad.addColorStop(1, '#02060d');
+    ectx.fillStyle = grad;
+    ectx.fillRect(0, 0, 512, 256);
+    const softbox = (x, y, w, h, color) => {
+      ectx.save();
+      ectx.shadowColor = color;
+      ectx.shadowBlur = 34;
+      ectx.fillStyle = color;
+      ectx.fillRect(x, y, w, h);
+      ectx.restore();
+    };
+    softbox(292, 42, 128, 52, 'rgba(255,250,240,0.95)');
+    softbox(52, 84, 92, 60, 'rgba(34,211,238,0.85)');
+    softbox(414, 96, 84, 66, 'rgba(167,139,250,0.8)');
+    softbox(168, 24, 180, 22, 'rgba(255,255,255,0.5)');
+    const envTex = new THREE.CanvasTexture(envCanvas);
+    envTex.mapping = THREE.EquirectangularReflectionMapping;
+    envTex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromEquirectangular(envTex).texture;
+    envTex.dispose();
+    pmrem.dispose();
+  } catch (error) {
+    console.warn('[Airi] Entorno PBR no disponible', error);
+  }
+
   // Iluminación de estudio 3 puntos.
-  const key = new THREE.DirectionalLight(0xfff5eb, 1.9);
+  const key = new THREE.DirectionalLight(0xfff5eb, 1.55);
   key.position.set(2.2, 4.0, 3.2);
   scene.add(key);
 
-  const fill = new THREE.HemisphereLight(0xdde8ff, 0x2a2d3d, 0.9);
+  const fill = new THREE.HemisphereLight(0xdde8ff, 0x2a2d3d, 0.55);
   scene.add(fill);
 
-  const rim = new THREE.DirectionalLight(0x00e5ff, 1.4);
+  const rim = new THREE.DirectionalLight(0x00e5ff, 1.15);
   rim.position.set(-1.6, 2.8, 3.2);
   scene.add(rim);
 
-  const front = new THREE.DirectionalLight(0xffffff, 1.1);
+  const front = new THREE.DirectionalLight(0xffffff, 0.75);
   front.position.set(0, 2.2, 2.6);
   scene.add(front);
 

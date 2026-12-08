@@ -123,7 +123,7 @@
   pointer-events: none;
   background:
     radial-gradient(ellipse at 50% 40%, transparent 38%, rgba(2, 6, 14, .5) 100%),
-    linear-gradient(180deg, transparent 62%, rgba(2, 6, 14, .82) 100%),
+    linear-gradient(180deg, transparent 55%, rgba(2, 6, 14, .45) 82%, rgba(2, 6, 14, .96) 100%),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px);
 }
 
@@ -289,7 +289,7 @@
   gap: 11px;
   overflow-y: auto;
   margin: 14px 18px 0;
-  padding: 18px 20px 12px;
+  padding: 18px 18px 12px;
   border: 1px solid rgba(34, 211, 238, .28);
   border-radius: 16px;
   background: linear-gradient(180deg, rgba(6, 16, 30, .55), rgba(4, 10, 22, .45));
@@ -564,7 +564,7 @@
   flex-wrap: wrap;
   gap: 9px;
   max-width: 100%;
-  padding: 2px 20px 14px;
+  padding: 2px 18px 14px;
   overflow: visible;
   scrollbar-width: none;
 }
@@ -733,7 +733,7 @@
   position: relative;
   z-index: 1;
   margin-top: 7px;
-  padding: 0 6px 2px;
+  padding: 0 2px 2px;
   color: #8aa4bd;
   font-size: .66rem;
   line-height: 1.45;
@@ -852,6 +852,10 @@
 }
 
 @media (max-width: 720px) {
+  /* En el escenario panoramico el recorte del SVG dejaba el halo fuera de
+     cuadro; se baja para que quede detras de la cabeza y los hombros. */
+  #airiPanel .airi-halo-ring { transform: translateY(118px); }
+
   #airiPanel .airi-stage {
     left: 0;
     right: 0;
