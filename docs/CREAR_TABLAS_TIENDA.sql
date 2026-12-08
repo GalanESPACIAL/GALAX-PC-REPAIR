@@ -164,7 +164,7 @@ CREATE POLICY categorias_admin_write ON public.categorias
 -- productos: lectura publica de visibles, escritura admin
 DROP POLICY IF EXISTS productos_public_select ON public.productos;
 CREATE POLICY productos_public_select ON public.productos
-  FOR SELECT TO anon, authenticated USING (publicado = true AND estado = 'activo');
+  FOR SELECT TO anon, authenticated USING (publicado::text IN ('true','1','t') AND estado = 'activo');
 DROP POLICY IF EXISTS productos_admin_write ON public.productos;
 CREATE POLICY productos_admin_write ON public.productos
   FOR ALL TO authenticated USING (public.is_admin(auth.uid())) WITH CHECK (public.is_admin(auth.uid()));
@@ -227,7 +227,7 @@ CREATE POLICY store_content_versions_admin ON public.store_content_versions
 -- festivos: lectura publica de activos, escritura admin
 DROP POLICY IF EXISTS store_festive_public_select ON public.store_festive_events;
 CREATE POLICY store_festive_public_select ON public.store_festive_events
-  FOR SELECT TO anon, authenticated USING (enabled = true);
+  FOR SELECT TO anon, authenticated USING (enabled::text IN ('true','1','t'));
 DROP POLICY IF EXISTS store_festive_admin_write ON public.store_festive_events;
 CREATE POLICY store_festive_admin_write ON public.store_festive_events
   FOR ALL TO authenticated USING (public.is_admin(auth.uid())) WITH CHECK (public.is_admin(auth.uid()));
