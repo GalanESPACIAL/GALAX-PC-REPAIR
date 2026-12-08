@@ -306,7 +306,7 @@
   window.__galaxLoadAiri = function () {
     if (window.GALAX_AIRI) return Promise.resolve(window.GALAX_AIRI);
     if (!loading) {
-      loading = import('./airi.js?v=20261208j').then(function () {
+      loading = import('./airi.js?v=20261208k').then(function () {
         return window.GALAX_AIRI || null;
       }).catch(function () { return null; });
     }
