@@ -621,7 +621,7 @@
   /* Panel                                                              */
   /* ------------------------------------------------------------------ */
   function markup() {
-    const avatar = 'assets/img/optimized/airi.jpg';
+    const avatar = 'assets/img/optimized/airi.jpg?v=20261208m';
     return '<button class="airi-fab" type="button" data-airi-toggle aria-label="Abrir Airi, asistente de GALAX" aria-expanded="false">' +
       '<img src="' + avatar + '" alt="" width="34" height="34"><span>Airi</span><span class="airi-pulse"></span></button>' +
       '<aside class="airi-panel" id="airi-panel" role="dialog" aria-labelledby="airi-panel-title" aria-label="Airi, asistente de GALAX PC REPAIR" aria-hidden="true">' +

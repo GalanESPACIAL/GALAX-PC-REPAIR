@@ -1011,7 +1011,7 @@
     } : null;
     const showcaseProduct = showcase ? state.productMap.get('MON-003') : null;
     const heroImage = fixPath('../assets/img/store/galax-store.jpg');
-    const airiImage = fixPath('../assets/img/optimized/airi.jpg');
+    const airiImage = fixPath('../assets/img/optimized/airi.jpg?v=20261208m');
     const aboutImage = fixPath((state.content.about && state.content.about.image) || '../assets/img/store/galax-store.jpg');
     renderView(
       '<section class="gx-home-hero"><div class="container"><div class="gx-hero-grid">' +
