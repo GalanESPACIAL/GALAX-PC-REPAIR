@@ -332,6 +332,21 @@
      Las carpetas sin producto equivalente se publican como fichas de consulta
      (precio/stock null -> "Consultar"), sin inventar datos comerciales. */
   const SECTION_CATEGORY = { laptop: 'laptops', monitores: 'monitores', teclado: 'perifericos', fuentes: 'componentes', placas: 'componentes', ram: 'componentes', almacenamiento: 'componentes', gabinete: 'componentes', procesador: 'componentes', mause: 'perifericos' };
+  /* Galeria estandarizada: exactamente 3 imagenes unicas por producto
+     (1 principal, 2 medidas, 3 informacion). El video va como 4.º elemento. */
+  function standardizeGalleryImages() {
+    state.products.forEach((p) => {
+      const code = String(p.code || '');
+      if (!code) return;
+      const medidas = '../assets/img/galeria/' + code + '_medidas.jpg';
+      const info = '../assets/img/galeria/' + code + '_info.jpg';
+      const actuales = (p.images || []).filter((src) => src && src !== medidas && src !== info);
+      const main = actuales[0] || p.image || imageFallback(p);
+      p.images = uniq([main, medidas, info]);
+      p.image = p.images[0];
+    });
+  }
+
   function applyProductoMedia() {
     const media = state.media;
     if (!media || !Array.isArray(media.sections)) { state.sections = []; return; }
@@ -406,6 +421,7 @@
       injected.forEach((p) => state.productMap.set(String(p.code), p));
     }
     state.sections = sectionsOut.map((s) => Object.assign({}, s, { count: state.products.filter((p) => p.section === s.slug).length }));
+    standardizeGalleryImages();
   }
 
   function prepareCatalog(catalog) {
