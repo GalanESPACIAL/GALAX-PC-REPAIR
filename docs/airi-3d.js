@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208r';
+const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208s';
 const GREET_MS = 2500;
 
 /**
@@ -95,14 +95,16 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     const halfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
     const distanceForHeight = (visibleHeight * 0.5) / Math.tan(halfFov);
     const distanceForWidth = (visibleWidth * 0.5) / (Math.tan(halfFov) * aspect);
-    const distance = Math.max(distanceForHeight, distanceForWidth) * 1.04;
+    const distance = Math.max(distanceForHeight, distanceForWidth) * 1.10;
 
     // Eje anatomico cabeza/columna, no el centro del Box3: el volumen del
     // cabello desplaza ese centro y corria todo el modelo de lado.
     const centerX = focusX === null ? modelCenter.x : focusX;
-    // La camara mira apenas mas abajo para subir el rostro hacia el centro
-    // del halo luminoso del fondo del escenario.
-    const centerY = (topY + bottomY) * 0.5 - visibleHeight * 0.02;
+    // La camara mira apenas mas arriba para bajar el modelo en el cuadro:
+    // la cabeza/el cabello quedan dentro con margen (aunque el idle
+    // suba un poco) y el corte inferior se apoya en el borde del
+    // escenario, sin espacio vacio debajo (sin aspecto de levitar).
+    const centerY = (topY + bottomY) * 0.5 + visibleHeight * 0.06;
     camera.position.set(centerX, centerY, modelCenter.z + distance);
     camera.lookAt(centerX, centerY, modelCenter.z);
     camera.near = Math.max(0.01, distance * 0.02);
@@ -262,10 +264,10 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
       modelSize = modelBox.getSize(new THREE.Vector3());
       modelCenter = modelBox.getCenter(new THREE.Vector3());
 
-      // Cuadro ajustado a la imagen de referencia: el borde inferior del
-      // encuadre corta a media pierna/muslo y la viñeta lo funde, para
-      // que no se note donde termina el modelo (sin piernas visibles).
-      waistY = modelBox.min.y + modelSize.y * 0.14;
+      // Borde inferior del cuadro en el corte del modelo (muslos):
+      // junto con el desplazamiento de camara, el corte queda apoyado
+      // en el borde del escenario y no se nota flotando.
+      waistY = modelBox.min.y - 0.02;
       const focusBones = [bones.head, bones.spine_03].filter(Boolean);
       if (focusBones.length) {
         focusX = focusBones.reduce((sum, b) => sum + b.getWorldPosition(new THREE.Vector3()).x, 0) / focusBones.length;
