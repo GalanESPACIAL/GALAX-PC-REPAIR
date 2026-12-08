@@ -275,8 +275,8 @@ body.gx-locked, body.gx-overlay-open, body.gx-modal-open { overflow: hidden; ove
 .gx-faq-item p { padding: 0 15px 14px; color: var(--gx-muted); font-size: .76rem; }
 
 /* Airi band */
-.gx-airi-band { display: grid; grid-template-columns: .82fr 1.18fr; gap: 18px; align-items: stretch; border: 1px solid rgba(91,47,201,.28); border-radius: 18px; overflow: hidden; background: linear-gradient(120deg, rgba(91,47,201,.12), rgba(20,126,212,.06)); }
-.gx-airi-band img { width: 100%; height: 100%; min-height: 260px; object-fit: cover; object-position: center 22%; }
+.gx-airi-band { display: grid; grid-template-columns: .68fr 1.32fr; gap: 18px; align-items: stretch; border: 1px solid rgba(91,47,201,.28); border-radius: 18px; overflow: hidden; background: linear-gradient(120deg, rgba(91,47,201,.12), rgba(20,126,212,.06)); }
+.gx-airi-band img { width: 100%; height: 100%; min-height: 320px; object-fit: contain; object-position: center center; background: #050b18; }
 .gx-airi-band-copy { padding: clamp(18px, 3vw, 32px); display: flex; flex-direction: column; justify-content: center; }
 .gx-airi-band-copy h2 { font-size: clamp(1.4rem, 2.4vw, 2rem); margin: 6px 0 8px; }
 .gx-airi-band-copy p { color: var(--gx-muted); font-size: .82rem; }
@@ -568,7 +568,7 @@ body.airi-open .gx-airi-fab { display: none; }
 .airi-stage-grid { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .6; background-image: linear-gradient(90deg,transparent 0 49%,rgba(0,245,212,.16) 50%,transparent 51%), linear-gradient(0deg,transparent 0 49%,rgba(34,211,238,.14) 50%,transparent 51%); background-size: 34px 34px; }
 .stage-canvas { position: absolute; inset: 0; z-index: 3; }
 .stage-canvas canvas { display: block; width: 100% !important; height: 100% !important; filter: saturate(1.12) contrast(1.05) brightness(1.03); }
-.airi-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; z-index: 2; opacity: .9; }
+.airi-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center center; z-index: 2; opacity: .9; }
 .airi-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: linear-gradient(180deg, rgba(13,11,31,.55), rgba(13,11,31,.78)); }
 .airi-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; padding: 13px 14px; border-bottom: 1px solid rgba(0,245,212,.18); background: linear-gradient(90deg,rgba(0,245,212,.10),rgba(139,92,246,.14)); flex: 0 0 auto; }
 .airi-head-copy { min-width: 0; flex: 1; }
@@ -757,7 +757,7 @@ body.reduced-fx #festiveCanvas, body.reduced-fx .gx-festive-banner { display: no
   .gx-admin-stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .gx-admin-editor { grid-template-columns: 1fr; }
   .gx-airi-band { grid-template-columns: 1fr; }
-  .gx-airi-band img { min-height: 190px; max-height: 220px; }
+  .gx-airi-band img { width: 100%; height: min(58dvh, 480px); min-height: 0; max-height: none; object-fit: contain; object-position: center center; background: #050b18; }
   .gx-airi-band-copy { padding: 16px; }
   .airi-panel { left: 8px; right: 8px; width: auto; bottom: 82px; height: min(640px, calc(100dvh - 100px)); border-radius: 17px; }
   .airi-top { grid-template-columns: 1fr; }

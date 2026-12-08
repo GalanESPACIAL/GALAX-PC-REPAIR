@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208o';
+const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208p';
 const GREET_MS = 2500;
 
 /**
@@ -86,7 +86,7 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     // Encuadre: corona apenas sobre la cabeza hasta debajo de la cintura
     // (incluye abdominales/caderas) para que el corte inferior se apoye en
     // el borde del escenario y se desvanezca con la viñeta, sin flotar cortado.
-    const topY = modelBox.max.y + 0.22;
+    const topY = modelBox.max.y + 0.12;
     const bottomY = waistY;
     const visibleHeight = Math.max(0.35, topY - bottomY);
     // 1.20x de aire horizontal para que brazos y cabello entren completos.
@@ -95,7 +95,7 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     const halfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
     const distanceForHeight = (visibleHeight * 0.5) / Math.tan(halfFov);
     const distanceForWidth = (visibleWidth * 0.5) / (Math.tan(halfFov) * aspect);
-    const distance = Math.max(distanceForHeight, distanceForWidth) * 1.18;
+    const distance = Math.max(distanceForHeight, distanceForWidth) * 1.04;
 
     // Eje anatomico cabeza/columna, no el centro del Box3: el volumen del
     // cabello desplaza ese centro y corria todo el modelo de lado.
