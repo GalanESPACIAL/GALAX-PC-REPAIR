@@ -121,7 +121,7 @@
   const attr = esc;
   const money = (value) => {
     const n = (value == null || value === '') ? NaN : Number(value);
-    if (!Number.isFinite(n)) return 'Consultar';
+    if (!Number.isFinite(n)) return 'S/ 0';
     const decimals = Math.abs(n % 1) > 0.001 ? 2 : 0;
     return 'S/ ' + new Intl.NumberFormat('es-PE', { minimumFractionDigits: decimals, maximumFractionDigits: 2 }).format(n);
   };
@@ -395,7 +395,7 @@
             source: 'docs/producto'
           });
           raw.available = false;
-          raw.stockLabel = 'Consultar';
+          raw.stockLabel = 'Stock: 0';
           injected.push(raw);
         }
       });
@@ -509,8 +509,8 @@
   }
   function stockInfo(p) {
     if (!p) return { text: 'Agotado', cls: 'is-out', raw: 'Agotado' };
-    if (p.stock == null) return { text: 'Consultar', cls: 'is-low', raw: 'Precio y stock por confirmar' };
-    if (p.stock <= 0) return { text: 'Agotado', cls: 'is-out', raw: 'Agotado' };
+    if (p.stock == null) return { text: 'Stock: 0', cls: 'is-low', raw: 'Stock: 0' };
+    if (p.stock <= 0) return { text: 'Stock: 0', cls: 'is-out', raw: 'Agotado' };
     if (p.stock <= 3) return { text: 'Últimas ' + p.stock + ' unidades', cls: 'is-low', raw: 'Últimas ' + p.stock + ' unidades' };
     return { text: 'Stock: ' + p.stock, cls: '', raw: 'Stock disponible: ' + p.stock };
   }
@@ -917,7 +917,7 @@
         '<div class="gx-spec-line">' + esc(specs.join(' · ') || p.specText || 'Consulta especificaciones con el equipo.') + '</div>' +
         '<div class="gx-price-row"><div class="price"><small>Precio</small><strong>' + money(p.price) + '</strong>' + compare + '</div><span class="gx-stock ' + stock.cls + '">' + esc(stock.text) + '</span></div>' +
         '<div class="gx-badge-row">' + (p.compareAt ? '<span class="badge badge-red">Oferta</span>' : '') + '<span class="badge ' + photoClass + '">' + photoBadge + '</span>' + (p.isNew ? '<span class="badge badge-cyan">Nuevo</span>' : '') + (p.featured ? '<span class="badge badge-violet">Destacado</span>' : '') + '</div>' +
-        '<div class="gx-card-actions">' + (p.consult ? '<a class="btn btn-primary btn-sm" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Consultar</a>' : '<button type="button" class="btn btn-primary btn-sm" data-add="' + attr(p.code) + '" ' + (disabled ? 'disabled' : '') + '>' + icon('cart', 'icon-sm') + (disabled ? 'Agotado' : 'Añadir') + '</button>') + '<button type="button" class="btn btn-ghost btn-sm" data-open-product="' + attr(p.code) + '">Ver ficha</button></div>' +
+        '<div class="gx-card-actions"><button type="button" class="btn btn-primary btn-sm" data-add="' + attr(p.code) + '">' + icon('cart', 'icon-sm') + 'Añadir</button>' + '<button type="button" class="btn btn-ghost btn-sm" data-open-product="' + attr(p.code) + '">Ver ficha</button></div>' +
       '</div></article>';
   }
 
@@ -2031,9 +2031,9 @@
         '<div class="gx-product-info"><span class="gx-brand-line">' + esc(p.brand || 'GALAX') + ' · ' + esc(p.categoryName || categoryName(p.category)) + ' · ' + esc(p.code) + '</span><h2 id="productTitle">' + esc(p.name) + '</h2><p class="gx-product-desc">' + esc(p.description || p.specText || '') + '</p>' +
           '<div class="gx-product-price-row"><div class="price"><small>Precio</small><strong>' + money(p.price) + '</strong>' + compare + '</div><span class="gx-stock ' + stock.cls + '">' + esc(stock.raw) + '</span></div>' +
           '<div class="gx-spec-table">' + (specs.length ? specs.map((s) => '<div class="gx-spec-row"><span>' + esc(s.label) + '</span><strong>' + esc(s.value) + '</strong></div>').join('') : '<div class="gx-spec-row"><span>Especificaciones</span><strong>Consulta con el equipo</strong></div>') + '</div>' +
-          '<div class="gx-product-buy">' + (p.consult ? '<a class="btn btn-violet" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Consultar precio y stock</a>' : '<div class="qty" aria-label="Cantidad"><button type="button" data-qty="-1" aria-label="Menos">' + icon('minus', 'icon-sm') + '</button><span id="productQty">1</span><button type="button" data-qty="1" aria-label="Más">' + icon('plus', 'icon-sm') + '</button></div><button type="button" class="btn btn-primary" data-modal-add="' + attr(p.code) + '"' + (p.available ? '' : ' disabled') + '>' + icon('cart', 'icon-sm') + (p.available ? 'Añadir al carrito' : 'Agotado') + '</button><button type="button" class="btn btn-violet" data-modal-buy="' + attr(p.code) + '"' + (p.available ? '' : ' disabled') + '>Comprar ahora</button>') + '</div>' +
-          '<div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-ghost btn-sm ' + (active ? 'is-fav' : '') + '" data-fav="' + attr(p.code) + '" aria-pressed="' + active + '">' + icon('heart', 'icon-sm') + '<span>' + (active ? 'En favoritos' : 'Guardar en favoritos') + '</span></button><a class="btn btn-ghost btn-sm" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Consultar stock</a></div>' +
-          '<p class="gx-product-note">' + (p.consult ? 'Ficha de consulta: el producto está documentado con fotos reales, pero precio, stock y compatibilidad se confirman por WhatsApp. No se puede añadir al carrito desde la web.' : (p.available ? 'Stock registrado: ' + p.stock + ' unidades. El pedido se valida contra el inventario antes de confirmarse. Envío a domicilio desde S/ ' + HOME_MIN + ' de compra.' : 'Producto sin stock registrado. Consulta disponibilidad real por WhatsApp; no se aceptan pedidos sin stock.')) + '</p>' +
+          '<div class="gx-product-buy"><div class="qty" aria-label="Cantidad"><button type="button" data-qty="-1" aria-label="Menos">' + icon('minus', 'icon-sm') + '</button><span id="productQty">1</span><button type="button" data-qty="1" aria-label="Más">' + icon('plus', 'icon-sm') + '</button></div><button type="button" class="btn btn-primary" data-modal-add="' + attr(p.code) + '">' + icon('cart', 'icon-sm') + 'Añadir al carrito</button><button type="button" class="btn btn-violet" data-modal-buy="' + attr(p.code) + '">Comprar ahora</button></div>' +
+          '<div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-ghost btn-sm ' + (active ? 'is-fav' : '') + '" data-fav="' + attr(p.code) + '" aria-pressed="' + active + '">' + icon('heart', 'icon-sm') + '<span>' + (active ? 'En favoritos' : 'Guardar en favoritos') + '</span></button></div>' +
+          '<p class="gx-product-note">Stock registrado: ' + (p.stock == null ? 0 : p.stock) + ' unidades. El pedido se valida contra el inventario antes de confirmarse. Envío a domicilio desde S/ ' + HOME_MIN + ' de compra.</p>' +
           (options && options.fromSearch ? '<p class="gx-tiny gx-muted">Resultado de búsqueda del catálogo real.</p>' : '') +
         '</div>' +
       '</div></div></div>');
