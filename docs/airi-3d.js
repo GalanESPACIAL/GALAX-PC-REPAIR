@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208n';
+const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208o';
 const GREET_MS = 2500;
 
 /**
@@ -323,13 +323,9 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
     const t = Math.min(1, Math.max(0, (now - greetStart) / total));
     const env = Math.sin(Math.PI * Math.pow(t, 0.85));
     if (env <= 0.001) return;
-    const wave = Math.sin((now - greetStart) * 0.012) * env;
-    const ua = bones.upperarm_l;
-    const la = bones.lowerarm_l;
-    const ha = bones.hand_l;
-    if (ua) ua.rotateY(-2.2 * env);
-    if (la) la.rotateX(1.2 * env);
-    if (ha) ha.rotateZ(wave * 0.5);
+    // Sin saludo con el brazo: Airi se mantiene con los brazos cruzados
+    // y solo muestra el mensaje de bienvenida. Las rotaciones de saludo
+    // quedan desactivadas a proposito (ver restauracion de reposo arriba).
   }
 
   function startGreeting(ms = GREET_MS) {
