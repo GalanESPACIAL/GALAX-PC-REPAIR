@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208s';
+const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208t';
 const GREET_MS = 2500;
 
 /**
@@ -264,10 +264,9 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
       modelSize = modelBox.getSize(new THREE.Vector3());
       modelCenter = modelBox.getCenter(new THREE.Vector3());
 
-      // Borde inferior del cuadro en el corte del modelo (muslos):
-      // junto con el desplazamiento de camara, el corte queda apoyado
-      // en el borde del escenario y no se nota flotando.
-      waistY = modelBox.min.y - 0.02;
+      // Borde inferior del cuadro sobre los muslos: el corte del modelo
+      // queda fuera de vista y la viñeta lo funde (sin flotar).
+      waistY = modelBox.min.y + modelSize.y * 0.26;
       const focusBones = [bones.head, bones.spine_03].filter(Boolean);
       if (focusBones.length) {
         focusX = focusBones.reduce((sum, b) => sum + b.getWorldPosition(new THREE.Vector3()).x, 0) / focusBones.length;
