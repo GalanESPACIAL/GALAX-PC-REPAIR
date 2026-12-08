@@ -164,9 +164,9 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
             } else if (/ojo/.test(matName)) {
               Object.assign(tuned, { clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.25, normalScale: 0.2 });
             } else if (/cabello|hair/.test(matName)) {
-              Object.assign(tuned, { sheen: 1, sheenColor: new THREE.Color(0x6db4ff), sheenRoughness: 0.45, clearcoat: 0.22, clearcoatRoughness: 0.4, envMapIntensity: 0.9, normalScale: 1 });
+              Object.assign(tuned, { sheen: 1, sheenColor: new THREE.Color(0x6db4ff), sheenRoughness: 0.45, clearcoat: 0.22, clearcoatRoughness: 0.4, envMapIntensity: 0.9, normalScale: 0.85 });
             } else if (/traje/.test(matName)) {
-              Object.assign(tuned, { clearcoat: 0.55, clearcoatRoughness: 0.28, envMapIntensity: 1, normalScale: 0.55 });
+              Object.assign(tuned, { clearcoat: 0.55, clearcoatRoughness: 0.28, envMapIntensity: 1, normalScale: 0.15 });
             } else if (/armadura|cromo/.test(matName)) {
               Object.assign(tuned, { clearcoat: 0.15, clearcoatRoughness: 0.2, envMapIntensity: 1.35, normalScale: 0.3 });
             } else if (/dorado|gold/.test(matName)) {
@@ -201,7 +201,21 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
               depthWrite: true
             });
             material.name = source.name || '';
-            if (/cabello|hair/i.test(material.name)) material.side = THREE.DoubleSide;
+            if (/cabello|hair/i.test(material.name)) {
+              material.side = THREE.DoubleSide;
+              // Descarta el cabello que cae sobre el pecho (en espacio mundo,
+              // tras el skinning): el original trae un panel frontal que
+              // cubria el torso como un peto azul. Laterales/espalda quedan.
+              material.onBeforeCompile = (shader) => {
+                shader.vertexShader = shader.vertexShader
+                  .replace('#include <common>', '#include <common>\nvarying vec3 vAiriWorldPos;')
+                  .replace('#include <project_vertex>', '#include <project_vertex>\nvAiriWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+                shader.fragmentShader = shader.fragmentShader
+                  .replace('#include <common>', '#include <common>\nvarying vec3 vAiriWorldPos;')
+                  .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ((vAiriWorldPos.y < 2.18 && abs(vAiriWorldPos.z) > 0.02 && abs(vAiriWorldPos.x - 0.02) < 0.55) || (vAiriWorldPos.y < 2.38 && vAiriWorldPos.y > 1.95 && abs(vAiriWorldPos.z) > 0.02 && abs(vAiriWorldPos.x - 0.02) < 0.20)) discard;');
+              };
+              material.customProgramCacheKey = () => 'airi-hair-clip';
+            }
             return material;
           };
 
