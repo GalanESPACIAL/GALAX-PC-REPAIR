@@ -288,7 +288,7 @@
       privacy: 'Usamos los datos que proporcionas (nombre, contacto, dirección y datos del pedido) para gestionar la compra, la entrega y el soporte. No vendemos datos personales. El historial de Airi se mantiene en memoria y se limpia al cerrar el chat.',
       returns: 'Los cambios y devoluciones se evalúan según el estado del producto, la garantía del fabricante y la normativa peruana aplicable. Coordina cualquier caso por WhatsApp o desde tu cuenta con el número de pedido.',
       warranty: 'La garantía depende del fabricante y del producto. GALAX PC REPAIR brinda soporte para canalizar la garantía; no se promete una cobertura distinta a la ofrecida por el fabricante.',
-      receipt: 'El recibo PNG es un comprobante comercial interno generado con los datos del pedido. No sustituye automáticamente una factura electrónica SUNAT.'
+      receipt: 'El recibo PDF es un comprobante comercial interno generado con los datos del pedido. No sustituye automáticamente una factura electrónica SUNAT.'
     },
     services: [],
     faq: []
@@ -816,7 +816,7 @@
           '<div><div class="gx-footer-brand"><img src="' + attr(logoPath()) + '" alt="Logo GALAX PC REPAIR" width="40" height="40"><strong>GALAX PC REPAIR</strong></div>' +
             '<p class="gx-tiny gx-muted" style="line-height:1.6;max-width:340px">' + esc(b.description || '') + '</p>' +
             '<div class="gx-payment-chips"><span>Yape</span><span>Plin</span><span>Transferencia</span><span>Tarjeta*</span></div>' +
-            '<p class="gx-tiny gx-muted" style="margin-top:7px">*Tarjeta sujeta a habilitación de la pasarela oficial. El recibo PNG es un comprobante interno, no una factura SUNAT.</p>' +
+            '<p class="gx-tiny gx-muted" style="margin-top:7px">*Tarjeta sujeta a habilitación de la pasarela oficial. El recibo PDF es un comprobante interno, no una factura SUNAT.</p>' +
           '</div>' +
           '<div><h3>Catálogo</h3>' + cats + '<a href="#/catalogo">Ver todo</a></div>' +
           (secs ? '<div><h3>Secciones</h3>' + secs + '</div>' : '') +
@@ -2343,8 +2343,8 @@
     renderView(
       '<div class="container"><div class="gx-order-success"><div class="gx-success-icon">' + icon('checkCircle') + '</div><span class="eyebrow">' + (isLocal ? 'Solicitud registrada' : 'Pedido registrado') + '</span><h1>' + esc(order.code) + '</h1><p>' + (isLocal ? 'Tu solicitud quedó guardada en este dispositivo. <strong>No es un pedido confirmado ni un pago realizado</strong>: envíala por el grupo oficial para que el equipo valide stock y coordine el pago.' : 'El pedido quedó registrado y pendiente de confirmación. El pago no se marca como realizado hasta que el equipo lo confirme.') + '</p>' +
         '<div class="gx-summary-list"><div class="gx-summary-line"><span>Estado</span><strong><span class="badge ' + statusClass(order.status) + '">' + esc(statusLabel(order.status)) + '</span></strong></div><div class="gx-summary-line"><span>Método de pago</span><strong>' + esc(order.payment) + '</strong></div><div class="gx-summary-line"><span>Entrega</span><strong>' + esc(order.shipping === 'pickup' ? 'Recojo coordinado' : order.shipping === 'lima' ? 'Domicilio Lima' : 'Provincia / cotizar') + '</strong></div><div class="gx-summary-line"><span>Total</span><strong>' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</strong></div></div>' +
-        '<div class="gx-flex gx-wrap gx-center gx-mt"><button type="button" class="btn btn-primary" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Descargar recibo PNG</button><button type="button" class="btn btn-soft" data-copy-order="' + attr(order.code) + '">' + icon('copy', 'icon-sm') + 'Copiar resumen</button><a class="btn btn-ghost" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Abrir grupo oficial</a></div>' +
-        '<p class="gx-tiny gx-muted gx-mt">El recibo PNG es un comprobante comercial interno con los datos reales del pedido. No es una factura electrónica SUNAT. ' + (isLocal ? 'La solicitud local no constituye una venta confirmada.' : '') + '</p>' +
+        '<div class="gx-flex gx-wrap gx-center gx-mt"><button type="button" class="btn btn-primary" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Descargar recibo PDF</button><button type="button" class="btn btn-soft" data-copy-order="' + attr(order.code) + '">' + icon('copy', 'icon-sm') + 'Copiar resumen</button><a class="btn btn-ghost" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Abrir grupo oficial</a></div>' +
+        '<p class="gx-tiny gx-muted gx-mt">El recibo PDF es un comprobante comercial interno con los datos reales del pedido. No es una factura electrónica SUNAT. ' + (isLocal ? 'La solicitud local no constituye una venta confirmada.' : '') + '</p>' +
         '<div class="gx-flex gx-wrap gx-center gx-mt"><a class="btn btn-ghost btn-sm" href="#/catalogo">Seguir comprando</a><a class="btn btn-ghost btn-sm" href="#/pedidos">Ver mis pedidos</a></div></div></div>',
       function afterSuccess() {
         $$('[data-download-receipt]').forEach((btn) => btn.addEventListener('click', function () { downloadReceipt(btn.getAttribute('data-download-receipt')); }));
@@ -2428,7 +2428,7 @@
         '<div class="gx-checkout-grid"><div class="gx-summary-card"><h2>Productos</h2><div class="gx-order-items">' + items.map((it) => '<div class="gx-order-item"><span>' + it.qty + '× ' + esc(it.name) + '<br><small class="gx-muted">' + esc(it.code) + ' · ' + money(it.price) + ' c/u</small></span><strong>' + money(it.subtotal || it.price * it.qty) + '</strong></div>').join('') + '</div>' +
           '<h2 class="gx-mt-lg">Entrega y pago</h2><div class="gx-summary-list"><div class="gx-summary-line"><span>Cliente</span><strong>' + esc(order.customer && order.customer.name || '') + '</strong></div><div class="gx-summary-line"><span>Teléfono</span><strong>' + esc(order.customer && order.customer.phone || '') + '</strong></div><div class="gx-summary-line"><span>Dirección</span><strong>' + esc(order.customer && order.customer.address || 'Recojo coordinado') + '</strong></div><div class="gx-summary-line"><span>Método de pago</span><strong>' + esc(order.payment) + '</strong></div><div class="gx-summary-line"><span>Estado del pago</span><strong>' + esc(order.status === 'paid' ? 'Confirmado por el proveedor' : 'No confirmado') + '</strong></div></div></div>' +
           '<aside class="gx-summary-card"><h2>Totales</h2><div class="gx-summary-list"><div class="gx-summary-line"><span>Subtotal</span><strong>' + money(order.subtotal) + '</strong></div><div class="gx-summary-line"><span>Envío</span><strong>' + (order.shippingCost == null ? 'Por cotizar' : money(order.shippingCost)) + '</strong></div><div class="gx-summary-line total"><span>Total</span><strong>' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</strong></div></div>' +
-            '<div class="gx-summary-actions"><button type="button" class="btn btn-primary btn-block" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Descargar recibo PNG</button><button type="button" class="btn btn-soft btn-block" data-copy-order="' + attr(order.code) + '">' + icon('copy', 'icon-sm') + 'Copiar resumen</button><a class="btn btn-ghost btn-block" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Coordinar por WhatsApp</a></div>' +
+            '<div class="gx-summary-actions"><button type="button" class="btn btn-primary btn-block" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Descargar recibo PDF</button><button type="button" class="btn btn-soft btn-block" data-copy-order="' + attr(order.code) + '">' + icon('copy', 'icon-sm') + 'Copiar resumen</button><a class="btn btn-ghost btn-block" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Coordinar por WhatsApp</a></div>' +
             '<p class="gx-tiny gx-muted" style="margin-top:10px">Recibo interno generado con datos reales. No es factura SUNAT. ' + (order.source === 'local' ? 'Solicitud local: no confirmada.' : '') + '</p></aside></div></div>',
       function afterDetail() {
         $$('[data-download-receipt]').forEach((btn) => btn.addEventListener('click', function () { downloadReceipt(btn.getAttribute('data-download-receipt')); }));
@@ -2473,123 +2473,140 @@
     const order = findOrder(code);
     if (!order) { toast('No se encontró el pedido para generar el recibo.', 'error'); return; }
     try {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1000;
-      canvas.height = 1400;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#07101f';
-      ctx.fillRect(0, 0, canvas.width, 150);
+      if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('Librería PDF no cargada.');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const PAGE_W = 210;
+      const cust = order.customer || {};
+      // Encabezado
+      doc.setFillColor(7, 16, 31);
+      doc.rect(0, 0, PAGE_W, 34, 'F');
       const logo = await loadCanvasImage('../assets/img/logo.jpeg');
-      if (logo) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(48, 32, 86, 86, 14) : ctx.rect(48, 32, 86, 86);
-        ctx.clip();
-        ctx.drawImage(logo, 48, 32, 86, 86);
-        ctx.restore();
-      }
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 30px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('GALAX PC REPAIR', 154, 70);
-      ctx.font = '400 14px "Segoe UI", Arial, sans-serif';
-      ctx.fillStyle = '#a9bdd7';
-      ctx.fillText('Comprobante interno de pedido · Lima, Perú', 154, 96);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#147ED4';
-      ctx.font = '800 18px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(order.code, 952, 70);
-      ctx.fillStyle = '#a9bdd7';
-      ctx.font = '400 12px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(dateLong(order.date), 952, 96);
-      ctx.textAlign = 'left';
-      let y = 190;
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '700 14px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Cliente', 56, y);
-      ctx.font = '400 13px "Segoe UI", Arial, sans-serif';
-      ctx.fillStyle = '#334155';
-      ctx.fillText(String(order.customer && order.customer.name || '—'), 56, y + 22);
-      ctx.fillText(String(order.customer && order.customer.phone || '—') + ' · ' + String(order.customer && order.customer.email || ''), 56, y + 42);
-      ctx.fillText(String(order.customer && order.customer.address || 'Recojo coordinado'), 56, y + 62);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '700 14px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Estado', 560, y);
-      ctx.fillText('Pago', 760, y);
-      ctx.font = '400 13px "Segoe UI", Arial, sans-serif';
-      ctx.fillStyle = '#334155';
-      ctx.fillText(statusLabel(order.status), 560, y + 22);
-      ctx.fillText(String(order.payment || '—'), 760, y + 22);
-      y += 108;
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.beginPath(); ctx.moveTo(56, y); ctx.lineTo(944, y); ctx.stroke();
+      if (logo) { try { doc.addImage(logo, 'JPEG', 15, 6, 22, 22); } catch (e) { /* logo opcional */ } }
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(19);
+      doc.text('GALAX PC REPAIR', 42, 15);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(169, 189, 215);
+      doc.text('Comprobante interno de pedido - Lima, Perú', 42, 22);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.setTextColor(34, 211, 238);
+      doc.text(String(order.code), 195, 15, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(169, 189, 215);
+      doc.text(dateLong(order.date), 195, 22, { align: 'right' });
+
+      let y = 48;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Cliente', 15, y);
+      doc.text('Estado', 122, y);
+      doc.text('Pago', 162, y);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(51, 65, 85);
+      doc.text(String(cust.name || '—'), 15, y + 6);
+      doc.text(String(cust.phone || '—') + ' · ' + String(cust.email || ''), 15, y + 12);
+      doc.text(String(cust.address || 'Recojo coordinado'), 15, y + 18);
+      doc.text(statusLabel(order.status), 122, y + 6);
+      doc.text(String(order.payment || '—'), 162, y + 6);
       y += 30;
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '700 12px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('PRODUCTO', 56, y);
-      ctx.fillText('CANT.', 610, y);
-      ctx.textAlign = 'right';
-      ctx.fillText('P. UNIT.', 800, y);
-      ctx.fillText('SUBTOTAL', 944, y);
-      ctx.textAlign = 'left';
-      y += 12;
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.beginPath(); ctx.moveTo(56, y); ctx.lineTo(944, y); ctx.stroke();
-      y += 28;
+      doc.setDrawColor(203, 213, 225);
+      doc.setLineWidth(0.3);
+      doc.line(15, y, 195, y);
+      y += 8;
+
+      // Columnas: producto (15-112), cant (118), p.unit (150 der), subtotal (195 der)
+      const headRow = () => {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text('PRODUCTO', 15, y);
+        doc.text('CANT.', 118, y, { align: 'center' });
+        doc.text('P. UNIT.', 158, y, { align: 'right' });
+        doc.text('SUBTOTAL', 195, y, { align: 'right' });
+        y += 3;
+        doc.setDrawColor(226, 232, 240);
+        doc.line(15, y, 195, y);
+        y += 7;
+      };
+      headRow();
+
       (order.items || []).forEach((item) => {
-        ctx.fillStyle = '#0f172a';
-        ctx.font = '600 12px "Segoe UI", Arial, sans-serif';
-        const nameEnd = wrapCanvasText(ctx, item.name, 56, y, 510, 16, 2);
-        ctx.fillStyle = '#334155';
-        ctx.font = '400 12px "Segoe UI", Arial, sans-serif';
-        ctx.fillText(String(item.qty), 610, y);
-        ctx.textAlign = 'right';
-        ctx.fillText(money(item.price), 800, y);
-        ctx.font = '700 12px "Segoe UI", Arial, sans-serif';
-        ctx.fillText(money(item.subtotal || item.price * item.qty), 944, y);
-        ctx.textAlign = 'left';
-        y = Math.max(nameEnd, y + 24) + 10;
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.beginPath(); ctx.moveTo(56, y - 6); ctx.lineTo(944, y - 6); ctx.stroke();
+        const nameLines = doc.splitTextToSize(String(item.name || 'Producto'), 94);
+        const need = Math.max(nameLines.length * 5, 8) + 4;
+        if (y + need > 272) { doc.addPage(); y = 20; headRow(); }
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text(nameLines, 15, y);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(51, 65, 85);
+        doc.text(String(item.qty), 118, y, { align: 'center' });
+        doc.text(money(item.price), 158, y, { align: 'right' });
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(15, 23, 42);
+        doc.text(money(item.subtotal != null ? item.subtotal : Number(item.price || 0) * Number(item.qty || 0)), 195, y, { align: 'right' });
+        y += need;
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.2);
+        doc.line(15, y - 3, 195, y - 3);
       });
-      y += 10;
-      ctx.fillStyle = '#f1f5f9';
-      ctx.fillRect(560, y - 18, 384, 108);
-      ctx.fillStyle = '#334155';
-      ctx.font = '400 13px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Subtotal', 584, y + 4);
-      ctx.fillText('Envío', 584, y + 30);
-      ctx.fillText('Total', 584, y + 60);
-      ctx.textAlign = 'right';
-      ctx.fillText(money(order.subtotal), 920, y + 4);
-      ctx.fillText(order.shippingCost == null ? 'Por cotizar' : money(order.shippingCost), 920, y + 30);
-      ctx.font = '800 16px "Segoe UI", Arial, sans-serif';
-      ctx.fillStyle = '#0f172a';
-      ctx.fillText(order.total == null ? 'Por cotizar' : money(order.total), 920, y + 62);
-      ctx.textAlign = 'left';
-      y += 140;
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '700 13px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Nota importante', 56, y);
-      ctx.fillStyle = '#475569';
-      ctx.font = '400 12px "Segoe UI", Arial, sans-serif';
-      y = wrapCanvasText(ctx, 'Este recibo PNG es un comprobante comercial interno generado con los datos registrados del pedido. No sustituye una factura electrónica SUNAT ni un comprobante de pago electrónico. El pedido permanece pendiente hasta que GALAX PC REPAIR confirme stock y pago por el canal oficial.', 56, y + 24, 880, 18, 4);
-      y += 12;
-      ctx.fillStyle = '#64748b';
-      ctx.font = '400 11px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('GALAX PC REPAIR · ' + (brand().location || 'Lima, Perú') + ' · ' + WA_GROUP, 56, y + 10);
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-      if (!blob) throw new Error('No se pudo generar la imagen.');
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'GALAX-recibo-' + order.code + '.png';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      toast('Recibo PNG descargado.', 'success');
+
+      y += 6;
+      const discount = Number(order.discount) || 0;
+      const totalRows = 2 + (discount > 0 ? 1 : 0) + 1;
+      const boxH = totalRows * 8 + 10;
+      if (y + boxH > 282) { doc.addPage(); y = 20; }
+      doc.setFillColor(241, 245, 249);
+      doc.rect(112, y - 7, 83, boxH, 'F');
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(51, 65, 85);
+      let ty = y + 1;
+      doc.text('Subtotal', 118, ty);
+      doc.text(money(order.subtotal), 189, ty, { align: 'right' });
+      ty += 8;
+      doc.text('Envío', 118, ty);
+      doc.text(order.shippingCost == null ? 'Por cotizar' : money(order.shippingCost), 189, ty, { align: 'right' });
+      ty += 8;
+      if (discount > 0) {
+        doc.text('Descuento', 118, ty);
+        doc.text('-' + money(discount), 189, ty, { align: 'right' });
+        ty += 8;
+      }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Total', 118, ty);
+      doc.text(order.total == null ? 'Por cotizar' : money(order.total), 189, ty, { align: 'right' });
+      y = ty + 16;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Nota importante', 15, y);
+      y += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(71, 85, 105);
+      const note = 'Este recibo en PDF es un comprobante comercial interno generado con los datos registrados del pedido. No sustituye una factura electrónica SUNAT ni un comprobante de pago electrónico. El pedido permanece pendiente hasta que GALAX PC REPAIR confirme stock y pago por el canal oficial.';
+      const noteLines = doc.splitTextToSize(note, 180);
+      if (y + noteLines.length * 5 > 282) { doc.addPage(); y = 20; }
+      doc.text(noteLines, 15, y);
+      y += noteLines.length * 5 + 10;
+      doc.setFontSize(9);
+      doc.setTextColor(100, 116, 139);
+      const footer = 'GALAX PC REPAIR · ' + (brand().location || 'Lima, Perú') + ' · ' + WA_GROUP;
+      doc.text(doc.splitTextToSize(footer, 180), 15, y);
+
+      doc.save('GALAX-recibo-' + order.code + '.pdf');
+      toast('Recibo PDF descargado.', 'success');
     } catch (error) {
       console.error('[GALAX] Recibo:', error);
       toast('No se pudo generar el recibo. Intenta de nuevo en unos minutos.', 'error');
