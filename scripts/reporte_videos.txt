@@ -228,3 +228,13 @@ OK PC-197 | https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/pr
 OK PER-001 | https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/PER-001.mp4
 OK PER-002 | https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/PER-002.mp4
 OK RED-001 | https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/RED-001.mp4
+
+SEGUNDA PASADA INYECTADAS (fix_videos_inyectadas.py):
+OK ficha-asus-rog-thor-iii | ASUS ROG Thor III | https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/ficha-asus-rog-thor-iii.mp4
+OK carpeta Laptop Lenovo IdeaPad 3 -> video de PC-041
+OK ficha-lenovo-legion-y540 | Lenovo Legion Y540 | https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/ficha-lenovo-legion-y540.mp
+OK ficha-mpg-491cqpx-qd-oled | MPG 491CQPX QD OLED | https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/ficha-mpg-491cqpx-qd-oled.m
+OK ficha-asus-rog-crosshair-x870e-hero | ASUS ROG Crosshair X870E Hero | https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/ficha-asus-rog-crosshair-x8
+OK ficha-g-skill-trident-z5-neo-rgb-ddr5-asus-rog | G.Skill Trident Z5 Neo RGB DDR5 | https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/ficha-g-skill-trident-z5-ne
+OK ficha-samsung-8gb-ddr4-2666mhz-so-dimm-m471a1k | Samsung 8GB DDR4 2666MHz SO DIMM (M471A1K43CB1 CTD) | https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/ficha-samsung-8gb-ddr4-2666
+OK ficha-teclado-laptop-lenovo-ideapad-3 | Teclado para laptop Lenovo IdeaPad 3 | https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/ficha-teclado-laptop-lenovo
