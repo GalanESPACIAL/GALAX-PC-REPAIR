@@ -121,7 +121,7 @@
   const attr = esc;
   const money = (value) => {
     const n = (value == null || value === '') ? NaN : Number(value);
-    if (!Number.isFinite(n)) return 'S/ 0';
+    if (!Number.isFinite(n)) return 'Consultar precio';
     const decimals = Math.abs(n % 1) > 0.001 ? 2 : 0;
     return 'S/ ' + new Intl.NumberFormat('es-PE', { minimumFractionDigits: decimals, maximumFractionDigits: 2 }).format(n);
   };
