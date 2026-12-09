@@ -313,7 +313,8 @@
     p.image = p.images[0];
     p.video = fixPath(extra && extra.video ? extra.video : (p.video || ''));
     if (!p.video && p.specs && typeof p.specs === 'object' && p.specs._video_url) p.video = fixPath(p.specs._video_url);
-    p.price = p.price == null ? null : (Number(p.price) || 0);
+    const pn = Number(p.price);
+    p.price = (p.price == null || !Number.isFinite(pn) || pn <= 0) ? null : pn;
     p.compareAt = p.compareAt != null && p.price != null && Number(p.compareAt) > p.price ? Number(p.compareAt) : null;
     p.stock = p.stock == null ? null : (Number(p.stock) || 0);
     p.stockMin = Number(p.stockMin) || 0;
