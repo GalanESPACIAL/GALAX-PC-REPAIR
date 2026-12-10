@@ -3578,7 +3578,15 @@
       try {
         const cloudProducts = await CLOUD.allProducts();
         if (cloudProducts && cloudProducts.length >= 10) {
-          const normalized = cloudProducts.map(normalizeProduct).filter((p) => p.published);
+          const localByCode = new Map((state.products || []).map((p) => [String(p.code), p]));
+          const normalized = cloudProducts.map(normalizeProduct).filter((p) => p.published).map((cp) => {
+            const lp = localByCode.get(String(cp.code));
+            if (lp) {
+              if (!cp.video && lp.video) cp.video = lp.video;
+              if ((!cp.images || !cp.images.length) && lp.images && lp.images.length) cp.images = lp.images;
+            }
+            return cp;
+          });
           if (normalized.length) {
             state.products = normalized;
             state.productMap = new Map(normalized.map((p) => [String(p.code), p]));
