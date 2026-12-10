@@ -18,7 +18,7 @@
     cumpleanos: '../assets/festive/mascot/galaxito-cumpleanos.gif'
   };
   var MESSAGES = {
-    navidad: '¡Feliz Navidad! Gracias por confiar en nuestra tienda para tus PCs, laptops y reparaciones este año 🎄',
+    navidad: '¡Feliz Navidad! Que te vaya increíble estas fiestas; haz tu compra aquí en GALAX PC REPAIR con stock real, Yape/Plin y recibo PDF 🎄💻',
     halloween: '¡Hola, soy Galaxito! 🎃🐾',
     anonuevo: '¡Feliz Año Nuevo! 🎆🐾 Soy Galaxito',
     sanvalentin: '¡Hola! ❤️🐾 Soy Galaxito',
