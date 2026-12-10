@@ -1077,6 +1077,151 @@ def halloween_arrangement():
     return (mix * 32767).astype(np.int16)
 
 
+def valentin_arrangement():
+    """«Vals-Neón Cuántico»: vals peruano 3/4 a 96 BPM (12 compases = 22.5s
+    de bucle) con pulsos dream-synth, latidos subgraves de corazón y
+    percusión electrónica aterciopelada con eco. Guitarra criolla con
+    arpegios y bordoneo, violín eléctrico etéreo, arpa espacial, bajo
+    fretless, pads cálidos de neón y coro íntimo de IA. Melódico menor que
+    resuelve a mayores luminosos. Estéreo 44.1 kHz, normalización lineal."""
+    sr = 44100
+    quarter = 60.0 / 96.0
+    eighth = quarter / 2
+    bar_dur = 3 * quarter
+    bars = 12
+    mix = np.zeros((int(sr * bars * bar_dur), 2))
+    rng = np.random.default_rng(41)
+    GUITAR = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.7), (3.0, 0.25, 0.5), (4.0, 0.12, 0.35))
+    SAWARM = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.7), (3.0, 0.3, 0.55), (4.0, 0.15, 0.4))
+    CHANT = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.8), (3.0, 0.35, 0.6), (4.0, 0.2, 0.45))
+    ZBASS = ((1.0, 1.0, 1.0), (2.0, 0.4, 0.8), (3.0, 0.15, 0.6))
+
+    def gains(pan):
+        ang = (pan + 1) * np.pi / 4
+        return np.cos(ang) * 1.41421356, np.sin(ang) * 1.41421356
+
+    def addp(midi, start, dur, vol, tau, partials, pan=0.0, attack=0.004, rel=0.06):
+        gl, gr = gains(pan)
+        if gl > 0.02:
+            _x_add(mix, _mf(midi), start, dur, vol * gl, tau, partials, attack=attack, rel=rel, chan=0, sr=sr)
+        if gr > 0.02:
+            _x_add(mix, _mf(midi), start, dur, vol * gr, tau, partials, attack=attack, rel=rel, chan=1, sr=sr)
+
+    def noise_hit(start, vol, dur=0.09, pan=0.0):
+        n = int(dur * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        raw = np.diff(np.concatenate(([0.0], rng.standard_normal(n))))
+        raw *= np.exp(-np.arange(n) / (sr * 0.03)) * np.linspace(1.0, 0.0, n)
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += raw * vol * gl
+        mix[i0:i0 + n, 1] += raw * vol * gr
+
+    def heart_pulse(start, vol):
+        for off, v in ((0.0, 1.0), (0.16, 0.6)):
+            n = int(0.16 * sr)
+            i0 = int((start + off) * sr)
+            if i0 >= len(mix):
+                continue
+            n = min(n, len(mix) - i0)
+            t = np.arange(n) / sr
+            freq = 42 + 28 * np.exp(-t * 30)
+            sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.05) * vol * v
+            mix[i0:i0 + n, 0] += sig
+            mix[i0:i0 + n, 1] += sig
+
+    def soft_kick(start, vol):
+        n = int(0.14 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 48 + 55 * np.exp(-t * 28)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.07) * vol
+        mix[i0:i0 + n, 0] += sig
+        mix[i0:i0 + n, 1] += sig
+
+    def violin(midi, start, dur, vol, pan):
+        n = int(dur * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        vib = 1 + 0.006 * np.sin(2 * np.pi * 5.2 * t) * np.minimum(1.0, np.maximum(0.0, (t - 0.2) / 0.3))
+        phase = 2 * np.pi * np.cumsum(_mf(midi) * vib) / sr
+        sig = np.zeros(n)
+        for k in range(1, 6):
+            sig += (1.0 / (k ** 0.8)) * np.sin(k * phase)
+        env = np.minimum(1.0, t / 0.09)
+        rel_n = min(int(0.18 * sr), n // 2)
+        if rel_n > 0:
+            env[-rel_n:] *= np.linspace(1.0, 0.0, rel_n)
+        sig = sig * env * vol * 0.55
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += sig * gl
+        mix[i0:i0 + n, 1] += sig * gr
+
+    chords = [('Am', 45, (57, 60, 64)), ('F', 41, (53, 57, 60)), ('C', 48, (60, 64, 67)), ('G', 43, (55, 59, 62)),
+              ('Am', 45, (57, 60, 64)), ('F', 41, (53, 57, 60)), ('C', 48, (60, 64, 67)), ('G', 43, (55, 59, 62)),
+              ('Am', 45, (57, 60, 64)), ('F', 41, (53, 57, 60)), ('C', 48, (60, 64, 67)), ('Am', 45, (57, 60, 64))]
+    melody = [(69, 3), (72, 3), (69, 2), (72, 2), (77, 2), (76, 3), (79, 3),
+              (74, 2), (79, 2), (83, 2), (81, 3), (76, 3), (77, 2), (81, 2), (84, 2),
+              (83, 3), (79, 3), (81, 2), (79, 2), (76, 2), (78, 2), (76, 2), (72, 2),
+              (81, 3), (77, 3), (80, 2), (76, 2), (72, 2), (69, 6)]
+
+    for bar, (_name, root, voicing) in enumerate(chords):
+        bstart = bar * bar_dur
+        # Latido de corazón subgrave en el tiempo 1 + pulso suave por tiempo
+        heart_pulse(bstart, 0.42)
+        for b in range(3):
+            soft_kick(bstart + b * quarter, 0.16)
+        # Shaker aterciopelado en corcheas con eco espacial al tiempo siguiente
+        for e in range(6):
+            noise_hit(bstart + e * eighth, 0.035, 0.07, pan=-0.3 if e % 2 else 0.3)
+            noise_hit(bstart + e * eighth + quarter, 0.012, 0.07, pan=0.3 if e % 2 else -0.3)
+        # Bordoneo fretless: raíz larga en 1, quinta cálida en 3
+        _x_add(mix, _mf(root), bstart, quarter * 0.95, 0.30, 0.30, ZBASS, attack=0.01, rel=0.05, sr=sr)
+        _x_add(mix, _mf(root + 7), bstart + 2 * quarter, quarter * 0.9, 0.18, 0.25, ZBASS, attack=0.01, rel=0.05, sr=sr)
+        # Guitarra criolla: arpegio de semicorcheas con eco a tresillo
+        pat = (0, 1, 2, 1)
+        for s_i in range(12):
+            nz = voicing[pat[s_i % 4]] + 12
+            st = bstart + s_i * (quarter / 4)
+            addp(nz, st, 0.14, 0.085, 0.10, GUITAR, pan=-0.35 if s_i % 2 == 0 else 0.35)
+            addp(nz, st + quarter, 0.14, 0.028, 0.10, GUITAR, pan=0.35 if s_i % 2 == 0 else -0.35)
+        # Pads cálidos de neón + coro íntimo en los acordes
+        for midi in voicing:
+            addp(midi, bstart, bar_dur, 0.045, 2.5, SAWARM, attack=0.45, rel=0.40)
+            if bar >= 2:
+                addp(midi + 12, bstart, bar_dur, 0.038, 2.5, CHANT, pan=-0.2, attack=0.5, rel=0.40)
+                addp(midi + 12, bstart, bar_dur, 0.038, 2.5, CHANT, pan=0.2, attack=0.5, rel=0.40)
+        # Arpa espacial: glissando ascendente al abrir cada 4 compases
+        if bar in (3, 7, 11):
+            for gi in range(8):
+                addp(voicing[gi % 3] + 24, bstart + gi * (quarter / 4), 0.35, 0.070, 0.30, _BELL, pan=-0.4 + 0.11 * gi)
+
+    onset = 0
+    for midi, dur_e in melody:
+        bar = onset // 6
+        vol = 0.34 if bar < 4 else (0.40 if bar < 8 else 0.46)
+        violin(midi, onset * eighth, max(dur_e * eighth, 0.35), vol, pan=-0.1)
+        if bar >= 8:
+            addp(midi + 12, onset * eighth, 0.7, 0.07, 0.25, _BELL, pan=0.3)
+        onset += dur_e
+
+    peak = np.max(np.abs(mix)) or 1.0
+    mix = mix / peak * 0.89
+    fade = int(sr * 0.012)
+    ramp = np.linspace(0.0, 1.0, fade)
+    mix[:fade] *= ramp[:, None]
+    mix[-fade:] *= (1.0 - ramp)[:, None]
+    return (mix * 32767).astype(np.int16)
+
+
 def draw_sounds():
     # Navidad: «Cyber-Huayno Navideño» (misma melodía, nuevo ritmo/timbre)
     save_mp3(cyber_huayno_arrangement(), 'navidad.mp3', sr=44100)
@@ -1084,10 +1229,8 @@ def draw_sounds():
     save_mp3(halloween_arrangement(), 'halloween.mp3', sr=44100)
     # Año Nuevo: «Quantum-Festejo» 12/8 a 138 BPM (cajón, quijada, DnB, champán)
     save_mp3(new_year_arrangement(), 'anonuevo.mp3', sr=44100)
-    # San Valentin: arpegio suave Cmaj7
-    seq4 = [N['C4'], N['E4'], N['G4'], N['B4'], N['C5'], N['B4'], N['G4'], N['E4']]
-    s = melody(seq4, 0.65, 0.4, 1.4, gap=0.12)
-    save_mp3(loop24(s), 'sanvalentin.mp3')
+    # San Valentín: «Vals-Neón Cuántico» en 3/4 a 96 BPM
+    save_mp3(valentin_arrangement(), 'sanvalentin.mp3', sr=44100)
     # Pascua: melodia mayor alegre
     seq5 = [N['C5'], N['D5'], N['E5'], N['G5'], N['E5'], N['C5'], N['D5'], N['E5'], N['C5'], None, N['G4'], N['C5']]
     s = melody(seq5, 0.45, 0.5, 2.0)

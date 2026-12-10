@@ -41,7 +41,7 @@
       snd('snd-navidad', 'Navidad: Cyber-Huayno Navideño', 'navidad', 'navidad.mp3'),
       snd('snd-halloween', 'Halloween: Chicha-Terror Cibernético', 'halloween', 'halloween.mp3'),
       snd('snd-anonuevo', 'Ano Nuevo: campanadas', 'anonuevo', 'anonuevo.mp3'),
-      snd('snd-sanvalentin', 'San Valentin: melodia suave', 'sanvalentin', 'sanvalentin.mp3'),
+      snd('snd-sanvalentin', 'San Valentín: Vals-Neón Cuántico', 'sanvalentin', 'sanvalentin.mp3'),
       snd('snd-pascua', 'Pascua: alegre primavera', 'pascua', 'pascua.mp3'),
       snd('snd-fiestaspatrias', 'Fiestas Patrias: ritmo festivo', 'fiestaspatrias', 'fiestaspatrias.mp3'),
       snd('snd-primavera', 'Primavera: melodia ligera', 'primavera', 'primavera.mp3'),
@@ -137,7 +137,8 @@
     el.dataset.cel = cel;
     var pal = (PALETTES[cel] || PALETTES.navidad).colors;
     var lightPal = cel === 'navidad' ? ['#ff6b6b', '#ffd166', '#4ade80', '#60a5fa', '#ffffff']
-      : (cel === 'halloween' ? ['#ff7a1a', '#ffa02e', '#9b5cff', '#ff8c1a', '#7c3aed', '#ffd166'] : pal);
+      : (cel === 'halloween' ? ['#ff7a1a', '#ffa02e', '#9b5cff', '#ff8c1a', '#7c3aed', '#ffd166']
+      : (cel === 'sanvalentin' ? ['#ff5c8a', '#ff8fb3', '#ffb3c6', '#ff2e63', '#ffffff', '#ff6b9d'] : pal));
     var w = Math.round(el.clientWidth || window.innerWidth || 360);
     el.dataset.garlandW = String(w);
     el.innerHTML = '';
@@ -227,6 +228,18 @@
         sp.innerHTML = '<svg viewBox="0 0 26 48" aria-hidden="true"><line x1="13" y1="0" x2="13" y2="22"/><ellipse cx="13" cy="31" rx="6" ry="8"/><circle cx="13" cy="21" r="3.5"/><path d="M8 26 L2 22 M8 30 L1 30 M8 34 L3 39 M18 26 L24 22 M18 30 L25 30 M18 34 L23 39"/></svg>';
         el.appendChild(sp);
       });
+    }
+    if (cel === 'sanvalentin') {
+      function heartEl(x, y, big) {
+        var h = document.createElement('div');
+        h.className = 'garland-heart' + (big ? '' : ' small');
+        h.style.left = x + 'px';
+        h.style.top = y + 'px';
+        h.innerHTML = '<svg viewBox="0 0 40 36" aria-hidden="true"><path d="M20 33 C6 22 2 15 2 9 C2 4 6 1 11 1 C15 1 19 4 20 8 C21 4 25 1 29 1 C34 1 38 4 38 9 C38 15 34 22 20 33 Z"/><path class="heart-arrow" d="M6 30 L34 6 M30 5 L35 5 L34 10"/></svg>';
+        el.appendChild(h);
+      }
+      for (var hseg = 0; hseg < segs; hseg++) heartEl(hseg * segW + segW / 2, sagY + 6, true);
+      [0.18, 0.5, 0.82].forEach(function (fr) { heartEl(w * fr, topY + 2, false); });
     }
   }
 
@@ -347,6 +360,7 @@
     if (url.indexOf('navidad.mp3') >= 0) return url + sep + 'v=20261210cyberhuayno';
     if (url.indexOf('anonuevo.mp3') >= 0) return url + sep + 'v=20261210quantumfestejo';
     if (url.indexOf('halloween.mp3') >= 0) return url + sep + 'v=20261210chichaterror';
+    if (url.indexOf('sanvalentin.mp3') >= 0) return url + sep + 'v=20261210valsneon';
     return url;
   }
 
@@ -420,7 +434,7 @@
       ls.querySelectorAll('span').forEach(function (s) {
         s.style.animation = ''; s.style.opacity = ''; s.style.transform = ''; s.style.filter = '';
       });
-      ls.querySelectorAll('.garland-pumpkin').forEach(function (p2) {
+      ls.querySelectorAll('.garland-pumpkin, .garland-heart').forEach(function (p2) {
         p2.style.opacity = ''; p2.style.transform = '';
       });
     }
@@ -429,7 +443,8 @@
   function startLightPulse(cel) {
     var conf = cel === 'navidad' ? { step: 60 / 132, total: 48 * 60 / 132 }
       : (cel === 'anonuevo' ? { step: 3 * (60 / 138 / 2), total: 96 * (60 / 138 / 2) }
-      : (cel === 'halloween' ? { step: 60 / 115, total: 48 * 60 / 115 } : null));
+      : (cel === 'halloween' ? { step: 60 / 115, total: 48 * 60 / 115 }
+      : (cel === 'sanvalentin' ? { step: 60 / 96, total: 36 * 60 / 96 } : null)));
     if (!conf || lightsRaf) return;
     var step = conf.step, loopLen = conf.total, activeUntil = conf.total - 0.01;
     function frame() {
@@ -457,7 +472,7 @@
         s.style.transform = 'scale(' + (0.92 + 0.45 * p).toFixed(3) + ')';
         s.style.filter = 'brightness(' + (1.0 + 0.9 * p).toFixed(3) + ')';
       });
-      lights.querySelectorAll('.garland-pumpkin').forEach(function (p2, pi2) {
+      lights.querySelectorAll('.garland-pumpkin, .garland-heart').forEach(function (p2, pi2) {
         var pp = ((pi2 + beat) % 2 === 0) ? pulse : pulse * 0.4;
         p2.style.opacity = (0.72 + 0.28 * pp).toFixed(3);
         p2.style.transform = 'translateX(-50%) scale(' + (0.94 + 0.16 * pp).toFixed(3) + ')';

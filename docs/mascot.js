@@ -21,7 +21,7 @@
     navidad: '¡Feliz Navidad! Que te vaya increíble estas fiestas; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin 🎄💻',
     halloween: '¡Feliz Halloween! Arranca el año con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin y tarjeta 🎃💻',
     anonuevo: '¡Feliz Año Nuevo! Arranca el año con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin  y tarjeta🎆💻',
-    sanvalentin: '¡Hola! ❤️🐾 Soy Galaxito',
+    sanvalentin: '¡Feliz San Valentín! Sorprende con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin ❤️💻',
     pascua: '¡Hola! 🐰🐾 Soy Galaxito',
     fiestaspatrias: '¡Hola! 🇵🇪🐾 Soy Galaxito',
     primavera: '¡Hola! 🌸🐾 Soy Galaxito',
