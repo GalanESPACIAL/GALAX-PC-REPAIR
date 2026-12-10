@@ -321,7 +321,7 @@
         var stg = hatImg.parentElement;
         var sw = (stg && stg.clientWidth) || 300;
         var sh = (stg && stg.clientHeight) || 400;
-        var baseW = Math.min(sw * 0.34, sh * 0.85);
+        var baseW = Math.min(sw * 0.34, sh * 0.68);
         hatImg.style.width = (baseW * ((Number(ha.scale) || 100) / 100)).toFixed(1) + 'px';
         hatImg.style.left = (Number(ha.x) || 50) + '%';
         hatImg.style.top = (Number(ha.y) || 13) + '%';
