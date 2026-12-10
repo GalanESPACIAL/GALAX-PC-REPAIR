@@ -18,7 +18,7 @@
     cumpleanos: '../assets/festive/mascot/galaxito-cumpleanos.gif'
   };
   var MESSAGES = {
-    navidad: '¡Feliz Navidad! Gracias por confiar en nosotros este año 🎄',
+    navidad: '¡Feliz Navidad! Gracias por confiar en nuestra tienda para tus PCs, laptops y reparaciones este año 🎄',
     halloween: '¡Hola, soy Galaxito! 🎃🐾',
     anonuevo: '¡Feliz Año Nuevo! 🎆🐾 Soy Galaxito',
     sanvalentin: '¡Hola! ❤️🐾 Soy Galaxito',
