@@ -18,7 +18,7 @@
     cumpleanos: '../assets/festive/mascot/galaxito-cumpleanos.gif'
   };
   var MESSAGES = {
-    navidad: '¡Hola, soy Galaxito! 🎄🐾',
+    navidad: '¡Feliz Navidad! Gracias por confiar en nosotros este año 🎄',
     halloween: '¡Hola, soy Galaxito! 🎃🐾',
     anonuevo: '¡Feliz Año Nuevo! 🎆🐾 Soy Galaxito',
     sanvalentin: '¡Hola! ❤️🐾 Soy Galaxito',
@@ -78,6 +78,35 @@
     widget.style.top = c.y + 'px';
     widget.style.right = 'auto';
     widget.style.bottom = 'auto';
+    clampBubble();
+  }
+
+  /* Mantiene el globo dentro del viewport (sin cortarse a los lados) y
+     lo pasa debajo de la mascota si arriba no hay espacio. */
+  function clampBubble() {
+    if (!widget || !bubble || bubble.hidden) return;
+    bubble.style.left = '';
+    bubble.style.top = '';
+    bubble.style.bottom = '';
+    bubble.style.transform = '';
+    delete bubble.dataset.below;
+    var wr = widget.getBoundingClientRect();
+    var br = bubble.getBoundingClientRect();
+    if (!wr.width || !br.width) return;
+    var margin = 12;
+    var shift = 0;
+    if (br.left < margin) shift = margin - br.left;
+    else if (br.right > window.innerWidth - margin) shift = window.innerWidth - margin - br.right;
+    var centerRel = br.left + br.width / 2 - wr.left + shift;
+    bubble.style.left = centerRel + 'px';
+    bubble.style.transform = 'translateX(-50%)';
+    var arrowX = (wr.left + wr.width / 2) - (br.left + shift);
+    bubble.style.setProperty('--gx-arrow-x', Math.max(14, Math.min(Math.max(14, br.width - 14), arrowX)) + 'px');
+    if (br.top < margin) {
+      bubble.dataset.below = '1';
+      bubble.style.bottom = 'auto';
+      bubble.style.top = 'calc(100% + 8px)';
+    }
   }
 
   function initDrag() {
@@ -123,9 +152,12 @@
       toggleBubble();
     });
     window.addEventListener('resize', function () {
-      if (!widget || !widget.style.left) return;
-      var r = widget.getBoundingClientRect();
-      place(r.left, r.top);
+      if (!widget) return;
+      if (widget.style.left) {
+        var r = widget.getBoundingClientRect();
+        place(r.left, r.top);
+      }
+      clampBubble();
     });
   }
 
@@ -133,6 +165,7 @@
     if (!bubble) return;
     var show = force !== undefined ? force : bubble.hidden;
     bubble.hidden = !show;
+    if (show) clampBubble();
     if (bubbleTimer) { clearTimeout(bubbleTimer); bubbleTimer = 0; }
     if (show) {
       bubbleTimer = setTimeout(function () { bubble.hidden = true; }, 4500);
@@ -154,7 +187,7 @@
     var lib = (cfg.mascotLibrary || []).filter(function (x) { return x.celebration === cel; })[0];
     var url = (lib && lib.url) || VARIANTS[cel] || VARIANTS.navidad;
     if (img && img.getAttribute('src') !== url) img.src = url;
-    if (bubble) bubble.textContent = MESSAGES[cel] || MESSAGES.navidad;
+    if (bubble) { bubble.textContent = MESSAGES[cel] || MESSAGES.navidad; clampBubble(); }
     if (!lastVisible) {
       lastVisible = true;
       setTimeout(function () { toggleBubble(true); }, 600);
