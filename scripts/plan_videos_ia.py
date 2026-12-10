@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "assets" / "data" / "catalog.json"
 OUT = ROOT / "scripts" / "videos_ia_manifest.json"
 
-NEWEST = ["COM-004", "PER-004", "GPU-001", "PER-003", "RAM-002", "RAM-001",
+NEWEST = ["PER-002", "COM-004", "PER-004", "GPU-001", "PER-003", "RAM-002", "RAM-001",
           "COM-003", "MON-006", "MON-005", "LAP-004", "FUEN-001"]
 
 USAGE = {
@@ -34,6 +34,7 @@ USAGE = {
     "accesorios": "hold and rotate the accessory with both hands showing its main parts",
 }
 OVERRIDE = {
+    "PER-002": "grip the black gaming mouse naturally with the right hand, move it smoothly across a large desk mousepad, click the main buttons, tilt the scroll wheel and press a side thumb button, the blue RGB G logo and scroll wheel lighting pulsing softly",
     "COM-004": "pick up the small black SPEAKER buzzer, show it to the camera and plug its connector into the SPEAKER header pins of a desktop motherboard; a short beep sounds",
     "GPU-001": "carefully hold the large triple-fan graphics card with both hands and install it into the PCIe x16 slot of a motherboard, then connect the 16-pin power cable",
     "PER-004": "place a gaming mouse on the pad and move it smoothly across the surface with gliding fingertip movements",

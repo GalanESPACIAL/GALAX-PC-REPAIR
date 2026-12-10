@@ -2,6 +2,23 @@
  {
   "orden": 1,
   "tanda": 1,
+  "codigo": "PER-002",
+  "nombre": "Mouse Gamer Logitech G502",
+  "marca": "Logitech",
+  "categoria": "perifericos",
+  "foto_referencia": "G:\\GALAX PC REPAIR\\assets\\img\\productos\\PER-002.jpg",
+  "salida": "assets/video/ai/PER-002.mp4",
+  "salida_abs": "G:\\GALAX PC REPAIR\\assets\\video\\ai\\PER-002.mp4",
+  "video_actual": "https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/PER-002.mp4",
+  "prompt": "Photorealistic product demonstration video starting exactly from the reference photo of the Mouse Gamer Logitech G502 by Logitech. Keep the product identical to the reference photo: same design, shape, colors, proportions, labels and details; do not substitute another model and do not invent features. Only a person's hands are visible, never a face: the hands grip the black gaming mouse naturally with the right hand, move it smoothly across a large desk mousepad, click the main buttons, tilt the scroll wheel and press a side thumb button, the blue RGB G logo and scroll wheel lighting pulsing softly. Smooth professional camera movement, clean bright tech workspace, shallow depth of field. A clear friendly female voiceover in Spanish narrates: \"Mouse Gamer Logitech G502 con 16000 DPI, 11 botones. Producto verificado por GALAX PC REPAIR en Lima, Peru.\" Soft subtle handling sounds and a gentle tech ambience. Spanish subtitles at the bottom synchronized with the narration. At the end, hold a clean steady view of the product.",
+  "duration": 10,
+  "aspect": "auto",
+  "resolution": "720p",
+  "sound": true
+ },
+ {
+  "orden": 2,
+  "tanda": 1,
   "codigo": "COM-004",
   "nombre": "Parlante interno para placa madre (Speaker)",
   "marca": "Genérico",
@@ -17,7 +34,7 @@
   "sound": true
  },
  {
-  "orden": 2,
+  "orden": 3,
   "tanda": 1,
   "codigo": "PER-004",
   "nombre": "Alfombrilla gaming MSI SUPRIM",
@@ -34,7 +51,7 @@
   "sound": true
  },
  {
-  "orden": 3,
+  "orden": 4,
   "tanda": 1,
   "codigo": "GPU-001",
   "nombre": "MSI GeForce RTX 5080 Ti SUPRIM X 16GB GDDR7",
@@ -51,7 +68,7 @@
   "sound": true
  },
  {
-  "orden": 4,
+  "orden": 5,
   "tanda": 1,
   "codigo": "PER-003",
   "nombre": "Teclado para laptop Lenovo IdeaPad 3",
@@ -68,7 +85,7 @@
   "sound": true
  },
  {
-  "orden": 5,
+  "orden": 6,
   "tanda": 1,
   "codigo": "RAM-002",
   "nombre": "Samsung 8GB DDR4-2666MHz SO-DIMM (M471A1K43CB1-CTD)",
@@ -85,7 +102,7 @@
   "sound": true
  },
  {
-  "orden": 6,
+  "orden": 7,
   "tanda": 1,
   "codigo": "RAM-001",
   "nombre": "G.Skill Trident Z5 Neo RGB DDR5",
@@ -102,7 +119,7 @@
   "sound": true
  },
  {
-  "orden": 7,
+  "orden": 8,
   "tanda": 1,
   "codigo": "COM-003",
   "nombre": "ASUS ROG Crosshair X870E Hero",
@@ -119,7 +136,7 @@
   "sound": true
  },
  {
-  "orden": 8,
+  "orden": 9,
   "tanda": 1,
   "codigo": "MON-006",
   "nombre": "Xiaomi Curved Gaming Monitor G34WQi",
@@ -136,7 +153,7 @@
   "sound": true
  },
  {
-  "orden": 9,
+  "orden": 10,
   "tanda": 1,
   "codigo": "MON-005",
   "nombre": "MPG 491CQPX QD-OLED",
@@ -153,8 +170,8 @@
   "sound": true
  },
  {
-  "orden": 10,
-  "tanda": 1,
+  "orden": 11,
+  "tanda": 2,
   "codigo": "LAP-004",
   "nombre": "Lenovo Legion Y540",
   "marca": "Lenovo",
@@ -170,7 +187,7 @@
   "sound": true
  },
  {
-  "orden": 11,
+  "orden": 12,
   "tanda": 2,
   "codigo": "FUEN-001",
   "nombre": "ASUS ROG Thor III",
@@ -187,7 +204,7 @@
   "sound": true
  },
  {
-  "orden": 12,
+  "orden": 13,
   "tanda": 2,
   "codigo": "PC-001",
   "nombre": "HP Pavilion 15-eg2053TU — Core i5-1240P / 8GB / 512GB SSD / 15.6\\\" FHD / Natural Silver",
@@ -204,7 +221,7 @@
   "sound": true
  },
  {
-  "orden": 13,
+  "orden": 14,
   "tanda": 2,
   "codigo": "PC-041",
   "nombre": "Lenovo IdeaPad 3 15IAU7 — Core i5-1235U / 8GB / 512GB SSD / 15.6\\\" FHD / Arctic Grey",
@@ -221,7 +238,7 @@
   "sound": true
  },
  {
-  "orden": 14,
+  "orden": 15,
   "tanda": 2,
   "codigo": "ACC-001",
   "nombre": "Auriculares HyperX Cloud II",
@@ -238,7 +255,7 @@
   "sound": true
  },
  {
-  "orden": 15,
+  "orden": 16,
   "tanda": 2,
   "codigo": "COM-002",
   "nombre": "SSD NVMe 1TB",
@@ -255,7 +272,7 @@
   "sound": true
  },
  {
-  "orden": 16,
+  "orden": 17,
   "tanda": 2,
   "codigo": "PC-174",
   "nombre": "ASUS ROG Maximus Desktop — Core i9-13900KS / 64GB / 4TB SSD / RTX 4090 / Black",
@@ -272,7 +289,7 @@
   "sound": true
  },
  {
-  "orden": 17,
+  "orden": 18,
   "tanda": 2,
   "codigo": "PC-136",
   "nombre": "Dell XPS Desktop 8960 — Core i9-13900K / 32GB / 1TB SSD / RTX 4070 / Black",
@@ -289,7 +306,7 @@
   "sound": true
  },
  {
-  "orden": 18,
+  "orden": 19,
   "tanda": 2,
   "codigo": "DES-001",
   "nombre": "PC Desktop Gamer",
@@ -306,7 +323,7 @@
   "sound": true
  },
  {
-  "orden": 19,
+  "orden": 20,
   "tanda": 2,
   "codigo": "PC-197",
   "nombre": "Apple MacBook Pro 16 M3 Max — Apple M3 Max 14-core / 36GB / 1TB SSD / 16.2\\\" XDR / Space Black",
@@ -323,8 +340,8 @@
   "sound": true
  },
  {
-  "orden": 20,
-  "tanda": 2,
+  "orden": 21,
+  "tanda": 3,
   "codigo": "PC-006",
   "nombre": "HP Omen 17-ck2000 — Core i9-12900H / 32GB / 1TB SSD + 1TB HDD / RTX 3070 Ti / 17.3\\\" 4K 120Hz / Black",
   "marca": "HP",
@@ -340,7 +357,7 @@
   "sound": true
  },
  {
-  "orden": 21,
+  "orden": 22,
   "tanda": 3,
   "codigo": "MON-002",
   "nombre": "Monitor Samsung 27\" Curvo",
@@ -351,23 +368,6 @@
   "salida_abs": "G:\\GALAX PC REPAIR\\assets\\video\\ai\\MON-002.mp4",
   "video_actual": "https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/MON-002.mp4",
   "prompt": "Photorealistic product demonstration video starting exactly from the reference photo of the Monitor Samsung 27\" Curvo by Samsung. Keep the product identical to the reference photo: same design, shape, colors, proportions, labels and details; do not substitute another model and do not invent features. Only a person's hands are visible, never a face: the hands adjust the stand tilt with one hand, press the power button and connect the video cable at the back. Smooth professional camera movement, clean bright tech workspace, shallow depth of field. A clear friendly female voiceover in Spanish narrates: \"Monitor Samsung 27\" Curvo con VA, 144Hz, QHD. Producto verificado por GALAX PC REPAIR en Lima, Peru.\" Soft subtle handling sounds and a gentle tech ambience. Spanish subtitles at the bottom synchronized with the narration. At the end, hold a clean steady view of the product.",
-  "duration": 10,
-  "aspect": "auto",
-  "resolution": "720p",
-  "sound": true
- },
- {
-  "orden": 22,
-  "tanda": 3,
-  "codigo": "PER-002",
-  "nombre": "Mouse Gamer Logitech G502",
-  "marca": "Logitech",
-  "categoria": "perifericos",
-  "foto_referencia": "G:\\GALAX PC REPAIR\\assets\\img\\productos\\PER-002.jpg",
-  "salida": "assets/video/ai/PER-002.mp4",
-  "salida_abs": "G:\\GALAX PC REPAIR\\assets\\video\\ai\\PER-002.mp4",
-  "video_actual": "https://jrowxzeazlehlcuewemb.supabase.co/storage/v1/object/public/productos/videos/PER-002.mp4",
-  "prompt": "Photorealistic product demonstration video starting exactly from the reference photo of the Mouse Gamer Logitech G502 by Logitech. Keep the product identical to the reference photo: same design, shape, colors, proportions, labels and details; do not substitute another model and do not invent features. Only a person's hands are visible, never a face: the hands use the device naturally with the fingers and show its connector and cable. Smooth professional camera movement, clean bright tech workspace, shallow depth of field. A clear friendly female voiceover in Spanish narrates: \"Mouse Gamer Logitech G502 con 16000 DPI, 11 botones. Producto verificado por GALAX PC REPAIR en Lima, Peru.\" Soft subtle handling sounds and a gentle tech ambience. Spanish subtitles at the bottom synchronized with the narration. At the end, hold a clean steady view of the product.",
   "duration": 10,
   "aspect": "auto",
   "resolution": "720p",
