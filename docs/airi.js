@@ -50,7 +50,7 @@ function ensureAvatar() {
   if (avatarFailed) return Promise.resolve(null);
   if (avatarLoading) return avatarLoading;
 
-  avatarLoading = import('./airi-3d.js?v=20261210e')
+  avatarLoading = import('./airi-3d.js?v=20261210f')
     .then(({ createAiriAvatar }) => {
       const instance = createAiriAvatar({
         stage,
