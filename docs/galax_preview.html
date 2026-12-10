@@ -350,6 +350,89 @@
   }
 })();
 </script>
+<script>
+/* Arrastrar botones flotantes (Airi y WhatsApp) a cualquier parte:
+   cada uno guarda su posicion; al arrastrar no se abre el chat ni el enlace. */
+(function () {
+  var TRE = 6;
+  function initDrag(el, key) {
+    if (!el) return;
+    el.style.touchAction = 'none';
+    el.style.cursor = 'grab';
+    if (el.tagName === 'A') el.draggable = false;
+    function clampPos(x, y) {
+      var w = el.offsetWidth || 56, h = el.offsetHeight || 56;
+      return {
+        x: Math.max(0, Math.min(x, Math.max(0, window.innerWidth - w))),
+        y: Math.max(0, Math.min(y, Math.max(0, window.innerHeight - h)))
+      };
+    }
+    function place(x, y) {
+      var c = clampPos(x, y);
+      el.style.left = c.x + 'px';
+      el.style.top = c.y + 'px';
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+      return c;
+    }
+    try {
+      var saved = JSON.parse(localStorage.getItem(key) || 'null');
+      if (saved && isFinite(saved.x) && isFinite(saved.y)) place(saved.x, saved.y);
+    } catch (e) {}
+    var drag = null;
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      var r = el.getBoundingClientRect();
+      drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, baseX: r.left, baseY: r.top, moved: false };
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      el.style.cursor = 'grabbing';
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+      if (!drag.moved && Math.hypot(dx, dy) < TRE) return;
+      drag.moved = true;
+      place(drag.baseX + dx, drag.baseY + dy);
+      e.preventDefault();
+    });
+    function endDrag(e) {
+      if (!drag || (e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+      var wasMoved = drag.moved;
+      var r = el.getBoundingClientRect();
+      if (wasMoved) {
+        try { localStorage.setItem(key, JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })); } catch (err) {}
+        window.__galaxSuppressClick = el.id || String(el.className || '');
+        setTimeout(function () { window.__galaxSuppressClick = ''; }, 400);
+      }
+      drag = null;
+      el.style.cursor = 'grab';
+    }
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+  }
+  document.addEventListener('click', function (e) {
+    var tag = window.__galaxSuppressClick;
+    if (!tag) return;
+    var t = e.target && e.target.closest ? e.target.closest('#airiFab,.gx-wa-fab') : null;
+    if (t && (t.id === tag || (tag && t.className && String(t.className).indexOf(tag) >= 0))) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.__galaxSuppressClick = '';
+    }
+  }, true);
+  initDrag(document.getElementById('airiFab'), 'galaxFabPos_airi');
+  initDrag(document.querySelector('.gx-wa-fab'), 'galaxFabPos_wa');
+  window.addEventListener('resize', function () {
+    [document.getElementById('airiFab'), document.querySelector('.gx-wa-fab')].forEach(function (el) {
+      if (!el || !el.style.left) return;
+      var r = el.getBoundingClientRect();
+      var w = el.offsetWidth || 56, h = el.offsetHeight || 56;
+      el.style.left = Math.max(0, Math.min(r.left, window.innerWidth - w)) + 'px';
+      el.style.top = Math.max(0, Math.min(r.top, window.innerHeight - h)) + 'px';
+    });
+  });
+})();
+</script>
 <script src="block-inspect.js"></script>
 </body>
 </html>
