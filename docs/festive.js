@@ -294,8 +294,11 @@
   /* El MP3 navideño actual es el Cyber-Huayno: se versiona la URL para que
      ningún navegador sirva la versión anterior desde caché. */
   function soundUrl(url) {
-    if (!url || url.indexOf('navidad.mp3') < 0) return url;
-    return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=20261210cyberhuayno';
+    if (!url) return url;
+    var sep = url.indexOf('?') >= 0 ? '&' : '?';
+    if (url.indexOf('navidad.mp3') >= 0) return url + sep + 'v=20261210cyberhuayno';
+    if (url.indexOf('anonuevo.mp3') >= 0) return url + sep + 'v=20261210quantumfestejo';
+    return url;
   }
 
   function ensureAudio() {
@@ -370,8 +373,10 @@
   }
 
   function startLightPulse(cel) {
-    if (cel !== 'navidad' || lightsRaf) return;
-    var step = 60 / 132, loopLen = 48 * 60 / 132, activeUntil = 48 * 60 / 132 - 0.01;
+    var conf = cel === 'navidad' ? { step: 60 / 132, total: 48 * 60 / 132 }
+      : (cel === 'anonuevo' ? { step: 3 * (60 / 138 / 2), total: 96 * (60 / 138 / 2) } : null);
+    if (!conf || lightsRaf) return;
+    var step = conf.step, loopLen = conf.total, activeUntil = conf.total - 0.01;
     function frame() {
       lightsRaf = requestAnimationFrame(frame);
       var lights = document.getElementById('festiveLights');

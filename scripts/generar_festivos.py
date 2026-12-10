@@ -662,6 +662,244 @@ def cyber_huayno_arrangement():
     return (mix * 32767).astype(np.int16)
 
 
+def new_year_arrangement():
+    """«Quantum-Festejo de Año Nuevo»: festejo peruano 12/8 a 138 BPM
+    (8 compases = 20.87s de bucle) fusionado con Drum & Bass futurista:
+    cajón subgrave, quijada metálica glitch, tictac atómico, guitarra
+    criolla eléctrica con eco, metales synth, bajo synthwave con bass
+    drops, descorche de champán, fuegos artificiales y cánticos de coro.
+    Estéreo 44.1 kHz, paneo espacial, normalización lineal (sin saturar)."""
+    sr = 44100
+    quarter = 60.0 / 138.0
+    eighth = quarter / 2
+    sixteenth = quarter / 4
+    dotted = 3 * eighth
+    bar_dur = 12 * eighth
+    bars = 8
+    mix = np.zeros((int(sr * bars * bar_dur), 2))
+    rng = np.random.default_rng(23)
+    GUITAR = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.7), (3.0, 0.25, 0.5), (4.0, 0.12, 0.35))
+    BRASS = tuple((float(k), (1.0 / k) * np.exp(-(k - 1) / 3.0), 0.9) for k in range(1, 9))
+    CHANT = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.8), (3.0, 0.35, 0.6), (4.0, 0.2, 0.45))
+    ZBASS = ((1.0, 1.0, 1.0), (2.0, 0.4, 0.8), (3.0, 0.15, 0.6))
+
+    def gains(pan):
+        ang = (pan + 1) * np.pi / 4
+        return np.cos(ang) * 1.41421356, np.sin(ang) * 1.41421356
+
+    def addp(midi, start, dur, vol, tau, partials, pan=0.0, attack=0.004, rel=0.06):
+        gl, gr = gains(pan)
+        if gl > 0.02:
+            _x_add(mix, _mf(midi), start, dur, vol * gl, tau, partials, attack=attack, rel=rel, chan=0, sr=sr)
+        if gr > 0.02:
+            _x_add(mix, _mf(midi), start, dur, vol * gr, tau, partials, attack=attack, rel=rel, chan=1, sr=sr)
+
+    def noise_hit(start, vol, dur=0.08, bright=True, pan=0.0):
+        n = int(dur * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        raw = rng.standard_normal(n)
+        if bright:
+            raw = np.diff(np.concatenate(([0.0], raw)))
+        else:
+            raw = np.convolve(raw, np.ones(3) / 3, mode='same')
+        raw *= np.exp(-np.arange(n) / (sr * 0.025)) * np.linspace(1.0, 0.0, n)
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += raw * vol * gl
+        mix[i0:i0 + n, 1] += raw * vol * gr
+
+    def cajon(start, vol, pan=0.0):
+        n = int(0.16 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 65 + 115 * np.exp(-t * 26)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.055) * vol
+        click = rng.standard_normal(n) * np.exp(-t / 0.004) * vol * 0.35
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += (sig + click) * gl
+        mix[i0:i0 + n, 1] += (sig + click) * gr
+
+    def quijada(start, vol, pan=0.0):
+        gl, gr = gains(pan)
+        for off, v in ((0.0, 1.0), (0.018, 0.7), (0.041, 0.45)):
+            n = int(0.05 * sr)
+            i0 = int((start + off) * sr)
+            if i0 >= len(mix):
+                continue
+            n = min(n, len(mix) - i0)
+            t = np.arange(n) / sr
+            sig = np.zeros(n)
+            for f, amp in ((3800, 0.6), (5400, 0.45), (7600, 0.3)):
+                sig += amp * np.sin(2 * np.pi * f * t) * np.exp(-t / 0.010)
+            sig += np.diff(np.concatenate(([0.0], rng.standard_normal(n)))) * np.exp(-t / 0.008) * 0.5
+            mix[i0:i0 + n, 0] += sig * vol * v * gl
+            mix[i0:i0 + n, 1] += sig * vol * v * gr
+
+    def tick(start, vol, hi=False, pan=0.0):
+        n = int(0.03 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        f = 3200 if hi else 2400
+        sig = np.sin(2 * np.pi * f * t) * np.exp(-t / 0.006) * vol
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += sig * gl
+        mix[i0:i0 + n, 1] += sig * gr
+
+    def snare(start, vol, pan=0.0):
+        noise_hit(start, vol, 0.14, False, pan)
+        noise_hit(start, vol * 0.6, 0.07, True, pan)
+
+    def bass_drop(start, vol=0.55):
+        n = int(0.55 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 34 + 116 * np.exp(-t * 7)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.20) * vol
+        sig += np.sin(2 * np.pi * freq * t) * np.exp(-t / 0.20) * vol * 0.4
+        mix[i0:i0 + n, 0] += sig
+        mix[i0:i0 + n, 1] += sig
+
+    def champagne_pop(start, vol=0.5, pan=0.0):
+        n = int(0.10 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 180 + 520 * np.exp(-t * 45)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.018) * vol
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += sig * gl
+        mix[i0:i0 + n, 1] += sig * gr
+        noise_hit(start, vol * 0.5, 0.05, True, pan)
+
+    def firework(start, vol=0.16, pan=0.0):
+        for _ in range(6):
+            off = float(rng.uniform(0.0, 0.35))
+            noise_hit(start + off, vol * float(rng.uniform(0.4, 1.0)), 0.04, True, pan + float(rng.uniform(-0.3, 0.3)))
+        n = int(0.20 * sr)
+        i0 = int(start * sr)
+        if i0 < len(mix):
+            n = min(n, len(mix) - i0)
+            t = np.arange(n) / sr
+            sig = np.sin(2 * np.pi * 68 * t) * np.exp(-t / 0.07) * vol * 0.7
+            mix[i0:i0 + n, 0] += sig
+            mix[i0:i0 + n, 1] += sig
+
+    def riser(start, dur, vol=0.12):
+        n = int(dur * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 200 * np.exp(t / dur * np.log(12))
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * vol * (t / dur)
+        noise = rng.standard_normal(n) * vol * 0.6 * (t / dur)
+        mix[i0:i0 + n, 0] += sig + noise
+        mix[i0:i0 + n, 1] += sig + np.roll(noise, 7)
+
+    chords = [('Am', 45, (57, 60, 64)), ('F', 41, (53, 57, 60)), ('C', 48, (60, 64, 67)), ('G', 43, (55, 59, 62)),
+              ('Am', 45, (57, 60, 64)), ('F', 41, (53, 57, 60)), ('C', 48, (60, 64, 67)), ('Am', 45, (57, 60, 64))]
+    melody = [(69, 2), (72, 2), (76, 2), (81, 2), (79, 2), (76, 2),
+              (81, 2), (77, 2), (81, 2), (84, 2), (81, 2), (77, 2),
+              (76, 2), (79, 2), (84, 2), (88, 2), (86, 2), (83, 2),
+              (83, 2), (79, 2), (86, 2), (83, 2), (79, 4),
+              (81, 2), (76, 2), (81, 2), (84, 2), (83, 2), (81, 2),
+              (77, 2), (81, 3), (84, 3), (81, 2), (77, 2),
+              (76, 2), (79, 2), (84, 4), (86, 2), (83, 2),
+              (81, 2), (79, 2), (76, 2), (81, 6)]
+
+    for bar, (_name, root, voicing) in enumerate(chords):
+        bstart = bar * bar_dur
+        # Cajón de festejo (grupos de 3 corcheas con síncopa)
+        for slot, vol in ((0, 0.50), (3, 0.28), (4, 0.42), (6, 0.50), (9, 0.28), (10, 0.36)):
+            cajon(bstart + slot * eighth, vol * (0.85 if bar < 2 else 1.0), pan=-0.15 if slot % 2 else 0.15)
+        # Quijada metálica glitch
+        for slot in (2, 5, 7, 11):
+            quijada(bstart + slot * eighth, 0.16, pan=-0.5 if slot % 2 else 0.5)
+        # Tictac atómico: corcheas siempre; semicorcheas en intro y subida final
+        for e in range(12):
+            tick(bstart + e * eighth, 0.035, hi=(e % 2 == 1), pan=-0.3 if e % 2 else 0.3)
+        if bar < 2 or bar == 7:
+            for s_i in range(24):
+                tick(bstart + s_i * sixteenth, 0.022, hi=(s_i % 2 == 1), pan=0.0)
+        # Breakbeat DnB: golpe en 1 y 3 (tiempos punteados), snare en 2 y 4
+        if bar >= 1:
+            cajon(bstart, 0.30, 0.0)
+            cajon(bstart + 6 * eighth, 0.30, 0.0)
+            snare(bstart + 3 * eighth, 0.30)
+            snare(bstart + 9 * eighth, 0.30)
+            snare(bstart + 10 * eighth, 0.12, -0.3)
+        # Bajo synthwave en corcheas con patrón de galope
+        for e, off in enumerate((0, 0, 12, 0, 0, 7, 0, 12, 0, 0, 7, 10)):
+            _x_add(mix, _mf(root + off), bstart + e * eighth, eighth * 0.92, 0.26, 0.12, ZBASS, attack=0.006, rel=0.02, sr=sr)
+        # Guitarra criolla eléctrica: arpegio con eco espacial (punto-doble corchea)
+        if bar >= 2:
+            pat = (0, 1, 2, 1)
+            for s_i in range(24):
+                nz = voicing[pat[s_i % 4]] + 12
+                st = bstart + s_i * sixteenth
+                addp(nz, st, 0.11, 0.085, 0.09, GUITAR, pan=-0.4 if s_i % 2 == 0 else 0.4)
+                addp(nz, st + dotted, 0.11, 0.030, 0.09, GUITAR, pan=0.4 if s_i % 2 == 0 else -0.4)
+        else:
+            for e in range(12):
+                addp(voicing[e % 3] + 12, bstart + e * eighth, 0.18, 0.07, 0.10, GUITAR, pan=-0.3 if e % 2 else 0.3)
+        # Metales synth eufóricos en los tiempos punteados (desde el 3er compás)
+        if bar >= 2:
+            for bi, slot in enumerate((0, 3, 6, 9)):
+                for ni, nz in enumerate(voicing):
+                    addp(nz + 12, bstart + slot * eighth, 0.24, 0.085, 0.20, BRASS, pan=-0.35 + 0.35 * ni)
+        # Cánticos de multitud (voces de coro rítmicas) en la segunda mitad
+        if bar >= 4:
+            for slot in (0, 3, 6, 9):
+                addp(voicing[0] + 12, bstart + slot * eighth, 0.34, 0.10, 0.30, CHANT, attack=0.04, rel=0.05)
+                addp(voicing[2] + 12, bstart + slot * eighth, 0.34, 0.07, 0.30, CHANT, pan=0.3, attack=0.04, rel=0.05)
+        # Campana tubular al inicio de cada 2 compases
+        if bar % 2 == 0:
+            _x_add(mix, _mf(root), bstart, 1.8, 0.14, 0.9, _BELL, sr=sr)
+
+    # Cuenta regresiva: subida de tensión + descorche + bass drop + fuegos (arranque del compás 5)
+    riser(6 * bar_dur + 6 * eighth, 6 * eighth, 0.10)
+    champagne_pop(4 * bar_dur, 0.50, 0.0)
+    bass_drop(4 * bar_dur, 0.55)
+    firework(4 * bar_dur, 0.16, -0.3)
+    firework(4 * bar_dur + 6 * eighth, 0.13, 0.35)
+    champagne_pop(7 * bar_dur + 6 * eighth, 0.35, 0.2)
+    firework(7 * bar_dur, 0.15, 0.25)
+    firework(7 * bar_dur + 4 * eighth, 0.11, -0.35)
+
+    onset = 0
+    for midi, dur_e in melody:
+        bar = onset // 12
+        vol = 0.46 if bar < 2 else (0.54 if bar < 4 else 0.60)
+        if onset % 12 == 0:
+            vol *= 1.15
+        addp(midi, onset * eighth, min(max(dur_e * eighth, 0.30), 1.3), vol, 0.34, _BELL)
+        if bar >= 4:
+            addp(midi + 12, onset * eighth, 0.8, 0.12, 0.22, _BELL, pan=0.25)
+        onset += dur_e
+
+    peak = np.max(np.abs(mix)) or 1.0
+    mix = mix / peak * 0.89
+    fade = int(sr * 0.012)
+    ramp = np.linspace(0.0, 1.0, fade)
+    mix[:fade] *= ramp[:, None]
+    mix[-fade:] *= (1.0 - ramp)[:, None]
+    return (mix * 32767).astype(np.int16)
+
+
 def draw_sounds():
     # Navidad: «Cyber-Huayno Navideño» (misma melodía, nuevo ritmo/timbre)
     save_mp3(cyber_huayno_arrangement(), 'navidad.mp3', sr=44100)
@@ -672,12 +910,8 @@ def draw_sounds():
     mel = melody(seq2, 1.1, 0.4, 1.2, gap=0.25)
     s = (drone + mel[:len(drone)]) if len(mel) >= len(drone) else np.pad(mel, (0, len(drone)-len(mel))) + drone
     save_mp3(loop24(s, 0.8), 'halloween.mp3')
-    # Ano Nuevo: campanadas ascendentes + chispa final
-    seq3 = [N['C5'], N['E5'], N['G5'], N['C6'], N['E5'], N['G5'], N['C6'], N['C6']]
-    s = melody(seq3, 0.55, 0.55, 2.0)
-    sparkle = tone(N['C6']*2, 2.0, 0.25, 1.2)
-    s2 = s.copy(); s2[-len(sparkle):] += sparkle
-    save_mp3(loop24(s2), 'anonuevo.mp3')
+    # Año Nuevo: «Quantum-Festejo» 12/8 a 138 BPM (cajón, quijada, DnB, champán)
+    save_mp3(new_year_arrangement(), 'anonuevo.mp3', sr=44100)
     # San Valentin: arpegio suave Cmaj7
     seq4 = [N['C4'], N['E4'], N['G4'], N['B4'], N['C5'], N['B4'], N['G4'], N['E4']]
     s = melody(seq4, 0.65, 0.4, 1.4, gap=0.12)
