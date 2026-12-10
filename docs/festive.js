@@ -228,31 +228,45 @@
     return audioEl;
   }
 
+  function soundButtons() {
+    return ['festiveSoundBtn', 'festiveSoundFab'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  }
+
   function wireSoundButton() {
-    var btn = document.getElementById('festiveSoundBtn');
-    if (!btn || btn.dataset.galaxFestiveWired) return;
-    btn.dataset.galaxFestiveWired = '1';
-    btn.addEventListener('click', function () {
-      var a = ensureAudio();
-      if (!a.src) return;
-      if (a.paused) {
-        a.play().catch(function () { /* sin gesto valido: se mantiene en pausa */ });
-      } else {
-        a.pause();
-      }
-      syncSoundIcon();
+    var btns = soundButtons();
+    if (!btns.length) return;
+    btns.forEach(function (btn) {
+      if (btn.dataset.galaxFestiveWired) return;
+      btn.dataset.galaxFestiveWired = '1';
+      btn.addEventListener('click', function () {
+        var a = ensureAudio();
+        if (!a.src) return;
+        if (a.paused) {
+          a.play().catch(function () { /* sin gesto valido: se mantiene en pausa */ });
+        } else {
+          a.pause();
+        }
+        syncSoundIcon();
+      });
     });
     var a0 = ensureAudio();
-    a0.addEventListener('play', syncSoundIcon);
-    a0.addEventListener('pause', syncSoundIcon);
+    if (!a0.dataset.galaxFestiveWired) {
+      a0.dataset.galaxFestiveWired = '1';
+      a0.addEventListener('play', syncSoundIcon);
+      a0.addEventListener('pause', syncSoundIcon);
+    }
   }
 
   function syncSoundIcon() {
-    var btn = document.getElementById('festiveSoundBtn');
-    if (!btn || !audioEl) return;
-    var icon = btn.querySelector('i');
-    if (icon) icon.className = 'fa-solid ' + (audioEl.paused ? 'fa-music' : 'fa-volume-high');
-    btn.setAttribute('aria-label', audioEl.paused ? 'Activar sonido festivo' : 'Silenciar sonido festivo');
+    if (!audioEl) return;
+    var label = audioEl.paused ? 'Activar sonido festivo' : 'Silenciar sonido festivo';
+    var iconClass = 'fa-solid ' + (audioEl.paused ? 'fa-music' : 'fa-volume-high');
+    soundButtons().forEach(function (btn) {
+      var icon = btn.querySelector('i');
+      if (icon) icon.className = iconClass;
+      btn.setAttribute('aria-label', label);
+      btn.classList.toggle('is-active', !audioEl.paused);
+    });
   }
 
   function bgUrlFor(cfgObj, target) {
@@ -331,21 +345,21 @@
 
     /* --- Sonido (solo tras gesto del usuario, con boton) --- */
     wireSoundButton();
-    var btn = document.getElementById('festiveSoundBtn');
     var sndOn = master && fxOn.sounds !== false;
     var sa = sndOn ? ((c.soundsActive || {})[cel] || {}) : {};
     var sndItem = sa.soundId ? findById(c.soundsLibrary, sa.soundId) : null;
-    if (btn) {
-      btn.hidden = !(sndOn && sa.enabled === true && sndItem && sndItem.url);
-      if (!btn.hidden) {
-        var a = ensureAudio();
-        a.volume = Math.min(1, Math.max(0, Number(c.soundVolume) || 0));
-        if (a.getAttribute('src') !== sndItem.url) { a.src = sndItem.url; a.pause(); }
-        syncSoundIcon();
-        btn.title = sndItem.name || 'Sonido festivo';
-      } else if (audioEl && !audioEl.paused) {
-        audioEl.pause(); syncSoundIcon();
-      }
+    var showBtn = !!(sndOn && sa.enabled === true && sndItem && sndItem.url);
+    soundButtons().forEach(function (b) {
+      b.hidden = !showBtn;
+      if (showBtn) b.title = sndItem.name || 'Sonido festivo';
+    });
+    if (showBtn) {
+      var a = ensureAudio();
+      a.volume = Math.min(1, Math.max(0, Number(c.soundVolume) || 0));
+      if (a.getAttribute('src') !== sndItem.url) { a.src = sndItem.url; a.pause(); }
+      syncSoundIcon();
+    } else if (audioEl && !audioEl.paused) {
+      audioEl.pause(); syncSoundIcon();
     }
     return cel;
   }
