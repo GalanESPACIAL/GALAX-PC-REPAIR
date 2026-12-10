@@ -110,6 +110,20 @@
     try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   }
 
+  /* La tira de luces va dentro del header, justo debajo del buscador. */
+  function positionLights(el) {
+    var header = document.getElementById('siteHeader');
+    var search = document.getElementById('headerSearchForm');
+    if (!header || !search || !el) return;
+    if (el.parentElement !== header) header.appendChild(el);
+    var hr = header.getBoundingClientRect();
+    var sr = search.getBoundingClientRect();
+    if (!sr.width || !hr.width) return;
+    el.style.left = '0px';
+    el.style.width = '100%';
+    el.style.top = Math.max(0, sr.bottom - hr.top + 4) + 'px';
+  }
+
   function ensureLightsEl() {
     var el = document.getElementById('festiveLights');
     if (!el) {
@@ -118,6 +132,7 @@
       el.setAttribute('aria-hidden', 'true');
       document.body.appendChild(el);
     }
+    positionLights(el);
     return el;
   }
 

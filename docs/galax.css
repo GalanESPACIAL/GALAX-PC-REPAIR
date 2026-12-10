@@ -131,12 +131,12 @@
 }
 
 #festiveLights {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 34px;
-  z-index: 60;
+  z-index: 6;
   pointer-events: none;
   display: flex;
   justify-content: space-around;
