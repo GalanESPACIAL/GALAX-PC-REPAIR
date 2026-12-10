@@ -110,18 +110,48 @@
     try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   }
 
-  /* La tira de luces va dentro del header, justo debajo del buscador. */
+  /* En el inicio, la tira va justo arriba del eyebrow «Venta · Reparación ·
+     Asistencia» del hero; en el resto de rutas, debajo del buscador. */
   function positionLights(el) {
+    if (!el) return;
+    var eyebrow = document.querySelector('.gx-hero-copy .eyebrow');
+    if (eyebrow) {
+      var copy = eyebrow.parentElement;
+      if (el.parentElement !== copy) copy.insertBefore(el, eyebrow);
+      else if (el.nextElementSibling !== eyebrow) copy.insertBefore(el, eyebrow);
+      el.classList.add('is-hero');
+      el.style.top = ''; el.style.left = ''; el.style.right = ''; el.style.width = '';
+      return;
+    }
+    el.classList.remove('is-hero');
     var header = document.getElementById('siteHeader');
     var search = document.getElementById('headerSearchForm');
-    if (!header || !search || !el) return;
+    if (!header || !search) {
+      if (el.parentElement !== document.body) document.body.appendChild(el);
+      return;
+    }
     if (el.parentElement !== header) header.appendChild(el);
     var hr = header.getBoundingClientRect();
     var sr = search.getBoundingClientRect();
     if (!sr.width || !hr.width) return;
     el.style.left = '0px';
+    el.style.right = '0px';
     el.style.width = '100%';
     el.style.top = Math.max(0, sr.bottom - hr.top + 4) + 'px';
+  }
+
+  function buildLights(el, cel) {
+    el.dataset.cel = cel;
+    var pal = (PALETTES[cel] || PALETTES.navidad).colors;
+    var lightPal = cel === 'navidad' ? ['#ff6b6b', '#ffd166', '#4ade80', '#60a5fa', '#ffffff'] : pal;
+    el.innerHTML = '';
+    for (var i = 0; i < 22; i++) {
+      var s = document.createElement('span');
+      var col = lightPal[i % lightPal.length];
+      s.style.background = col; s.style.color = col;
+      s.style.animationDelay = (i * 0.13) + 's';
+      el.appendChild(s);
+    }
   }
 
   function ensureLightsEl() {
@@ -397,19 +427,7 @@
     var lights = ensureLightsEl();
     var lightsOn = master && fxOn.lights === true && fxOn.decorations !== false;
     lights.style.display = lightsOn ? 'flex' : 'none';
-    if (lightsOn && lights.dataset.cel !== cel) {
-      lights.dataset.cel = cel;
-      var pal = (PALETTES[cel] || PALETTES.navidad).colors;
-      var lightPal = cel === 'navidad' ? ['#ff6b6b', '#ffd166', '#4ade80', '#60a5fa', '#ffffff'] : pal;
-      lights.innerHTML = '';
-      for (var i = 0; i < 22; i++) {
-        var s = document.createElement('span');
-        var col = lightPal[i % lightPal.length];
-        s.style.background = col; s.style.color = col;
-        s.style.animationDelay = (i * 0.13) + 's';
-        lights.appendChild(s);
-      }
-    }
+    if (lightsOn && lights.dataset.cel !== cel) buildLights(lights, cel);
     if (lightsOn) startLightPulse(cel); else stopLightPulse();
 
     /* --- Particulas (nieve/corazones/confeti/petalos) --- */
@@ -464,8 +482,13 @@
     var cel = resolveCelebration(cfg);
     var key = sig + '|' + cel;
     if (key === lastSig) {
-      // reaplica fondos (la vista puede haber cambiado de ruta) sin tocar el resto
+      // reaplica fondos y luces (la vista puede haber cambiado de ruta) sin tocar el resto
       var fxOn = cfg.effects || {};
+      var lightsEl = ensureLightsEl();
+      var lightsOnNow = !!cel && cfg.masterEnabled !== false && fxOn.lights === true && fxOn.decorations !== false;
+      lightsEl.style.display = lightsOnNow ? 'flex' : 'none';
+      if (lightsOnNow && lightsEl.dataset.cel !== cel) buildLights(lightsEl, cel);
+      if (lightsOnNow) startLightPulse(cel); else stopLightPulse();
       if (fxOn.backgrounds !== false && cfg.masterEnabled !== false && resolveCelebration(cfg)) {
         setBg(document.querySelector('.airi-stage'), bgUrlFor(cfg, 'airi'));
         setBg(document.querySelector('.gx-auth-wrap'), bgUrlFor(cfg, 'login'));

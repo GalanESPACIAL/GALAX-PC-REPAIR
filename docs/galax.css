@@ -143,6 +143,14 @@
   align-items: flex-start;
 }
 
+#festiveLights.is-hero {
+  position: static;
+  flex: 0 0 auto;
+  width: 100%;
+  right: auto;
+  margin: 0 0 10px;
+}
+
 #festiveLights span {
   width: 11px;
   height: 14px;
