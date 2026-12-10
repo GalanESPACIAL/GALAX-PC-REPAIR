@@ -454,9 +454,217 @@ def christmas_arrangement():
     return (mix * 32767).astype(np.int16)
 
 
+def cyber_huayno_arrangement():
+    """«Cyber-Huayno Navideño»: misma melodía festiva principal, reconstruida
+    en galope huayno 2/4 a 132 BPM (24 compases = bucle de 21.818s), con
+    percusión glitch 7/8, cascadas áureas de cascabeles, quena/zampoña
+    andinas, celesta, campanas tubulares, bombo legüero, bajo synthwave y
+    coro de voces sintéticas. Estéreo 44.1 kHz, paneo espacial y
+    normalización lineal de pico (sin saturación)."""
+    sr = 44100
+    beat = 60.0 / 132.0
+    eighth = beat / 2
+    sixteenth = beat / 4
+    bar_dur = 2 * beat
+    bars = 24
+    mix = np.zeros((int(sr * bars * bar_dur), 2))
+    rng = np.random.default_rng(11)
+    FLUTE = ((1.0, 1.0, 1.0), (2.0, 0.25, 0.6), (3.0, 0.06, 0.4))
+    ZAMP = ((1.0, 1.0, 1.0), (3.0, 0.32, 0.5), (5.0, 0.08, 0.3))
+    TUBULAR = ((1.0, 1.0, 1.0), (2.02, 0.25, 0.6), (2.74, 0.12, 0.35))
+
+    def gains(pan):
+        ang = (pan + 1) * np.pi / 4
+        return np.cos(ang) * 1.41421356, np.sin(ang) * 1.41421356
+
+    def addp(midi, start, dur, vol, tau, partials, pan=0.0, attack=0.004, rel=0.06):
+        gl, gr = gains(pan)
+        if gl > 0.02:
+            _x_add(mix, _mf(midi), start, dur, vol * gl, tau, partials, attack=attack, rel=rel, chan=0, sr=sr)
+        if gr > 0.02:
+            _x_add(mix, _mf(midi), start, dur, vol * gr, tau, partials, attack=attack, rel=rel, chan=1, sr=sr)
+
+    def noise_hit(start, vol, dur=0.08, bright=True, pan=0.0):
+        n = int(dur * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        raw = rng.standard_normal(n)
+        if bright:
+            raw = np.diff(np.concatenate(([0.0], raw)))
+        else:
+            raw = np.convolve(raw, np.ones(3) / 3, mode='same')
+        raw *= np.exp(-np.arange(n) / (sr * 0.025)) * np.linspace(1.0, 0.0, n)
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += raw * vol * gl
+        mix[i0:i0 + n, 1] += raw * vol * gr
+
+    def bombo(start, vol):
+        n = int(0.22 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 38 + 62 * np.exp(-t * 22)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.09) * vol
+        mix[i0:i0 + n, 0] += sig
+        mix[i0:i0 + n, 1] += sig
+
+    def glitch(start, vol, pan=0.0):
+        n = int(0.05 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 700 + 2500 * np.exp(-t * 90)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.012) * vol
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += sig * gl
+        mix[i0:i0 + n, 1] += sig * gr
+        noise_hit(start, vol * 0.5, 0.03, True, pan)
+
+    def quena(midi, start, dur, vol, pan):
+        n = int(dur * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        vib = 1 + 0.007 * np.sin(2 * np.pi * 4.8 * t) * np.minimum(1.0, t / 0.4)
+        phase = 2 * np.pi * np.cumsum(_mf(midi) * vib) / sr
+        sig = np.sin(phase) + 0.25 * np.sin(2 * phase) + 0.06 * np.sin(3 * phase)
+        breath = rng.standard_normal(n) * 0.05
+        env = np.minimum(1.0, t / 0.09)
+        rel_n = min(int(0.18 * sr), n // 2)
+        if rel_n > 0:
+            env[-rel_n:] *= np.linspace(1.0, 0.0, rel_n)
+        sig = (sig + breath) * env * vol
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += sig * gl
+        mix[i0:i0 + n, 1] += sig * gr
+
+    def choir_voice(midi, start, dur, vol, chan, detune=1.0):
+        n = int(dur * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        f = _mf(midi) * detune
+        vib = 1 + 0.004 * np.sin(2 * np.pi * 5.0 * t) * np.minimum(1.0, t / 0.5)
+        phase = 2 * np.pi * np.cumsum(f * vib) / sr
+        sig = np.zeros(n)
+        for k in range(1, 9):
+            fk = f * k
+            formant = 1 + 1.6 * np.exp(-((fk - 750) / 260) ** 2) + 1.2 * np.exp(-((fk - 1200) / 320) ** 2)
+            sig += (formant / k) * np.sin(k * phase)
+        env = 1 - np.exp(-t / 0.18)
+        rel_n = min(int(0.30 * sr), n // 2)
+        if rel_n > 0:
+            env[-rel_n:] *= np.linspace(1.0, 0.05, rel_n)
+        mix[i0:i0 + n, chan] += sig * env * vol
+
+    chords4 = [('C', 48, (60, 64, 67)), ('C', 48, (60, 64, 67)), ('C', 48, (60, 64, 67)), ('C', 48, (60, 64, 67)),
+               ('F', 41, (53, 57, 60)), ('C', 48, (60, 64, 67)), ('G', 43, (55, 59, 62)), ('G', 43, (55, 59, 62)),
+               ('C', 48, (60, 64, 67)), ('C', 48, (60, 64, 67)), ('C', 48, (60, 64, 67)), ('C', 48, (60, 64, 67))]
+    chords = chords4 * 2
+    phrase = [(76, 2), (76, 2), (76, 4), (76, 2), (76, 2), (76, 4),
+              (76, 2), (79, 2), (72, 2), (74, 2), (76, 8),
+              (77, 2), (77, 2), (77, 2), (77, 2), (77, 2), (76, 2), (76, 2), (76, 2),
+              (76, 2), (74, 2), (74, 2), (76, 2), (74, 6), (67, 2)]
+    events = phrase + phrase[:11]
+    quena_phrases = {3: [(74, 2), (76, 2)], 7: [(79, 2), (81, 2)], 11: [(76, 1), (79, 1), (81, 2)],
+                     15: [(81, 2), (79, 1), (76, 1)], 19: [(74, 2), (76, 1), (79, 1)], 23: [(76, 4)]}
+    golden = (0.0, 0.236, 0.382, 0.618, 0.809)
+    golden_micro = (0.0, 0.006, -0.004, 0.008, -0.005)
+    golden_notes = (84, 86, 88, 91, 96)
+
+    for bar, (_name, root, voicing) in enumerate(chords):
+        bstart = bar * bar_dur
+        # Bombo legüero: galope sincopado (semicorcheas 0, 3, 4, 7)
+        for slot, vol in ((0, 0.50), (3, 0.25), (4, 0.40), (7, 0.20)):
+            bombo(bstart + slot * sixteenth, vol)
+        # Caja andina suave en contratiempos
+        noise_hit(bstart + 2 * sixteenth, 0.10, 0.09, False, 0.0)
+        noise_hit(bstart + 6 * sixteenth, 0.10, 0.09, False, 0.0)
+        # Bajo synthwave en corcheas (galope) + fantasmita en la semicorchea 7
+        for beat_i, off in enumerate((0, 0, 7, 12)):
+            _x_add(mix, _mf(root + off), bstart + beat_i * eighth, eighth * 0.92, 0.30, 0.16, _BASS, attack=0.006, rel=0.03, sr=sr)
+        _x_add(mix, _mf(root), bstart + 7 * sixteenth, sixteenth * 0.9, 0.12, 0.10, _BASS, attack=0.006, rel=0.02, sr=sr)
+        # Pads cálidos + coro etéreo (izq/dcha desafinados) + campana tubular
+        for midi in voicing:
+            _x_add(mix, _mf(midi), bstart, bar_dur, 0.025, 1.2, _PAD, attack=0.35, rel=0.30, chan=0, detune=1.0015, sr=sr)
+            _x_add(mix, _mf(midi), bstart, bar_dur, 0.025, 1.2, _PAD, attack=0.35, rel=0.30, chan=1, detune=0.9985, sr=sr)
+            choir_voice(midi, bstart, bar_dur, 0.050, 0, 1.0012)
+            choir_voice(midi, bstart, bar_dur, 0.050, 1, 0.9988)
+        _x_add(mix, _mf(root), bstart, 2.2, 0.16, 1.0, TUBULAR, sr=sr)
+        # Toque Lidio: #11 brillante y suave en compases de tónica
+        if _name == 'C' and bar % 4 == 3:
+            _x_add(mix, _mf(78), bstart + beat, 0.8, 0.05, 0.30, _BELL, sr=sr)
+        # Celesta: arpegio de corcheas desde la segunda mitad
+        if bar >= 4:
+            for e in range(4):
+                addp(voicing[e % 3] + 24, bstart + e * eighth, 0.35, 0.045, 0.18, _BELL, pan=-0.4 + 0.27 * e)
+        # Zampoña cibernética: semicorcheas ping-pong desde la tercera sección
+        if bar >= 8:
+            seq = [voicing[0] + 12, voicing[1] + 12, voicing[2] + 12, voicing[1] + 12,
+                   voicing[0] + 12, voicing[1] + 12, voicing[2] + 12, voicing[1] + 12]
+            for s_i, nz in enumerate(seq):
+                addp(nz, bstart + s_i * sixteenth, 0.11, 0.07, 0.08, ZAMP, pan=-0.55 if s_i % 2 == 0 else 0.55)
+        # Cascada áurea de cascabeles cada 2 compases (paneada izq→der)
+        if bar % 2 == 0:
+            for gi, frac in enumerate(golden):
+                addp(golden_notes[gi], bstart + frac * bar_dur + golden_micro[gi], 0.5, 0.055, 0.18, _BELL,
+                     pan=-0.6 + 0.3 * gi)
+        # Quena andina: frases pentatónicas de respuesta
+        if bar in quena_phrases:
+            acc = 0
+            notes_q = quena_phrases[bar]
+            for qi, (qm, qd) in enumerate(notes_q):
+                pan = -0.35 + (0.7 * qi / max(1, len(notes_q) - 1) if len(notes_q) > 1 else 0.35)
+                quena(qm, bstart + acc * eighth, qd * eighth, 0.17, pan)
+                acc += qd
+
+    # Glitch 7/8: acentos cada 7 corcheas contra el galope 2/4 (con stutter)
+    for idx in range(bars * 4):
+        cyc = idx % 7
+        if cyc in (0, 3, 5):
+            glitch(idx * eighth, 0.07 if cyc == 0 else 0.05, pan=-0.5 + 0.25 * (idx % 5))
+            if cyc == 5:
+                glitch(idx * eighth + sixteenth, 0.035, pan=0.5)
+
+    onset = 0
+    for midi, dur_e in events:
+        bar = onset // 4
+        start = onset * eighth
+        vol = 0.50 if bar < 8 else (0.56 if bar < 16 else 0.62)
+        if onset % 4 == 0:
+            vol *= 1.15
+        elif onset % 2 == 1:
+            vol *= 0.88
+        dur = min(max(dur_e * eighth, 0.30), 1.4)
+        addp(midi, start, dur, vol, 0.38, _BELL)
+        if bar < 8:
+            pass
+        if bar >= 16:
+            addp(midi + 12, start, 0.9, 0.14, 0.25, _BELL)
+        onset += dur_e
+
+    peak = np.max(np.abs(mix)) or 1.0
+    mix = mix / peak * 0.89
+    fade = int(sr * 0.012)
+    ramp = np.linspace(0.0, 1.0, fade)
+    mix[:fade] *= ramp[:, None]
+    mix[-fade:] *= (1.0 - ramp)[:, None]
+    return (mix * 32767).astype(np.int16)
+
+
 def draw_sounds():
-    # Navidad: arreglo completo en bucle (campanas + armonía + bajo + cascabeles)
-    save_mp3(christmas_arrangement(), 'navidad.mp3', sr=44100)
+    # Navidad: «Cyber-Huayno Navideño» (misma melodía, nuevo ritmo/timbre)
+    save_mp3(cyber_huayno_arrangement(), 'navidad.mp3', sr=44100)
     # Halloween: drone bajo + melodia menor lenta con vibrato
     t = np.arange(SR*24)/SR
     drone = 0.25*np.sin(2*np.pi*N['A2']*t) + 0.12*np.sin(2*np.pi*N['E2']*t)

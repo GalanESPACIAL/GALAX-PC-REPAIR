@@ -322,8 +322,8 @@
     document.addEventListener('keydown', resume, true);
   }
 
-  /* Luces navideñas al ritmo de las campanadas: cada tiempo (120 BPM)
-     destella un grupo alterno de focos. Se basa en audio.currentTime. */
+  /* Luces navideñas al ritmo: cada tiempo del galope (132 BPM) destella
+     un grupo alterno de focos. Se basa en audio.currentTime. */
   var lightsRaf = 0;
   function stopLightPulse() {
     if (lightsRaf) cancelAnimationFrame(lightsRaf);
@@ -336,7 +336,7 @@
 
   function startLightPulse(cel) {
     if (cel !== 'navidad' || lightsRaf) return;
-    var step = 0.5, loopLen = 24, activeUntil = 23.99;
+    var step = 60 / 132, loopLen = 48 * 60 / 132, activeUntil = 48 * 60 / 132 - 0.01;
     function frame() {
       lightsRaf = requestAnimationFrame(frame);
       var lights = document.getElementById('festiveLights');
