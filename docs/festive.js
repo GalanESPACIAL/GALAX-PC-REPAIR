@@ -22,9 +22,7 @@
       { id: 's-halloween', celebration: 'halloween', enabled: true, startMMDD: '10-24', endMMDD: '10-31' },
       { id: 's-sanvalentin', celebration: 'sanvalentin', enabled: true, startMMDD: '02-07', endMMDD: '02-14' },
       { id: 's-pascua', celebration: 'pascua', enabled: true, startMMDD: '04-01', endMMDD: '04-12' },
-      { id: 's-fiestaspatrias', celebration: 'fiestaspatrias', enabled: true, startMMDD: '07-20', endMMDD: '07-29' },
-      { id: 's-primavera', celebration: 'primavera', enabled: true, startMMDD: '09-20', endMMDD: '09-30' },
-      { id: 's-cumpleanos', celebration: 'cumpleanos', enabled: false, startMMDD: '01-01', endMMDD: '01-01' }
+      { id: 's-fiestaspatrias', celebration: 'fiestaspatrias', enabled: true, startMMDD: '07-20', endMMDD: '07-29' }
     ],
     backgroundsLibrary: [
       bg('bg-navidad', 'Navidad: nieve y luces', 'navidad', 'navidad.jpg'),
@@ -32,9 +30,7 @@
       bg('bg-anonuevo', 'Ano Nuevo: fuegos artificiales', 'anonuevo', 'anonuevo.jpg'),
       bg('bg-sanvalentin', 'San Valentin: corazones', 'sanvalentin', 'sanvalentin.jpg'),
       bg('bg-pascua', 'Pascua: flores y primavera', 'pascua', 'pascua.jpg'),
-      bg('bg-fiestaspatrias', 'Fiestas Patrias: rojo y blanco', 'fiestaspatrias', 'fiestaspatrias.jpg'),
-      bg('bg-primavera', 'Primavera: petalos', 'primavera', 'primavera.jpg'),
-      bg('bg-cumpleanos', 'Cumpleanos: confeti', 'cumpleanos', 'cumpleanos.jpg')
+      bg('bg-fiestaspatrias', 'Fiestas Patrias: rojo y blanco', 'fiestaspatrias', 'fiestaspatrias.jpg')
     ],
     backgroundsActive: { airi: { bgId: null }, home: { bgId: null }, login: { bgId: null }, catalog: { bgId: null }, all: { bgId: null } },
     soundsLibrary: [
@@ -43,15 +39,12 @@
       snd('snd-anonuevo', 'Ano Nuevo: campanadas', 'anonuevo', 'anonuevo.mp3'),
       snd('snd-sanvalentin', 'San Valentín: Vals-Neón Cuántico', 'sanvalentin', 'sanvalentin.mp3'),
       snd('snd-pascua', 'Pascua: Marinera-Primavera Cuántica', 'pascua', 'pascua.mp3'),
-      snd('snd-fiestaspatrias', 'Fiestas Patrias: Zamacueca-Cósmica Imperial', 'fiestaspatrias', 'fiestaspatrias.mp3'),
-      snd('snd-primavera', 'Primavera: melodia ligera', 'primavera', 'primavera.mp3'),
-      snd('snd-cumpleanos', 'Cumpleanos: fanfarria suave', 'cumpleanos', 'cumpleanos.mp3')
+      snd('snd-fiestaspatrias', 'Fiestas Patrias: Zamacueca-Cósmica Imperial', 'fiestaspatrias', 'fiestaspatrias.mp3')
     ],
     soundsActive: {
       navidad: { soundId: 'snd-navidad', enabled: false }, halloween: { soundId: 'snd-halloween', enabled: false },
       anonuevo: { soundId: 'snd-anonuevo', enabled: false }, sanvalentin: { soundId: 'snd-sanvalentin', enabled: false },
-      pascua: { soundId: 'snd-pascua', enabled: false }, fiestaspatrias: { soundId: 'snd-fiestaspatrias', enabled: false },
-      primavera: { soundId: 'snd-primavera', enabled: false }, cumpleanos: { soundId: 'snd-cumpleanos', enabled: false }
+      pascua: { soundId: 'snd-pascua', enabled: false }, fiestaspatrias: { soundId: 'snd-fiestaspatrias', enabled: false }
     },
     effects: { decorations: true, animations: true, snow: true, lights: true, particles: true, backgrounds: true, sounds: true }
   };
@@ -62,9 +55,7 @@
     anonuevo: { type: 'confetti', colors: ['#22d3ee', '#f5c542', '#f472b6', '#34d399'] },
     sanvalentin: { type: 'hearts', colors: ['#f472b6', '#fb7185', '#fda4af'] },
     pascua: { type: 'petals', colors: ['#f9a8d4', '#fde68a', '#ffffff'] },
-    fiestaspatrias: { type: 'confetti', colors: ['#dc2626', '#ffffff', '#dc2626'] },
-    primavera: { type: 'petals', colors: ['#86efac', '#f9a8d4', '#fde68a'] },
-    cumpleanos: { type: 'confetti', colors: ['#22d3ee', '#f5c542', '#f472b6', '#34d399', '#a855f7'] }
+    fiestaspatrias: { type: 'confetti', colors: ['#dc2626', '#ffffff', '#dc2626'] }
   };
 
   var cfg = null;

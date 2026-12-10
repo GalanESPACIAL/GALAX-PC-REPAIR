@@ -159,20 +159,7 @@ def draw_peru():
     save_hat(im, 'peru.png')
 
 
-def draw_flores():
-    im, d = new_canvas()
-    S = SS
-    d.arc([90*S, 190*S, 425*S, 460*S], start=200, end=340, fill=(74, 160, 90, 255), width=14*S)
-    cols = [(244,114,182,255), (250,204,92,255), (248,248,250,255), (192,132,252,255), (251,146,60,255)]
-    for i in range(7):
-        a = math.radians(195 + i*25)
-        cx = 256 + math.cos(a)*150; cy = 330 + math.sin(a)*95
-        for k in range(5):
-            pa = a + k*2*math.pi/5
-            px = cx+math.cos(pa)*34; py = cy+math.sin(pa)*34
-            d.ellipse([(px-26)*S, (py-26)*S, (px+26)*S, (py+26)*S], fill=cols[i % len(cols)])
-        d.ellipse([(cx-13)*S, (cy-13)*S, (cx+13)*S, (cy+13)*S], fill=(253, 224, 71, 255))
-    save_hat(im, 'flores.png')
+# Corona de flores (Primavera) eliminada permanentemente.
 
 
 # ---------------- Fondos ----------------
@@ -264,21 +251,7 @@ def draw_backgrounds():
         y2 = H-210 - i*3
         d.line([(0, y2), (W, y2)], fill=(242 - i*3, 120 - i*2, 120 - i*2))
     save_bg(im, 'fiestaspatrias.jpg')
-    # Primavera
-    im, d = gradient(W, H, (210, 246, 226), (236, 252, 238), (254, 240, 220))
-    for _ in range(130):
-        x, y, r = rnd.randrange(W), rnd.randrange(H), rnd.randrange(6, 16)
-        d.ellipse([x-r, y-r*0.6, x+r, y+r*0.6], fill=rnd.choice([(249,168,200), (253,224,171), (255,255,255), (167,243,208)]))
-    save_bg(im, 'primavera.jpg')
-    # Cumpleaños
-    im, d = gradient(W, H, (20, 16, 52), (42, 26, 92), (66, 34, 110))
-    cols = [(214,40,40), (245,197,66), (52,211,153), (34,211,238), (244,114,182), (248,248,250)]
-    for _ in range(240):
-        x, y = rnd.randrange(W), rnd.randrange(H)
-        L = rnd.randrange(18, 44); a = rnd.random()*math.pi
-        x2, y2 = x+math.cos(a)*L, y+math.sin(a)*L
-        d.line([(x, y), (x2, y2)], fill=rnd.choice(cols), width=7)
-    save_bg(im, 'cumpleanos.jpg')
+    # Primavera y Cumpleaños eliminados permanentemente: no se regeneran.
 
 
 # ---------------- Sonidos (sintesis original) ----------------
@@ -1606,14 +1579,7 @@ def draw_sounds():
     save_mp3(pascua_arrangement(), 'pascua.mp3', sr=44100)
     # Fiestas Patrias: «Zamacueca-Cósmica Imperial» 12/8 a 118 BPM
     save_mp3(fiestas_arrangement(), 'fiestaspatrias.mp3', sr=44100)
-    # Primavera: melodia ligera
-    seq7 = [N['G4'], N['B4'], N['D5'], N['C5'], N['B4'], N['A4'], N['G4'], N['A4'], N['B4'], N['D5']]
-    s = melody(seq7, 0.5, 0.45, 2.0)
-    save_mp3(loop24(s), 'primavera.mp3')
-    # Cumpleanos: fanfarria de arpegios (original)
-    seq8 = [N['C4'], N['E4'], N['G4'], N['C5'], N['G4'], N['C5'], N['E5'], N['G5'], N['C6'], None, N['G5'], N['E5'], N['C5']]
-    s = melody(seq8, 0.42, 0.5, 2.2)
-    save_mp3(loop24(s), 'cumpleanos.mp3')
+    # Primavera y Cumpleaños eliminados permanentemente: no se regeneran.
 
 
 # ---------------- Mascota Galaxito (lobito cyber animado) ----------------
@@ -1647,8 +1613,8 @@ def _draw_hat(d, hat, bob):
                 pts2.append((cx+xr, 124+yr+bob))
             d.polygon(pts2, fill=(249, 168, 200, 255))
         d.polygon([(158, 138+bob), (354, 138+bob), (340, 168+bob), (256, 182+bob), (172, 168+bob)], fill=(248, 248, 250, 255))
-    elif hat in ('fiesta', 'cumple'):
-        cols = [(214,40,40,255), (245,197,66,255), (52,211,153,255), (34,211,238,255)] if hat == 'fiesta' else [(34,211,238,255), (244,114,182,255), (245,197,66,255), (52,211,153,255)]
+    elif hat == 'fiesta':
+        cols = [(214,40,40,255), (245,197,66,255), (52,211,153,255), (34,211,238,255)]
         d.polygon([(196,150+bob), (256,42+bob), (316,150+bob)], fill=cols[0])
         for i in range(3):
             f0 = 0.30 + i*0.22; f1 = f0 + 0.13
@@ -1672,16 +1638,7 @@ def _draw_hat(d, hat, bob):
         for dx, dy in [(-38, -22), (0, -30), (38, -22), (-58, -6), (58, -6)]:
             d.ellipse([256 + dx - 5, 120 + dy + bob, 256 + dx + 5, 130 + dy + bob], fill=(245, 245, 245, 255))
         d.ellipse([242, 40+bob, 270, 68+bob], fill=(245, 245, 245, 255))
-    elif hat == 'flores':
-        cols = [(244,114,182,255), (250,204,92,255), (248,248,250,255), (192,132,252,255), (251,146,60,255)]
-        for i in range(6):
-            a = math.radians(195 + i*30)
-            cx = 256+math.cos(a)*118; cy = 175+math.sin(a)*62+bob
-            for kk in range(5):
-                pa = a + kk*2*math.pi/5
-                px = cx+math.cos(pa)*26; py = cy+math.sin(pa)*26
-                d.ellipse([px-20, py-20, px+20, py+20], fill=cols[i % len(cols)])
-            d.ellipse([cx-10, cy-10, cx+10, cy+10], fill=(253, 224, 71, 255))
+    # 'flores' (Primavera) eliminado permanentemente.
 
 
 def _wolf_frame(hat, t01, blink):
@@ -1757,7 +1714,7 @@ def draw_mascots():
     out_dir.mkdir(parents=True, exist_ok=True)
     variants = {
         'navidad': 'santa', 'halloween': 'bruja', 'pascua': 'conejo', 'anonuevo': 'fiesta',
-        'sanvalentin': 'corazones', 'fiestaspatrias': 'peru', 'primavera': 'flores', 'cumpleanos': 'cumple',
+        'sanvalentin': 'corazones', 'fiestaspatrias': 'peru',
     }
     for cel, hat in variants.items():
         frames = []
