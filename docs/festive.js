@@ -36,7 +36,7 @@
       hat('hat-cumple', 'Gorrito de cumpleanos', 'cumpleanos', 'fiesta.png')
     ],
     hatsActive: {
-      navidad: { hatId: 'hat-santa', enabled: true, scale: 100, x: 50, y: 20, rot: 0 },
+      navidad: { hatId: 'hat-santa', enabled: true, scale: 100, x: 50, y: 24, rot: 0 },
       halloween: { hatId: 'hat-bruja', enabled: true, scale: 110, x: 50, y: 19, rot: -4 },
       pascua: { hatId: 'hat-conejo', enabled: true, scale: 100, x: 50, y: 22, rot: 0 },
       anonuevo: { hatId: 'hat-fiesta', enabled: true, scale: 100, x: 50, y: 20, rot: 3 },
@@ -361,7 +361,7 @@
         var span = Math.max(0.2, bb.bottom - bb.top);
         var anchorY = ((Number(ha.y) || 13) / 100) * sh;
         var fitW = Math.max(28, (anchorY - 2) / span);
-        var baseW = Math.min(sw * 0.34, sh * 0.68, fitW);
+        var baseW = Math.min(sw * 0.50, sh * 0.68, fitW);
         var wpx = Math.min(baseW * ((Number(ha.scale) || 100) / 100), fitW);
         hatImg.style.width = wpx.toFixed(1) + 'px';
         hatImg.style.left = (Number(ha.x) || 50) + '%';
