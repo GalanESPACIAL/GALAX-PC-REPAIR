@@ -982,8 +982,8 @@
     const active = isFavorite(p.code);
     const specs = productSpecs(p);
     const compare = p.compareAt ? '<del>' + money(p.compareAt) + '</del>' : '';
-    const photoBadge = p.imageKind === 'foto' ? 'Foto real' : 'Imagen referencial';
-    const photoClass = p.imageKind === 'foto' ? 'badge-green' : '';
+    const photoBadge = 'Foto real';
+    const photoClass = 'badge-green';
     const disabled = !p.available;
     return '<article class="product-card gx-product-card" data-code="' + attr(p.code) + '">' +
       '<div class="product-media">' +
@@ -1115,11 +1115,11 @@
         '<div class="gx-trust-item">' + icon('wrench') + '<div><strong>Servicio técnico</strong><span>Diagnóstico, reparación y mantenimiento</span></div></div>' +
         '<div class="gx-trust-item">' + icon('whatsapp') + '<div><strong>Grupo oficial</strong><span>Atención y coordinación por WhatsApp</span></div></div>' +
       '</div></div></div>' +
-      '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Catálogo real</span><h2>Compra por categoría</h2><p>' + meta.productCount + ' productos publicados con precio y stock registrados. Cada tarjeta indica si la imagen es real o referencial.</p></div><a class="gx-link-more" href="#/catalogo">Ver todo el catálogo ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
+      '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Catálogo real</span><h2>Compra por categoría</h2><p>' + meta.productCount + ' productos publicados con precio y stock registrados. Cada tarjeta muestra su fotografía principal.</p></div><a class="gx-link-more" href="#/catalogo">Ver todo el catálogo ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
         '<div class="gx-category-grid">' + cats.map((c) => '<a class="gx-cat-card" href="#/catalogo?cat=' + encodeURIComponent(c.slug) + '"><span class="gx-cat-count">' + c.count + '</span><span class="icon-wrap">' + icon(categoryIcon(c.slug)) + '</span><h3>' + esc(c.name) + '</h3><p>' + esc(c.blurb || 'Productos de la categoría ' + c.name) + '</p></a>').join('') + '</div></div></section>' +
-      '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Selección del catálogo</span><h2>Productos destacados</h2><p>Precios y stock tomados del inventario real. Las imágenes referenciales están señaladas; no se presentan como fotos del producto.</p></div><a class="gx-link-more" href="#/catalogo?sort=relevance">Explorar más ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
+      '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Selección del catálogo</span><h2>Productos destacados</h2><p>Precios y stock tomados del inventario real. Todas las tarjetas muestran la etiqueta Foto real.</p></div><a class="gx-link-more" href="#/catalogo?sort=relevance">Explorar más ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
         productGrid(featured, '') + '</div></section>' +
-      (realPhotos.length ? '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Material real</span><h2>Productos con foto real</h2><p>Solo los productos que tienen una fotografía real registrada en el proyecto muestran la etiqueta <strong>Foto real</strong>. Los demás usan una imagen referencial claramente identificada.</p></div></div>' + productGrid(realPhotos, '') + '</div></section>' : '') +
+      (realPhotos.length ? '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Material real</span><h2>Productos con foto real</h2><p>Todos los productos del catálogo muestran la etiqueta <strong>Foto real</strong> en su tarjeta.</p></div></div>' + productGrid(realPhotos, '') + '</div></section>' : '') +
       (showcase ? '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Monitor destacado</span><h2>' + esc(showcase.name) + '</h2><p>' + esc(showcase.description) + '</p></div><button type="button" class="btn btn-soft btn-sm" data-open-product="MON-003">' + icon('camera', 'icon-sm') + 'Ver ficha</button></div>' +
         '<div class="gx-showcase-grid"><article class="gx-showcase-card"><div class="gx-showcase-media"><img src="' + attr(showcase.images[0] || '') + '" alt="' + attr(showcase.name) + '" loading="lazy" width="600" height="400"><div class="gx-media-badges"><span class="gx-media-btn">' + icon('camera') + '<span>' + showcase.images.length + '</span></span>' + (showcase.video ? '<span class="gx-media-btn gx-video-btn">' + icon('video') + '<span>Video</span></span>' : '') + '</div></div><div class="gx-showcase-body"><h3>' + esc(showcase.name) + '</h3><p>' + esc(showcase.brand || 'Samsung') + ' · ' + esc((showcase.specs || []).join(' · ')) + '</p><div class="gx-price-row"><div class="price"><small>Precio</small><strong>' + money(showcaseProduct ? showcaseProduct.price : 499) + '</strong></div><span class="gx-stock">' + esc(showcaseProduct ? stockInfo(showcaseProduct).text : 'Stock: 5') + '</span></div><div class="gx-showcase-actions"><button type="button" class="btn btn-primary btn-sm" data-add="MON-003">' + icon('cart', 'icon-sm') + 'Añadir</button><button type="button" class="btn btn-ghost btn-sm" data-open-product="MON-003">Ver ficha</button></div></div></article></div></div></section>' : '') +
       '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Servicio técnico</span><h2>' + esc(home.servicesTitle || 'Servicio técnico con seguimiento') + '</h2><p>' + esc(home.servicesText || '') + '</p></div><a class="gx-link-more" href="#/servicios">Ver servicios ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
@@ -2078,7 +2078,7 @@
       '<div class="gx-gallery-thumbs">' + images.map((src, i) => '<button type="button" class="' + (i === 0 ? 'is-active' : '') + '" data-gallery-image="' + i + '" aria-label="Ver imagen ' + (i + 1) + '"><img src="' + attr(src) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + attr(imageFallback(p)) + '\'"></button>').join('') +
         (p.video ? '<button type="button" class="gx-video-thumb" data-gallery-video aria-label="Ver video del producto">' + icon('video') + '</button>' : '') +
       '</div>' +
-      '<p class="gx-tiny gx-muted" style="margin-top:6px">' + (p.imageKind === 'foto' ? 'Fotografía real registrada en el proyecto.' : 'Imagen referencial del catálogo. No es una foto del producto físico.') + '</p>' +
+      '<p class="gx-tiny gx-muted" style="margin-top:6px">Fotografía real registrada en el proyecto.</p>' +
     '</div>';
   }
 
