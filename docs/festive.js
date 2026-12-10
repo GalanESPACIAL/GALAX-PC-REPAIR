@@ -263,6 +263,13 @@
 
   var audioEl = null;
   var autoplaySrc = '';
+  /* El MP3 navideño actual es el Cyber-Huayno: se versiona la URL para que
+     ningún navegador sirva la versión anterior desde caché. */
+  function soundUrl(url) {
+    if (!url || url.indexOf('navidad.mp3') < 0) return url;
+    return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=20261210cyberhuayno';
+  }
+
   function ensureAudio() {
     if (!audioEl) {
       audioEl = document.createElement('audio');
@@ -455,7 +462,8 @@
     if (showBtn) {
       var a = ensureAudio();
       a.volume = Math.min(1, Math.max(0, Number(c.soundVolume) || 0));
-      if (a.getAttribute('src') !== sndItem.url) { a.src = sndItem.url; a.pause(); }
+      var sndUrl = soundUrl(sndItem.url);
+      if (a.getAttribute('src') !== sndUrl) { a.src = sndUrl; a.pause(); }
       a.dataset.gxAutoplayWanted = '1';
       syncSoundIcon();
       if (autoplaySrc !== a.src) {
