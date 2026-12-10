@@ -135,29 +135,59 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 34px;
+  height: 56px;
   z-index: 6;
   pointer-events: none;
-  display: flex;
-  justify-content: space-around;
-  align-items: flex-start;
+  overflow: visible;
 }
 
-#festiveLights.is-hero {
-  position: static;
-  flex: 0 0 auto;
+#festiveLights .garland-wire {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 100%;
-  right: auto;
-  margin: 0 0 10px;
+  height: 56px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+#festiveLights .garland-wire path {
+  fill: none;
+  stroke: rgba(46, 204, 150, .55);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 #festiveLights span {
-  width: 11px;
-  height: 14px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  margin-top: 6px;
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
   animation: festiveTwinkle 1.1s ease-in-out infinite alternate;
-  box-shadow: 0 0 10px 2px currentColor;
+  box-shadow: 0 0 16px 3px currentColor, inset 0 -3px 6px rgba(0, 0, 0, .25);
+}
+
+#festiveLights span::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 2px;
+  height: 8px;
+  background: rgba(180, 255, 220, .7);
+  transform: translateX(-50%);
+}
+
+#festiveLights span::after {
+  content: '';
+  position: absolute;
+  left: 28%;
+  top: 16%;
+  width: 34%;
+  height: 24%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .85);
+  filter: blur(.5px);
 }
 
 @keyframes festiveTwinkle {

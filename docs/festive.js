@@ -110,19 +110,10 @@
     try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   }
 
-  /* En el inicio, la tira va justo arriba del eyebrow «Venta · Reparación ·
-     Asistencia» del hero; en el resto de rutas, debajo del buscador. */
+  /* Guirnalda a todo el ancho, colgando justo debajo del buscador:
+     cable con caídas (swags) y focos redondos sobre la curva. */
   function positionLights(el) {
     if (!el) return;
-    var eyebrow = document.querySelector('.gx-hero-copy .eyebrow');
-    if (eyebrow) {
-      var copy = eyebrow.parentElement;
-      if (el.parentElement !== copy) copy.insertBefore(el, eyebrow);
-      else if (el.nextElementSibling !== eyebrow) copy.insertBefore(el, eyebrow);
-      el.classList.add('is-hero');
-      el.style.top = ''; el.style.left = ''; el.style.right = ''; el.style.width = '';
-      return;
-    }
     el.classList.remove('is-hero');
     var header = document.getElementById('siteHeader');
     var search = document.getElementById('headerSearchForm');
@@ -138,20 +129,57 @@
     el.style.right = '0px';
     el.style.width = '100%';
     el.style.top = Math.max(0, sr.bottom - hr.top + 4) + 'px';
+    var w = el.clientWidth || hr.width;
+    if (el.dataset.cel && Math.abs((parseFloat(el.dataset.garlandW) || 0) - w) > 4) buildLights(el, el.dataset.cel);
   }
 
   function buildLights(el, cel) {
     el.dataset.cel = cel;
     var pal = (PALETTES[cel] || PALETTES.navidad).colors;
     var lightPal = cel === 'navidad' ? ['#ff6b6b', '#ffd166', '#4ade80', '#60a5fa', '#ffffff'] : pal;
+    var w = Math.round(el.clientWidth || window.innerWidth || 360);
+    el.dataset.garlandW = String(w);
     el.innerHTML = '';
-    for (var i = 0; i < 22; i++) {
-      var s = document.createElement('span');
-      var col = lightPal[i % lightPal.length];
-      s.style.background = col; s.style.color = col;
-      s.style.animationDelay = (i * 0.13) + 's';
-      el.appendChild(s);
+    var segs = Math.max(2, Math.round(w / 180));
+    var segW = w / segs;
+    var topY = 8, sagY = 30, ctrlY = 2 * sagY - topY;
+    var d = 'M0,' + topY;
+    for (var k = 0; k < segs; k++) {
+      d += ' Q' + (k * segW + segW / 2).toFixed(1) + ',' + ctrlY + ' ' + ((k + 1) * segW).toFixed(1) + ',' + topY;
     }
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'garland-wire');
+    svg.setAttribute('viewBox', '0 0 ' + w + ' 56');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+    el.appendChild(svg);
+    var idx = 0;
+    function bulb(x, y) {
+      var s = document.createElement('span');
+      var col = lightPal[idx % lightPal.length];
+      s.style.background = col; s.style.color = col;
+      s.style.left = x.toFixed(1) + 'px';
+      s.style.top = '0px';
+      s.style.marginLeft = '-9px';
+      s.style.marginTop = (y + 8).toFixed(1) + 'px';
+      s.style.animationDelay = (idx * 0.13) + 's';
+      el.appendChild(s);
+      idx++;
+    }
+    for (var seg = 0; seg < segs; seg++) {
+      var x0 = seg * segW, x1 = (seg + 1) * segW, xm = x0 + segW / 2;
+      var steps = Math.max(4, Math.round(segW / 36));
+      for (var j = 0; j < steps; j++) {
+        var t = j / steps;
+        var bx = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * xm + t * t * x1;
+        var by = (1 - t) * (1 - t) * topY + 2 * (1 - t) * t * ctrlY + t * t * topY;
+        bulb(bx, by);
+      }
+    }
+    bulb(w, topY);
   }
 
   function ensureLightsEl() {
