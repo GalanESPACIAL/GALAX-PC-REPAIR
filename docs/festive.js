@@ -284,7 +284,7 @@
     var btn = document.getElementById('festiveSoundBtn');
     if (!btn || !audioEl) return;
     var icon = btn.querySelector('i');
-    if (icon) icon.className = 'fa-solid ' + (audioEl.paused ? 'fa-volume-xmark' : 'fa-volume-high');
+    if (icon) icon.className = 'fa-solid ' + (audioEl.paused ? 'fa-music' : 'fa-volume-high');
     btn.setAttribute('aria-label', audioEl.paused ? 'Activar sonido festivo' : 'Silenciar sonido festivo');
   }
 
@@ -325,7 +325,7 @@
         hatImg.style.width = (baseW * ((Number(ha.scale) || 100) / 100)).toFixed(1) + 'px';
         hatImg.style.left = (Number(ha.x) || 50) + '%';
         hatImg.style.top = (Number(ha.y) || 13) + '%';
-        hatImg.style.transform = 'translate(-50%,-88%) rotate(' + (Number(ha.rot) || 0) + 'deg)';
+        hatImg.style.transform = 'translate(-50%,-78%) rotate(' + (Number(ha.rot) || 0) + 'deg)';
         if (hatImg.getAttribute('src') !== hatItem.url) hatImg.src = hatItem.url;
         hatImg.style.opacity = '1';
         hatShown = true;
