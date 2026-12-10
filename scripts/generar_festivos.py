@@ -311,14 +311,17 @@ def loop24(sig, vol=0.85):
     mx = np.max(np.abs(sig)) or 1.0
     return (sig/mx*vol*32767).astype(np.int16)
 
-def save_mp3(sig16, name):
+def save_mp3(sig16, name, sr=None):
+    sr = sr or SR
+    channels = 2 if getattr(sig16, 'ndim', 1) == 2 else 1
     wav_path = SNDS / (name.replace('.mp3', '.wav'))
     with wave.open(str(wav_path), 'wb') as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.setnchannels(channels); w.setsampwidth(2); w.setframerate(sr)
         w.writeframes(sig16.tobytes())
     import imageio_ffmpeg
     ff = imageio_ffmpeg.get_ffmpeg_exe()
-    subprocess.run([ff, '-y', '-i', str(wav_path), '-codec:a', 'libmp3lame', '-b:a', '96k', str(SNDS / name)],
+    bitrate = '160k' if channels == 2 else '96k'
+    subprocess.run([ff, '-y', '-i', str(wav_path), '-codec:a', 'libmp3lame', '-b:a', bitrate, str(SNDS / name)],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     wav_path.unlink(missing_ok=True)
     print('sonido', name, (SNDS / name).stat().st_size, 'bytes')
@@ -327,12 +330,133 @@ N = {'C4':261.63,'D4':293.66,'E4':329.63,'F4':349.23,'G4':392.0,'A4':440.0,'B4':
      'C5':523.25,'D5':587.33,'E5':659.25,'G5':783.99,'A5':880.0,'C6':1046.5,
      'A3':220.0,'B3':246.94,'E3':164.81,'F3':174.61,'G3':196.0,'A2':110.0,'E2':82.41,'C3':130.81,'D3':146.83,'F2':87.31}
 
+def _mf(midi):
+    return 440.0 * 2 ** ((midi - 69) / 12)
+
+
+def _x_add(mix, freq, start, dur, vol, tau, partials, attack=0.004, rel=0.06, chan=None, detune=1.0, sr=44100):
+    i0 = int(start * sr)
+    n = int(dur * sr)
+    if i0 >= len(mix) or n <= 0:
+        return
+    n = min(n, len(mix) - i0)
+    t = np.arange(n) / sr
+    f = freq * detune
+    sig = np.zeros(n)
+    for mult, amp, dtau in partials:
+        sig += amp * np.sin(2 * np.pi * f * mult * t) * np.exp(-t / max(tau * dtau, 1e-4))
+    if attack > 0:
+        sig *= np.minimum(1.0, t / attack)
+    rel_n = min(int(rel * sr), n // 2)
+    if rel_n > 0:
+        sig[-rel_n:] *= np.linspace(1.0, 0.0, rel_n)
+    if mix.ndim == 2:
+        if chan in (0, 1):
+            mix[i0:i0 + n, chan] += sig * vol
+        else:
+            mix[i0:i0 + n, 0] += sig * vol
+            mix[i0:i0 + n, 1] += sig * vol
+    else:
+        mix[i0:i0 + n] += sig * vol
+
+
+_BELL = ((1.0, 1.0, 1.0), (2.0, 0.32, 0.55), (2.74, 0.16, 0.30), (5.43, 0.045, 0.16))
+_PAD = ((1.0, 1.0, 1.0), (2.0, 0.18, 0.7))
+_BASS = ((1.0, 1.0, 1.0), (2.0, 0.35, 0.8), (3.0, 0.12, 0.6))
+
+
+def christmas_arrangement():
+    """Navidad en bucle de 24s a 120 BPM (12 compases 4/4): melodía de
+    campanas reconocible sobre su armonía, bajo, pads cálidos, cascabeles
+    y dinámica por secciones. Estéreo 44.1 kHz, fundido mínimo en extremos."""
+    sr = 44100
+    eighth = 0.25
+    mix = np.zeros((sr * 24, 2))
+    rng = np.random.default_rng(7)
+
+    def sleigh(start, vol):
+        n = int(0.07 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        noise = np.diff(np.concatenate(([0.0], rng.standard_normal(n))))
+        noise *= np.exp(-np.arange(n) / (sr * 0.02)) * np.linspace(1.0, 0.0, n)
+        mix[i0:i0 + n, 0] += noise * vol
+        mix[i0:i0 + n, 1] += np.roll(noise, 3) * vol
+
+    def kick(start, vol):
+        n = int(0.14 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 55 + 65 * np.exp(-t * 30)
+        phase = 2 * np.pi * np.cumsum(freq) / sr
+        sig = np.sin(phase) * np.exp(-t / 0.05) * vol
+        mix[i0:i0 + n, 0] += sig
+        mix[i0:i0 + n, 1] += sig
+
+    # (raíz del bajo, voicing del pad) por compás
+    chords = [('C', 48, (60, 64, 67)), ('C', 48, (60, 64, 67)), ('C', 48, (60, 64, 67)), ('C', 48, (60, 64, 67)),
+              ('F', 41, (53, 57, 60)), ('C', 48, (60, 64, 67)), ('G', 43, (55, 59, 62)), ('G', 43, (55, 59, 62)),
+              ('C', 48, (60, 64, 67)), ('C', 48, (60, 64, 67)), ('C', 48, (60, 64, 67)), ('C', 48, (60, 64, 67))]
+    # Melodía (MIDI, duración en corcheas): frase de 8 compases + repetición de la primera mitad
+    phrase = [(76, 2), (76, 2), (76, 4), (76, 2), (76, 2), (76, 4),
+              (76, 2), (79, 2), (72, 2), (74, 2), (76, 8),
+              (77, 2), (77, 2), (77, 2), (77, 2), (77, 2), (76, 2), (76, 2), (76, 2),
+              (76, 2), (74, 2), (74, 2), (76, 2), (74, 6), (67, 2)]
+    events = phrase + phrase[:11]
+
+    for bar, (_name, root, voicing) in enumerate(chords):
+        bstart = bar * 2.0
+        for midi in voicing:
+            _x_add(mix, _mf(midi), bstart, 2.0, 0.045, 1.2, _PAD, attack=0.35, rel=0.30, chan=0, detune=1.0015, sr=sr)
+            _x_add(mix, _mf(midi), bstart, 2.0, 0.045, 1.2, _PAD, attack=0.35, rel=0.30, chan=1, detune=0.9985, sr=sr)
+        for beat, off in enumerate((0, 7, 12, 7)):
+            _x_add(mix, _mf(root + off), bstart + beat * 0.5, 0.48, 0.30 if bar < 8 else 0.34, 0.20, _BASS, attack=0.008, rel=0.05, sr=sr)
+        if bar >= 4:
+            _x_add(mix, _mf(root + 24), bstart, 0.9, 0.07, 0.22, _BELL, sr=sr)
+        if bar >= 8:
+            kick(bstart, 0.10)
+            kick(bstart + 1.0, 0.10)
+
+    onset = 0
+    for midi, dur_e in events:
+        bar = onset // 8
+        start = onset * eighth
+        vol = 0.52 if bar < 4 else (0.56 if bar < 8 else 0.62)
+        if onset % 8 == 0:
+            vol *= 1.15
+        elif onset % 2 == 1:
+            vol *= 0.88
+        dur = min(max(dur_e * eighth, 0.35), 1.5)
+        _x_add(mix, _mf(midi), start, dur, vol, 0.38, _BELL, sr=sr)
+        if bar >= 8:
+            _x_add(mix, _mf(midi + 12), start, 0.9, 0.16, 0.25, _BELL, sr=sr)
+        onset += dur_e
+
+    for idx in range(96):
+        bar = idx // 8
+        if bar >= 4 and idx % 2 == 1:
+            sleigh(idx * eighth, 0.05 if bar < 8 else 0.07)
+        elif bar >= 8 and idx % 4 == 0:
+            sleigh(idx * eighth, 0.035)
+
+    mix = np.tanh(mix * 1.15)
+    peak = np.max(np.abs(mix)) or 1.0
+    mix = mix / peak * 0.89
+    fade = int(sr * 0.015)
+    ramp = np.linspace(0.0, 1.0, fade)
+    mix[:fade] *= ramp[:, None]
+    mix[-fade:] *= (1.0 - ramp)[:, None]
+    return (mix * 32767).astype(np.int16)
+
+
 def draw_sounds():
-    # Navidad: campanitas pentatonicas brillantes (patron original)
-    seq = [N['E5'], N['G5'], N['C5'], N['E5'], N['G5'], N['C6'], N['A5'], N['G5'],
-           N['E5'], N['G5'], N['A5'], N['G5'], N['E5'], N['D5'], N['C5'], None]
-    s = melody(seq, 0.42, 0.55, 2.2)
-    save_mp3(loop24(s), 'navidad.mp3')
+    # Navidad: arreglo completo en bucle (campanas + armonía + bajo + cascabeles)
+    save_mp3(christmas_arrangement(), 'navidad.mp3', sr=44100)
     # Halloween: drone bajo + melodia menor lenta con vibrato
     t = np.arange(SR*24)/SR
     drone = 0.25*np.sin(2*np.pi*N['A2']*t) + 0.12*np.sin(2*np.pi*N['E2']*t)
