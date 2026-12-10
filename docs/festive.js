@@ -162,6 +162,7 @@
     el.appendChild(svg);
     var idx = 0;
     function bulb(x, y) {
+      if (cel === 'fiestaspatrias') { idx++; return; }
       var s = document.createElement('span');
       var col = lightPal[idx % lightPal.length];
       s.style.background = col; s.style.color = col;
@@ -272,18 +273,24 @@
     }
     if (cel === 'fiestaspatrias') {
       for (var fseg = 0; fseg < segs; fseg++) {
-        var fl = document.createElement('div');
-        fl.className = 'garland-flag';
-        fl.style.left = (fseg * segW + segW / 2) + 'px';
-        fl.style.top = (sagY + 4) + 'px';
-        var fid = 'flagclip' + fseg;
-        fl.innerHTML = '<svg viewBox="0 0 44 36" aria-hidden="true"><clipPath id="' + fid + '"><polygon points="2,4 42,4 22,34"/></clipPath><g clip-path="url(#' + fid + ')"><rect x="2" y="4" width="13" height="30" fill="#d62828"/><rect x="15" y="4" width="14" height="30" fill="#f8f9fa"/><rect x="29" y="4" width="13" height="30" fill="#d62828"/></g><polygon points="2,4 42,4 22,34" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.2"/></svg>';
-        el.appendChild(fl);
+        [0.18, 0.38, 0.62, 0.82].forEach(function (ft, fk) {
+          var fx0 = fseg * segW, fx1 = (fseg + 1) * segW, fxm = fx0 + segW / 2;
+          var fx = (1 - ft) * (1 - ft) * fx0 + 2 * (1 - ft) * ft * fxm + ft * ft * fx1;
+          var fy = (1 - ft) * (1 - ft) * topY + 2 * (1 - ft) * ft * ctrlY + ft * ft * topY;
+          var fl = document.createElement('div');
+          fl.className = 'garland-flag';
+          fl.style.left = fx + 'px';
+          fl.style.top = (fy + 2) + 'px';
+          var fid = 'flagclip' + fseg + '_' + fk;
+          fl.innerHTML = '<svg viewBox="0 0 38 32" aria-hidden="true"><clipPath id="' + fid + '"><polygon points="2,2 36,2 36,22 19,28 2,22"/></clipPath><g clip-path="url(#' + fid + ')"><rect x="2" y="2" width="11" height="26" fill="#d62828"/><rect x="13" y="2" width="12" height="26" fill="#f8f9fa"/><rect x="25" y="2" width="11" height="26" fill="#d62828"/></g><polygon points="2,2 36,2 36,22 19,28 2,22" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.2"/></svg>';
+          el.appendChild(fl);
+        });
       }
       [0.25, 0.5, 0.75].forEach(function (fr) {
         var rs = document.createElement('div');
         rs.className = 'garland-rosette';
         rs.style.left = (fr * 100) + '%';
+        rs.style.top = '14px';
         rs.innerHTML = '<svg viewBox="0 0 32 40" aria-hidden="true"><polygon points="10,20 15,20 12,38" fill="#d62828"/><polygon points="17,20 22,20 20,38" fill="#d62828"/><circle cx="16" cy="16" r="13" fill="#d62828"/><circle cx="16" cy="16" r="9" fill="#f8f9fa"/><circle cx="16" cy="16" r="5" fill="#d62828"/></svg>';
         el.appendChild(rs);
       });
@@ -293,6 +300,13 @@
         fw.style.left = (fr * 100) + '%';
         fw.innerHTML = '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 0 L15 9 L24 5 L17 12 L25 14 L16 16 L20 24 L13 18 L6 24 L10 16 L1 14 L9 12 L2 5 L11 9 Z"/></svg>';
         el.appendChild(fw);
+      });
+      [0.22, 0.55, 0.78].forEach(function (fr) {
+        var st2 = document.createElement('div');
+        st2.className = 'garland-streamer';
+        st2.style.left = (fr * 100) + '%';
+        st2.innerHTML = '<svg viewBox="0 0 18 48" aria-hidden="true"><path d="M10 0 C18 8 4 16 12 24 C18 30 8 38 13 46" fill="none" stroke="#d62828" stroke-width="3.5"/><path d="M4 4 C12 12 0 20 6 28 C10 33 3 40 6 46" fill="none" stroke="#f8f9fa" stroke-width="3"/></svg>';
+        el.appendChild(st2);
       });
     }
   }
