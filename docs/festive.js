@@ -140,16 +140,16 @@
     var w = Math.round(el.clientWidth || window.innerWidth || 360);
     el.dataset.garlandW = String(w);
     el.innerHTML = '';
-    var segs = Math.max(2, Math.round(w / 180));
+    var segs = Math.max(2, Math.round(w / 150));
     var segW = w / segs;
-    var topY = 8, sagY = 30, ctrlY = 2 * sagY - topY;
+    var topY = 8, sagY = 34, ctrlY = 2 * sagY - topY;
     var d = 'M0,' + topY;
     for (var k = 0; k < segs; k++) {
       d += ' Q' + (k * segW + segW / 2).toFixed(1) + ',' + ctrlY + ' ' + ((k + 1) * segW).toFixed(1) + ',' + topY;
     }
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'garland-wire');
-    svg.setAttribute('viewBox', '0 0 ' + w + ' 56');
+    svg.setAttribute('viewBox', '0 0 ' + w + ' 64');
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-hidden', 'true');
     var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -163,8 +163,8 @@
       s.style.background = col; s.style.color = col;
       s.style.left = x.toFixed(1) + 'px';
       s.style.top = '0px';
-      s.style.marginLeft = '-9px';
-      s.style.marginTop = (y + 8).toFixed(1) + 'px';
+      s.style.marginLeft = '-11px';
+      s.style.marginTop = (y + 10).toFixed(1) + 'px';
       s.style.animationDelay = (idx * 0.13) + 's';
       el.appendChild(s);
       idx++;
@@ -393,9 +393,9 @@
         var onBeat = ((i + beat) % 2 === 0);
         var p = onBeat ? pulse : pulse * 0.35;
         s.style.animation = 'none';
-        s.style.opacity = (0.3 + 0.7 * p).toFixed(3);
-        s.style.transform = 'scale(' + (0.85 + 0.6 * p).toFixed(3) + ')';
-        s.style.filter = 'brightness(' + (0.75 + 1.15 * p).toFixed(3) + ')';
+        s.style.opacity = (0.62 + 0.38 * p).toFixed(3);
+        s.style.transform = 'scale(' + (0.92 + 0.45 * p).toFixed(3) + ')';
+        s.style.filter = 'brightness(' + (1.0 + 0.9 * p).toFixed(3) + ')';
       });
     }
     lightsRaf = requestAnimationFrame(frame);
