@@ -318,8 +318,11 @@
       var ha = (c.hatsActive || {})[cel] || {};
       var hatItem = ha.hatId ? findById(c.hatsLibrary, ha.hatId) : null;
       if (ha.enabled !== false && hatItem && hatItem.url) {
-        var w = 38 * ((Number(ha.scale) || 100) / 100);
-        hatImg.style.width = w.toFixed(1) + '%';
+        var stg = hatImg.parentElement;
+        var sw = (stg && stg.clientWidth) || 300;
+        var sh = (stg && stg.clientHeight) || 400;
+        var baseW = Math.min(sw * 0.34, sh * 0.85);
+        hatImg.style.width = (baseW * ((Number(ha.scale) || 100) / 100)).toFixed(1) + 'px';
         hatImg.style.left = (Number(ha.x) || 50) + '%';
         hatImg.style.top = (Number(ha.y) || 13) + '%';
         hatImg.style.transform = 'translate(-50%,-88%) rotate(' + (Number(ha.rot) || 0) + 'deg)';
@@ -445,6 +448,7 @@
   function init() {
     loadConfig();
     window.addEventListener('hashchange', applyCurrent);
+    window.addEventListener('resize', function () { lastSig = ''; applyCurrent(); });
     setInterval(applyCurrent, 2000);
     setInterval(loadConfig, 120000);
   }
