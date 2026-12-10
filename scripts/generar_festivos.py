@@ -1388,6 +1388,211 @@ def pascua_arrangement():
     return (mix * 32767).astype(np.int16)
 
 
+def fiestas_arrangement():
+    """«Zamacueca-Cósmica Imperial»: landó/zamacueca afroperuana en 12/8 a
+    118 BPM (8 compases = 24.4s de bucle) con midtempo bass futurista:
+    cajón subgrave, palmas criollas cuantizadas, quijada metálica, guitarra
+    criolla eléctrica con bordoneos y eco, trompetas imperiales, quenas
+    andinas con eco monumental, campanas de bronce y coros épicos de IA.
+    Menor armónico heroico que resuelve en fanfarria mayor (Picardía)."""
+    sr = 44100
+    quarter = 60.0 / 118.0
+    eighth = quarter / 2
+    sixteenth = quarter / 4
+    dotted = 3 * eighth
+    bar_dur = 12 * eighth
+    bars = 8
+    mix = np.zeros((int(sr * bars * bar_dur), 2))
+    rng = np.random.default_rng(67)
+    GUITAR = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.7), (3.0, 0.25, 0.5), (4.0, 0.12, 0.35))
+    BRASS = ((1.0, 1.0, 1.0), (2.0, 0.45, 0.8), (3.0, 0.25, 0.65), (4.0, 0.14, 0.5), (5.0, 0.08, 0.4))
+    SAWARM = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.7), (3.0, 0.3, 0.55), (4.0, 0.15, 0.4))
+    CHANT = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.8), (3.0, 0.35, 0.6), (4.0, 0.2, 0.45))
+    TUBULAR = ((1.0, 1.0, 1.0), (2.02, 0.25, 0.6), (2.74, 0.12, 0.35))
+    ZBASS = ((1.0, 1.0, 1.0), (2.0, 0.4, 0.8), (3.0, 0.15, 0.6))
+
+    def gains(pan):
+        ang = (pan + 1) * np.pi / 4
+        return np.cos(ang) * 1.41421356, np.sin(ang) * 1.41421356
+
+    def addp(midi, start, dur, vol, tau, partials, pan=0.0, attack=0.004, rel=0.06):
+        gl, gr = gains(pan)
+        if gl > 0.02:
+            _x_add(mix, _mf(midi), start, dur, vol * gl, tau, partials, attack=attack, rel=rel, chan=0, sr=sr)
+        if gr > 0.02:
+            _x_add(mix, _mf(midi), start, dur, vol * gr, tau, partials, attack=attack, rel=rel, chan=1, sr=sr)
+
+    def noise_hit(start, vol, dur=0.08, bright=True, pan=0.0):
+        n = int(dur * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        raw = rng.standard_normal(n)
+        if bright:
+            raw = np.diff(np.concatenate(([0.0], raw)))
+        else:
+            raw = np.convolve(raw, np.ones(3) / 3, mode='same')
+        raw *= np.exp(-np.arange(n) / (sr * 0.025)) * np.linspace(1.0, 0.0, n)
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += raw * vol * gl
+        mix[i0:i0 + n, 1] += raw * vol * gr
+
+    def cajon(start, vol, pan=0.0):
+        n = int(0.18 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 60 + 120 * np.exp(-t * 26)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.06) * vol
+        click = rng.standard_normal(n) * np.exp(-t / 0.004) * vol * 0.35
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += (sig + click) * gl
+        mix[i0:i0 + n, 1] += (sig + click) * gr
+
+    def quijada(start, vol, pan=0.0):
+        gl, gr = gains(pan)
+        for off, v in ((0.0, 1.0), (0.018, 0.7), (0.041, 0.45)):
+            n = int(0.05 * sr)
+            i0 = int((start + off) * sr)
+            if i0 >= len(mix):
+                continue
+            n = min(n, len(mix) - i0)
+            t = np.arange(n) / sr
+            sig = np.zeros(n)
+            for f, amp in ((3800, 0.6), (5400, 0.45), (7600, 0.3)):
+                sig += amp * np.sin(2 * np.pi * f * t) * np.exp(-t / 0.010)
+            sig += np.diff(np.concatenate(([0.0], rng.standard_normal(n)))) * np.exp(-t / 0.008) * 0.5
+            mix[i0:i0 + n, 0] += sig * vol * v * gl
+            mix[i0:i0 + n, 1] += sig * vol * v * gr
+
+    def kickdark(start, vol):
+        n = int(0.18 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 45 + 75 * np.exp(-t * 30)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.08) * vol
+        mix[i0:i0 + n, 0] += sig
+        mix[i0:i0 + n, 1] += sig
+
+    def bass_drop_imp(start, vol=0.52):
+        n = int(0.60 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 34 + 130 * np.exp(-t * 7)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.22) * vol
+        mix[i0:i0 + n, 0] += sig
+        mix[i0:i0 + n, 1] += sig
+
+    def quena(midi, start, dur, vol, pan):
+        n = int(dur * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        vib = 1 + 0.007 * np.sin(2 * np.pi * 4.8 * t) * np.minimum(1.0, t / 0.4)
+        phase = 2 * np.pi * np.cumsum(_mf(midi) * vib) / sr
+        sig = np.sin(phase) + 0.25 * np.sin(2 * phase) + 0.06 * np.sin(3 * phase)
+        breath = rng.standard_normal(n) * 0.05
+        env = np.minimum(1.0, t / 0.09)
+        rel_n = min(int(0.18 * sr), n // 2)
+        if rel_n > 0:
+            env[-rel_n:] *= np.linspace(1.0, 0.0, rel_n)
+        sig = (sig + breath) * env * vol
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += sig * gl
+        mix[i0:i0 + n, 1] += sig * gr
+
+    chords = [('Dm', 38, (50, 53, 57)), ('Dm', 38, (50, 53, 57)), ('Bb', 46, (58, 62, 65)), ('A', 45, (57, 61, 64)),
+              ('Gm', 43, (55, 58, 62)), ('Dm', 38, (50, 53, 57)), ('A', 45, (57, 61, 64)), ('D', 38, (50, 54, 57))]
+    melody = [(74, 3), (77, 3), (81, 3), (77, 3), (76, 3), (74, 3), (73, 3), (74, 3),
+              (70, 3), (74, 3), (77, 3), (82, 3), (81, 3), (80, 3), (76, 3), (81, 3),
+              (79, 3), (82, 3), (86, 3), (82, 3), (81, 3), (77, 3), (76, 3), (74, 3),
+              (73, 3), (76, 3), (80, 3), (81, 3), (78, 3), (81, 3), (86, 6)]
+    quena_phrases = {1: [(76, 3), (74, 3), (73, 3), (74, 3)], 3: [(81, 3), (80, 3), (76, 3), (81, 3)],
+                     5: [(79, 3), (77, 3), (76, 3), (74, 3)], 7: [(81, 3), (78, 3), (86, 6)]}
+
+    for bar, (_name, root, voicing) in enumerate(chords):
+        bstart = bar * bar_dur
+        # Cajón de landó/zamacueca (grupos de 3 corcheas + síncopa)
+        for slot, vol in ((0, 0.50), (3, 0.28), (4, 0.42), (6, 0.50), (9, 0.28), (10, 0.36)):
+            cajon(bstart + slot * eighth, vol, pan=-0.15 if slot % 2 else 0.15)
+        # Palmas criollas cuantizadas + fantasmas de semicorchea
+        for slot in (2, 5, 8, 11):
+            noise_hit(bstart + slot * eighth, 0.13, 0.07, False, pan=-0.25 if slot % 2 else 0.25)
+        for s_i in range(0, 24, 4):
+            noise_hit(bstart + (s_i + 2) * sixteenth, 0.045, 0.04, False, 0.0)
+        # Quijada metálica glitch
+        for slot in (1, 5, 7, 11):
+            quijada(bstart + slot * eighth, 0.17, pan=-0.5 if slot % 2 else 0.5)
+        # Midtempo: golpe en tiempos punteados + bajo synthwave galopante
+        if bar >= 1:
+            for slot in (0, 3, 6, 9):
+                kickdark(bstart + slot * eighth, 0.32)
+        for e, off in enumerate((0, 0, 12, 0, 0, 7, 0, 12, 0, 0, 7, 10)):
+            _x_add(mix, _mf(root + off), bstart + e * eighth, eighth * 0.92, 0.27, 0.12, ZBASS, attack=0.006, rel=0.02, sr=sr)
+        # Guitarra criolla eléctrica: bordoneo en tiempos + arpegio con eco monumental
+        pat = (0, 1, 2, 1)
+        for s_i in range(24):
+            nz = voicing[pat[s_i % 4]] + 12
+            st = bstart + s_i * sixteenth
+            addp(nz, st, 0.12, 0.082, 0.09, GUITAR, pan=-0.4 if s_i % 2 == 0 else 0.4)
+            addp(nz, st + dotted, 0.12, 0.030, 0.09, GUITAR, pan=0.4 if s_i % 2 == 0 else -0.4)
+        for b in range(4):
+            addp(root + 12, bstart + b * dotted, 0.30, 0.10, 0.20, GUITAR, pan=0.0)
+        # Pads oscuros + coro épico de IA
+        for midi in voicing:
+            addp(midi, bstart, bar_dur, 0.045, 2.5, SAWARM, attack=0.40, rel=0.35)
+            if bar >= 2:
+                addp(midi + 12, bstart, bar_dur, 0.042, 2.5, CHANT, pan=-0.25, attack=0.5, rel=0.35)
+                addp(midi + 12, bstart, bar_dur, 0.042, 2.5, CHANT, pan=0.25, attack=0.5, rel=0.35)
+        # Campana de bronce cada 2 compases, con eco a tresillo
+        if bar % 2 == 0:
+            pan = -0.3 if (bar // 2) % 2 == 0 else 0.3
+            addp(root + 12, bstart, 2.2, 0.15, 1.0, TUBULAR, pan=pan)
+            addp(root + 12, bstart + dotted, 1.6, 0.06, 1.0, TUBULAR, pan=-pan)
+        # Quena andina: respuesta pentatónica/armónica con eco monumental
+        if bar in quena_phrases:
+            acc = 0
+            for qm, qd in quena_phrases[bar]:
+                quena(qm, bstart + acc * eighth, qd * eighth, 0.16, pan=-0.2)
+                quena(qm, bstart + acc * eighth + dotted, qd * eighth, 0.07, pan=0.3)
+                acc += qd
+
+    # Fanfarria imperial: trompetas con la melodía + eco espacial a tresillo
+    onset = 0
+    for midi, dur_e in melody:
+        bar = onset // 12
+        vol = 0.30 if bar < 2 else (0.36 if bar < 4 else 0.42)
+        st = onset * eighth
+        addp(midi, st, min(max(dur_e * eighth, 0.32), 1.3), vol, 0.35, BRASS, pan=-0.12, attack=0.02, rel=0.08)
+        addp(midi, st + dotted, min(max(dur_e * eighth, 0.32), 1.3), vol * 0.32, 0.35, BRASS, pan=0.35, attack=0.02, rel=0.08)
+        if bar >= 4:
+            addp(midi + 12, st, 0.8, 0.08, 0.22, _BELL, pan=0.25)
+        onset += dur_e
+
+    # Bass drops majestuosos al abrir la fanfarria (compases 5 y 8)
+    bass_drop_imp(4 * bar_dur, 0.50)
+    bass_drop_imp(7 * bar_dur, 0.52)
+
+    peak = np.max(np.abs(mix)) or 1.0
+    mix = mix / peak * 0.89
+    fade = int(sr * 0.012)
+    ramp = np.linspace(0.0, 1.0, fade)
+    mix[:fade] *= ramp[:, None]
+    mix[-fade:] *= (1.0 - ramp)[:, None]
+    return (mix * 32767).astype(np.int16)
+
+
 def draw_sounds():
     # Navidad: «Cyber-Huayno Navideño» (misma melodía, nuevo ritmo/timbre)
     save_mp3(cyber_huayno_arrangement(), 'navidad.mp3', sr=44100)
@@ -1399,18 +1604,8 @@ def draw_sounds():
     save_mp3(valentin_arrangement(), 'sanvalentin.mp3', sr=44100)
     # Pascua: «Marinera-Primavera Cuántica» 6/8 a 126 BPM (metales, cajón, arpa)
     save_mp3(pascua_arrangement(), 'pascua.mp3', sr=44100)
-    # Fiestas Patrias: ritmo festivo pentatonico + tamborcito
-    seq6 = [N['A4'], N['C5'], N['D5'], N['E5'], N['D5'], N['C5'], N['A4'], N['G4'],
-            N['A4'], N['C5'], N['E5'], N['A5'], N['G5'], N['E5'], N['D5'], N['C5']]
-    mel6 = melody(seq6, 0.4, 0.45, 2.4, gap=0.03)
-    t = np.arange(SR*24)/SR
-    beat = np.zeros(SR*24)
-    for bstart in np.arange(0, 24, 0.8):
-        i0 = int(bstart*SR); L = int(0.18*SR)
-        tt = np.arange(L)/SR
-        beat[i0:i0+L] += 0.5*np.sin(2*np.pi*75*tt)*np.exp(-14*tt)
-    s = mel6[:len(beat)] if len(mel6) >= len(beat) else np.pad(mel6, (0, len(beat)-len(mel6)))
-    save_mp3(loop24(s+beat*0.7), 'fiestaspatrias.mp3')
+    # Fiestas Patrias: «Zamacueca-Cósmica Imperial» 12/8 a 118 BPM
+    save_mp3(fiestas_arrangement(), 'fiestaspatrias.mp3', sr=44100)
     # Primavera: melodia ligera
     seq7 = [N['G4'], N['B4'], N['D5'], N['C5'], N['B4'], N['A4'], N['G4'], N['A4'], N['B4'], N['D5']]
     s = melody(seq7, 0.5, 0.45, 2.0)
@@ -1467,12 +1662,16 @@ def _draw_hat(d, hat, bob):
         for (x, y, s, c) in [(200, 105, 62, (232,72,110,255)), (256, 82, 80, (214,40,80,255)), (312, 108, 56, (244,114,182,255))]:
             d.polygon(heart_pts(x, y+bob, s), fill=c)
     elif hat == 'peru':
-        cx, cy = 256, 118+bob
-        for k in range(12):
-            a = 2*math.pi*k/12
-            d.line([(cx+math.cos(a)*30, cy+math.sin(a)*30), (cx+math.cos(a)*44, cy+math.sin(a)*44)], fill=(214,40,40,255), width=7)
-        for r, c in [(36, (214,40,40,255)), (26, (245,245,245,255)), (16, (214,40,40,255)), (8, (245,197,66,255))]:
-            d.ellipse([cx-r, cy-r, cx+r, cy+r], fill=c)
+        # Chullo rojiblanco con orejeras, franja blanca y pompón
+        d.pieslice([150, 55+bob, 362, 215+bob], start=180, end=360, fill=(200, 30, 45, 255))
+        d.rounded_rectangle([150, 150+bob, 186, 228+bob], radius=14, fill=(200, 30, 45, 255))
+        d.rounded_rectangle([326, 150+bob, 362, 228+bob], radius=14, fill=(200, 30, 45, 255))
+        d.rectangle([150, 214+bob, 186, 228+bob], fill=(245, 245, 245, 255))
+        d.rectangle([326, 214+bob, 362, 228+bob], fill=(245, 245, 245, 255))
+        d.rectangle([148, now := 132+bob, 364, 150+bob], fill=(245, 245, 245, 255))
+        for dx, dy in [(-38, -22), (0, -30), (38, -22), (-58, -6), (58, -6)]:
+            d.ellipse([256 + dx - 5, 120 + dy + bob, 256 + dx + 5, 130 + dy + bob], fill=(245, 245, 245, 255))
+        d.ellipse([242, 40+bob, 270, 68+bob], fill=(245, 245, 245, 255))
     elif hat == 'flores':
         cols = [(244,114,182,255), (250,204,92,255), (248,248,250,255), (192,132,252,255), (251,146,60,255)]
         for i in range(6):
@@ -1543,6 +1742,13 @@ def _wolf_frame(hat, t01, blink):
         for dx, dy in ((-13, 0), (0, -12), (13, 0), (-6, 12), (8, 13)):
             d.ellipse([ex + dx - 4, ey + dy - 4, ex + dx + 4, ey + dy + 4], fill=(255, 209, 102, 255))
         d.ellipse([ex - 16, ey - 22, ex - 4, ey - 10], fill=(255, 255, 255, 200))
+    if hat == 'peru':
+        cx2, cy2 = 188, 362 + bob
+        d.polygon([(cx2 - 10, cy2 + 10), (cx2 - 2, cy2 + 10), (cx2 - 6, cy2 + 30)], fill=(200, 30, 45, 255))
+        d.polygon([(cx2 + 2, cy2 + 10), (cx2 + 10, cy2 + 10), (cx2 + 6, cy2 + 30)], fill=(200, 30, 45, 255))
+        d.ellipse([cx2 - 16, cy2 - 16, cx2 + 16, cy2 + 16], fill=(214, 40, 40, 255))
+        d.ellipse([cx2 - 10, cy2 - 10, cx2 + 10, cy2 + 10], fill=(245, 245, 245, 255))
+        d.ellipse([cx2 - 5, cy2 - 5, cx2 + 5, cy2 + 5], fill=(214, 40, 40, 255))
     return im
 
 

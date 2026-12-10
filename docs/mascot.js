@@ -13,7 +13,7 @@
     anonuevo: '../assets/festive/mascot/galaxito-anonuevo.gif',
     sanvalentin: '../assets/festive/mascot/galaxito-sanvalentin.gif',
     pascua: '../assets/festive/mascot/galaxito-pascua.gif?v=20261210bunny',
-    fiestaspatrias: '../assets/festive/mascot/galaxito-fiestaspatrias.gif',
+    fiestaspatrias: '../assets/festive/mascot/galaxito-fiestaspatrias.gif?v=20261210chullo',
     primavera: '../assets/festive/mascot/galaxito-primavera.gif',
     cumpleanos: '../assets/festive/mascot/galaxito-cumpleanos.gif'
   };
@@ -23,7 +23,7 @@
     anonuevo: '¡Feliz Año Nuevo! Arranca el año con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin  y tarjeta🎆💻',
     sanvalentin: '¡Feliz San Valentín! Sorprende con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin ❤️💻',
     pascua: '¡Felices Pascuas! Renueva tu equipo con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin 🐰🥚💻',
-    fiestaspatrias: '¡Hola! 🇵🇪🐾 Soy Galaxito',
+    fiestaspatrias: '¡Felices Fiestas Patrias! Celebra el Perú con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin y tarjeta 🇵🇪💻',
     primavera: '¡Hola! 🌸🐾 Soy Galaxito',
     cumpleanos: '¡Feliz cumple! 🎂🐾 Soy Galaxito',
     personalizado: '¡Hola, soy Galaxito! 🎉🐾'

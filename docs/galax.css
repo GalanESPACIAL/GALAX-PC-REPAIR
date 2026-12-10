@@ -286,6 +286,39 @@
 #festiveLights .garland-leaf svg { width: 100%; display: block; overflow: visible; }
 #festiveLights .garland-leaf path { fill: #4ade80; stroke: rgba(187, 247, 208, .7); stroke-width: .8; }
 
+#festiveLights .garland-flag {
+  position: absolute;
+  width: 44px;
+  height: 36px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 7px rgba(255, 59, 48, .55));
+  animation: festiveTwinkle 1.6s ease-in-out infinite alternate;
+}
+
+#festiveLights .garland-flag svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+#festiveLights .garland-rosette {
+  position: absolute;
+  top: 0;
+  width: 32px;
+  height: 40px;
+  transform: translateX(-50%);
+}
+
+#festiveLights .garland-rosette svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+#festiveLights .garland-spark {
+  position: absolute;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  transform: translateX(-50%);
+  opacity: .9;
+}
+
+#festiveLights .garland-spark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#festiveLights .garland-spark path { fill: #ffd166; stroke: rgba(255, 209, 102, .8); stroke-width: 1; }
+
 @keyframes festiveTwinkle {
   from { opacity: .55; }
   to { opacity: 1; }
