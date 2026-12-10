@@ -1440,17 +1440,18 @@ def _draw_hat(d, hat, bob):
             pts = []
             for i in range(25):
                 t = 2*math.pi*i/24
-                x = math.cos(t)*27; y = math.sin(t)*105
+                x = math.cos(t)*24; y = math.sin(t)*88
                 xr = x*math.cos(tilt)-y*math.sin(tilt); yr = x*math.sin(tilt)+y*math.cos(tilt)
-                pts.append((cx+xr, 150+yr+bob))
+                pts.append((cx+xr, 118+yr+bob))
             d.polygon(pts, fill=(248, 248, 250, 255))
             pts2 = []
             for i in range(25):
                 t = 2*math.pi*i/24
-                x = math.cos(t)*13; y = math.sin(t)*78
+                x = math.cos(t)*11; y = math.sin(t)*52
                 xr = x*math.cos(tilt)-y*math.sin(tilt); yr = x*math.sin(tilt)+y*math.cos(tilt)
-                pts2.append((cx+xr, 158+yr+bob))
+                pts2.append((cx+xr, 124+yr+bob))
             d.polygon(pts2, fill=(249, 168, 200, 255))
+        d.polygon([(158, 138+bob), (354, 138+bob), (340, 168+bob), (256, 182+bob), (172, 168+bob)], fill=(248, 248, 250, 255))
     elif hat in ('fiesta', 'cumple'):
         cols = [(214,40,40,255), (245,197,66,255), (52,211,153,255), (34,211,238,255)] if hat == 'fiesta' else [(34,211,238,255), (244,114,182,255), (245,197,66,255), (52,211,153,255)]
         d.polygon([(196,150+bob), (256,42+bob), (316,150+bob)], fill=cols[0])
@@ -1489,33 +1490,37 @@ def _wolf_frame(hat, t01, blink):
     d = ImageDraw.Draw(im)
     bob = int(round(5*math.sin(2*math.pi*t01)))
     wag = math.sin(2*math.pi*t01*2)
+    if hat == 'conejo':
+        main_c, dark_c, light_c, belly_c, foot_c, muzzle_c = (125, 148, 190, 255), (110, 130, 165, 255), (150, 175, 210, 255), (219, 228, 242, 255), (90, 110, 150, 255), (232, 238, 247, 255)
+    else:
+        main_c, dark_c, light_c, belly_c, foot_c, muzzle_c = (125, 148, 190, 255), (110, 130, 165, 255), (150, 175, 210, 255), (219, 228, 242, 255), (90, 110, 150, 255), (232, 238, 247, 255)
     # cola (detras, derecha) con meneo
     ca, sa = math.cos(wag*0.18), math.sin(wag*0.18)
     tp = []
     for (x, y) in [(330,430), (400,400), (430,330), (405,320), (355,385), (330,415)]:
         tp.append((335+(x-335)*ca-(y-425)*sa, 425+(x-335)*sa+(y-425)*ca+bob))
-    d.polygon(tp, fill=(110, 130, 165, 255))
-    d.polygon([(360,390+bob), (430,330+bob), (405,320+bob), (355,385+bob)], fill=(150, 175, 210, 255))
+    d.polygon(tp, fill=dark_c)
+    d.polygon([(360,390+bob), (430,330+bob), (405,320+bob), (355,385+bob)], fill=light_c)
     # cuerpo sentado
-    d.ellipse([140, 330+bob, 372, 505+bob], fill=(125, 148, 190, 255))
-    d.ellipse([195, 365+bob, 317, 495+bob], fill=(219, 228, 242, 255))
-    d.rounded_rectangle([205, 430+bob, 235, 495+bob], radius=14, fill=(110, 130, 165, 255))
-    d.rounded_rectangle([277, 430+bob, 307, 495+bob], radius=14, fill=(110, 130, 165, 255))
-    d.ellipse([190, 478+bob, 250, 505+bob], fill=(90, 110, 150, 255))
-    d.ellipse([262, 478+bob, 322, 505+bob], fill=(90, 110, 150, 255))
-    d.ellipse([128, 452+bob, 205, 500+bob], fill=(110, 130, 165, 255))
-    d.ellipse([307, 452+bob, 384, 500+bob], fill=(110, 130, 165, 255))
+    d.ellipse([140, 330+bob, 372, 505+bob], fill=main_c)
+    d.ellipse([195, 365+bob, 317, 495+bob], fill=belly_c)
+    d.rounded_rectangle([205, 430+bob, 235, 495+bob], radius=14, fill=dark_c)
+    d.rounded_rectangle([277, 430+bob, 307, 495+bob], radius=14, fill=dark_c)
+    d.ellipse([190, 478+bob, 250, 505+bob], fill=foot_c)
+    d.ellipse([262, 478+bob, 322, 505+bob], fill=foot_c)
+    d.ellipse([128, 452+bob, 205, 500+bob], fill=dark_c)
+    d.ellipse([307, 452+bob, 384, 500+bob], fill=dark_c)
     # cabeza
     hx, hy = 256, 235+bob
-    if hat != 'conejo':
-        d.polygon([(175,175+bob), (195,85+bob), (240,160+bob)], fill=(110, 130, 165, 255))
-        d.polygon([(337,175+bob), (317,85+bob), (272,160+bob)], fill=(110, 130, 165, 255))
-        d.polygon([(190,160+bob), (200,105+bob), (225,150+bob)], fill=(249, 168, 200, 255))
-        d.polygon([(322,160+bob), (312,105+bob), (287,150+bob)], fill=(249, 168, 200, 255))
-    d.ellipse([hx-108, hy-98, hx+108, hy+98], fill=(125, 148, 190, 255))
-    d.ellipse([hx-95, hy+10, hx-30, hy+80], fill=(150, 175, 210, 255))
-    d.ellipse([hx+30, hy+10, hx+95, hy+80], fill=(150, 175, 210, 255))
-    d.ellipse([hx-52, hy+28, hx+52, hy+92], fill=(232, 238, 247, 255))
+    d.polygon([(175,175+bob), (195,85+bob), (240,160+bob)], fill=dark_c)
+    d.polygon([(337,175+bob), (317,85+bob), (272,160+bob)], fill=dark_c)
+    inner_ear = (249, 168, 200, 255) if hat != 'conejo' else (70, 92, 128, 255)
+    d.polygon([(190,160+bob), (200,105+bob), (225,150+bob)], fill=inner_ear)
+    d.polygon([(322,160+bob), (312,105+bob), (287,150+bob)], fill=inner_ear)
+    d.ellipse([hx-108, hy-98, hx+108, hy+98], fill=main_c)
+    d.ellipse([hx-95, hy+10, hx-30, hy+80], fill=light_c)
+    d.ellipse([hx+30, hy+10, hx+95, hy+80], fill=light_c)
+    d.ellipse([hx-52, hy+28, hx+52, hy+92], fill=muzzle_c)
     d.ellipse([hx-17, hy+30, hx+17, hy+52], fill=(34, 44, 66, 255))
     d.arc([hx-26, hy+48, hx+26, hy+84], start=15, end=165, fill=(34, 44, 66, 255), width=5)
     for ex in (hx-42, hx+42):
@@ -1529,6 +1534,15 @@ def _wolf_frame(hat, t01, blink):
     d.arc([hx-62, hy+78+bob, hx+62, hy+130+bob], start=15, end=165, fill=(30, 41, 59, 255), width=12)
     d.ellipse([hx-11, hy+92+bob, hx+11, hy+114+bob], fill=(34, 211, 238, 255))
     _draw_hat(d, hat, bob)
+    if hat == 'conejo':
+        ex, ey = 358, 462 + bob
+        d.ellipse([ex - 27, ey - 34, ex + 27, ey + 34], fill=(168, 230, 190, 255), outline=(90, 160, 110, 255), width=2)
+        for dy, col in ((-18, (255, 143, 179, 255)), (-6, (255, 209, 102, 255)), (6, (255, 143, 179, 255)), (18, (255, 209, 102, 255))):
+            halfw = 20 if abs(dy) > 12 else 24
+            d.line([(ex - halfw, ey + dy), (ex + halfw, ey + dy)], fill=col, width=7)
+        for dx, dy in ((-13, 0), (0, -12), (13, 0), (-6, 12), (8, 13)):
+            d.ellipse([ex + dx - 4, ey + dy - 4, ex + dx + 4, ey + dy + 4], fill=(255, 209, 102, 255))
+        d.ellipse([ex - 16, ey - 22, ex - 4, ey - 10], fill=(255, 255, 255, 200))
     return im
 
 

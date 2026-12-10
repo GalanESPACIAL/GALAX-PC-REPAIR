@@ -12,7 +12,7 @@
     halloween: '../assets/festive/mascot/galaxito-halloween.gif',
     anonuevo: '../assets/festive/mascot/galaxito-anonuevo.gif',
     sanvalentin: '../assets/festive/mascot/galaxito-sanvalentin.gif',
-    pascua: '../assets/festive/mascot/galaxito-pascua.gif',
+    pascua: '../assets/festive/mascot/galaxito-pascua.gif?v=20261210bunny',
     fiestaspatrias: '../assets/festive/mascot/galaxito-fiestaspatrias.gif',
     primavera: '../assets/festive/mascot/galaxito-primavera.gif',
     cumpleanos: '../assets/festive/mascot/galaxito-cumpleanos.gif'
