@@ -1,0 +1,383 @@
+"""
+Genera los assets festivos ORIGINALES del proyecto (sin material de terceros):
+- Gorritos/accesorios PNG transparentes para Airi (assets/festive/hats/)
+- Fondos JPG por festividad (assets/festive/backgrounds/)
+- Lazos de sonido MP3 sintetizados (assets/festive/sounds/)
+Uso: python scripts/generar_festivos.py
+"""
+import math, random, struct, subprocess, wave
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parent.parent
+HATS = ROOT / 'assets' / 'festive' / 'hats'
+BGS = ROOT / 'assets' / 'festive' / 'backgrounds'
+SNDS = ROOT / 'assets' / 'festive' / 'sounds'
+for d in (HATS, BGS, SNDS):
+    d.mkdir(parents=True, exist_ok=True)
+SS = 3  # supersample
+
+
+def canvas(w, h):
+    return Image.new('RGBA', (w*SS, h*SS), (0, 0, 0, 0)), ImageDraw.Draw(Image.new('RGBA', (w*SS, h*SS)))
+
+
+def new_canvas(w=512, h=512):
+    im = Image.new('RGBA', (w*SS, h*SS), (0, 0, 0, 0))
+    return im, ImageDraw.Draw(im)
+
+
+def save_hat(im, name):
+    out = im.resize((im.width//SS, im.height//SS), Image.LANCZOS)
+    out.save(HATS / name)
+    print('hat', name, out.size)
+
+
+def heart_pts(cx, cy, s):
+    pts = []
+    for i in range(41):
+        t = 2*math.pi*i/40
+        x = 16*math.sin(t)**3
+        y = 13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t)
+        pts.append((cx + x*s/16, cy - y*s/16))
+    return pts
+
+
+def draw_santa():
+    im, d = new_canvas()
+    S = SS
+    RED = (214, 40, 40, 255); WHITE = (245, 245, 245, 255); DARKRED = (168, 24, 32, 255)
+    # cono flexible doblado a la derecha
+    pts = [(150*S, 400*S), (230*S, 150*S), (330*S, 80*S), (430*S, 105*S), (455*S, 150*S),
+           (390*S, 205*S), (300*S, 300*S), (360*S, 400*S)]
+    d.polygon(pts, fill=RED)
+    d.polygon([(300*S, 300*S), (390*S, 205*S), (455*S, 150*S), (430*S, 105*S), (360*S, 400*S)], fill=DARKRED)
+    # brim blanco
+    d.rounded_rectangle([120*S, 385*S, 400*S, 460*S], radius=35*S, fill=WHITE)
+    d.rounded_rectangle([120*S, 385*S, 400*S, 415*S], radius=15*S, fill=(225, 230, 238, 255))
+    # pompon
+    d.ellipse([418*S, 118*S, 492*S, 192*S], fill=WHITE)
+    d.ellipse([430*S, 128*S, 478*S, 176*S], fill=(230, 235, 242, 255))
+    save_hat(im, 'santa.png')
+
+
+def draw_bruja():
+    im, d = new_canvas()
+    S = SS
+    BLUE = (36, 86, 224, 255); DARK = (24, 52, 168, 255); GOLD = (245, 197, 66, 255)
+    # ala ancha
+    d.ellipse([70*S, 380*S, 450*S, 455*S], fill=DARK)
+    d.ellipse([95*S, 372*S, 425*S, 442*S], fill=BLUE)
+    # cono doblado
+    pts = [(185*S, 390*S), (245*S, 130*S), (330*S, 70*S), (395*S, 95*S), (360*S, 150*S), (315*S, 230*S), (335*S, 390*S)]
+    d.polygon(pts, fill=BLUE)
+    d.polygon([(315*S, 230*S), (360*S, 150*S), (395*S, 95*S), (330*S, 70*S), (290*S, 180*S), (275*S, 390*S)], fill=DARK)
+    # banda dorada
+    d.polygon([(200*S, 335*S), (328*S, 335*S), (330*S, 368*S), (198*S, 368*S)], fill=GOLD)
+    # estrellitas
+    for (x, y, r) in [(270, 200, 13), (315, 280, 10), (250, 300, 8)]:
+        d.polygon([(x*S, (y-r)*S), ((x+r*0.35)*S, (y-r*0.35)*S), ((x+r)*S, y*S), ((x+r*0.35)*S, (y+r*0.35)*S),
+                   (x*S, (y+r)*S), ((x-r*0.35)*S, (y+r*0.35)*S), ((x-r)*S, y*S), ((x-r*0.35)*S, (y-r*0.35)*S)], fill=GOLD)
+    save_hat(im, 'bruja.png')
+
+
+def ear(cx, top_y, tilt):
+    # oreja de conejo: elipse rotada via poligono parametric
+    pts = []
+    for i in range(41):
+        t = 2*math.pi*i/40
+        x = math.cos(t)*34; y = math.sin(t)*150
+        xr = x*math.cos(tilt)-y*math.sin(tilt); yr = x*math.sin(tilt)+y*math.cos(tilt)
+        pts.append((cx+xr, top_y+yr+150))
+    return pts
+
+
+def draw_conejo():
+    im, d = new_canvas()
+    S = SS
+    WHITE = (248, 248, 250, 255); PINK = (249, 168, 200, 255); EDGE = (205, 212, 225, 255)
+    for cx, tilt in ((185, -0.16), (330, 0.16)):
+        outer = [(x*S, y*S) for x, y in ear(cx, 30, tilt)]
+        d.polygon(outer, fill=WHITE)
+        d.polygon(outer, outline=EDGE, width=4*S)
+        inner_pts = []
+        for i in range(41):
+            t = 2*math.pi*i/40
+            x = math.cos(t)*17; y = math.sin(t)*105
+            xr = x*math.cos(tilt)-y*math.sin(tilt); yr = x*math.sin(tilt)+y*math.cos(tilt)
+            inner_pts.append(((cx+xr)*S, (30+yr+150)*S))
+        d.polygon(inner_pts, fill=PINK)
+    save_hat(im, 'conejo.png')
+
+
+def top_y_inner(y_off):
+    return 30+y_off+150
+
+
+def draw_fiesta():
+    im, d = new_canvas()
+    S = SS
+    cols = [(214,40,40,255), (245,197,66,255), (52,211,153,255), (34,211,238,255)]
+    cx, top, bot, halfw = 256, 70, 400, 140
+    for i in range(6):
+        f0 = i/6; f1 = (i+1)/6
+        poly = [(cx-halfw*f0, top+(bot-top)*f0), (cx+halfw*f0, top+(bot-top)*f0),
+                (cx+halfw*f1, top+(bot-top)*f1), (cx-halfw*f1, top+(bot-top)*f1)]
+        d.polygon([(x*S, y*S) for x, y in poly], fill=cols[i % 4])
+    d.ellipse([(cx-42)*S, (top-58)*S, (cx+42)*S, (top+26)*S], fill=(245, 197, 66, 255))
+    d.rounded_rectangle([(cx-halfw-14)*S, 392*S, (cx+halfw+14)*S, 442*S], radius=25*S, fill=(245, 245, 245, 255))
+    save_hat(im, 'fiesta.png')
+
+
+def draw_corazones():
+    im, d = new_canvas()
+    S = SS
+    d.arc([90*S, 300*S, 425*S, 470*S], start=15, end=165, fill=(245, 197, 66, 255), width=10*S)
+    for (x, y, s, c) in [(170, 250, 95, (232, 72, 110, 255)), (258, 205, 125, (214, 40, 80, 255)), (345, 255, 85, (244, 114, 140, 255))]:
+        d.polygon([(px*S, py*S) for px, py in heart_pts(x*S, y*S, s*S)], fill=c)
+        hx, hy = x*S, y*S
+        d.ellipse([hx-0.28*s*S, hy-0.42*s*S, hx-0.05*s*S, hy-0.18*s*S], fill=(255, 200, 215, 160))
+    save_hat(im, 'corazones.png')
+
+
+def draw_peru():
+    im, d = new_canvas()
+    S = SS
+    cx, cy = 256, 230
+    # cintas
+    d.polygon([(cx-26*S, (cy+60)*S), (cx-88*S, (cy+215)*S), (cx-30*S, (cy+225)*S), (cx+4*S, (cy+120)*S)], fill=(214, 40, 40, 255))
+    d.polygon([(cx+26*S, (cy+60)*S), (cx+88*S, (cy+215)*S), (cx+30*S, (cy+225)*S), (cx-4*S, (cy+120)*S)], fill=(245, 245, 245, 255))
+    d.polygon([(cx-6*S, (cy+60)*S), (cx+44*S, (cy+200)*S), (cx+10*S, (cy+228)*S), (cx-24*S, (cy+110)*S)], fill=(214, 40, 40, 255))
+    # roseta
+    for r, c in [(150, (214,40,40,255)), (118, (245,245,245,255)), (86, (214,40,40,255)), (52, (245,245,245,255)), (24, (245,197,66,255))]:
+        d.ellipse([(cx-r)*S, (cy-r)*S, (cx+r)*S, (cy+r)*S], fill=c)
+    for i in range(12):
+        a = 2*math.pi*i/12
+        x = cx+math.cos(a)*132; y = cy+math.sin(a)*132
+        d.line([(cx*S + math.cos(a)*118*S, cy*S + math.sin(a)*118*S), (x*S, y*S)], fill=(180, 30, 30, 255), width=5*S)
+    save_hat(im, 'peru.png')
+
+
+def draw_flores():
+    im, d = new_canvas()
+    S = SS
+    d.arc([90*S, 190*S, 425*S, 460*S], start=200, end=340, fill=(74, 160, 90, 255), width=14*S)
+    cols = [(244,114,182,255), (250,204,92,255), (248,248,250,255), (192,132,252,255), (251,146,60,255)]
+    for i in range(7):
+        a = math.radians(195 + i*25)
+        cx = 256 + math.cos(a)*150; cy = 330 + math.sin(a)*95
+        for k in range(5):
+            pa = a + k*2*math.pi/5
+            px = cx+math.cos(pa)*34; py = cy+math.sin(pa)*34
+            d.ellipse([(px-26)*S, (py-26)*S, (px+26)*S, (py+26)*S], fill=cols[i % len(cols)])
+        d.ellipse([(cx-13)*S, (cy-13)*S, (cx+13)*S, (cy+13)*S], fill=(253, 224, 71, 255))
+    save_hat(im, 'flores.png')
+
+
+# ---------------- Fondos ----------------
+def gradient(w, h, top, mid, bot):
+    im = Image.new('RGB', (w, h))
+    d = ImageDraw.Draw(im)
+    top = np.array(top, float); mid = np.array(mid, float); bot = np.array(bot, float)
+    for y in range(h):
+        t = y/(h-1)
+        c = top*(1-t*2)+mid*(t*2) if t < 0.5 else mid*(1-(t-0.5)*2)+bot*((t-0.5)*2)
+        d.line([(0, y), (w, y)], fill=tuple(int(x) for x in c))
+    return im, d
+
+
+def save_bg(im, name):
+    im.save(BGS / name, quality=88)
+    print('bg', name, im.size)
+
+
+def draw_backgrounds():
+    W, H = 1600, 900
+    rnd = random.Random(7)
+    # Navidad
+    im, d = gradient(W, H, (8, 18, 52), (16, 42, 96), (26, 60, 128))
+    for _ in range(260):
+        x, y, r = rnd.randrange(W), rnd.randrange(H), rnd.randrange(2, 7)
+        d.ellipse([x-r, y-r, x+r, y+r], fill=(255, 255, 255))
+    for _ in range(26):
+        x, y, r = rnd.randrange(W), rnd.randrange(H-160), rnd.randrange(10, 30)
+        d.ellipse([x-r, y-r, x+r, y+r], outline=(245, 197, 66), width=2)
+    for tx in (140, 240, 1320, 1440):
+        for i in range(3):
+            wdt = 130 - i*32; y0 = 640 - i*85
+            d.polygon([(tx, y0), (tx-wdt//2, y0+120), (tx+wdt//2, y0+120)], fill=(18, 64, 48))
+        d.rectangle([tx-10, 835, tx+10, 880], fill=(90, 58, 30))
+    save_bg(im, 'navidad.jpg')
+    # Halloween
+    im, d = gradient(W, H, (10, 6, 24), (32, 12, 52), (52, 20, 66))
+    d.ellipse([1180, 80, 1420, 320], fill=(249, 168, 60))
+    d.ellipse([1080, 60, 1500, 340], fill=(40, 16, 64))
+    for _ in range(160):
+        x, y, r = rnd.randrange(W), rnd.randrange(H), rnd.randrange(1, 4)
+        d.ellipse([x-r, y-r, x+r, y+r], fill=(220, 200, 255))
+    for (x, y, s) in [(220, 620, 90), (420, 700, 70), (1250, 660, 100)]:
+        d.ellipse([x-s, y-s*0.8, x+s, y+s*0.8], fill=(249, 115, 22))
+        d.polygon([(x-s*0.45, y-s*0.1), (x-s*0.15, y-s*0.45), (x+s*0.1, y-s*0.1)], fill=(20, 10, 10))
+        d.polygon([(x+s*0.15, y-s*0.1), (x+s*0.45, y-s*0.45), (x+s*0.6, y-s*0.02)], fill=(20, 10, 10))
+    save_bg(im, 'halloween.jpg')
+    # Año Nuevo: fuegos artificiales
+    im, d = gradient(W, H, (6, 10, 36), (12, 22, 66), (22, 30, 84))
+    cols = [(34, 211, 238), (245, 197, 66), (244, 114, 182), (248, 248, 250), (52, 211, 153)]
+    for _ in range(7):
+        cx, cy = rnd.randrange(150, W-150), rnd.randrange(120, 480)
+        col = cols[rnd.randrange(len(cols))]
+        for k in range(26):
+            a = 2*math.pi*k/26 + rnd.random()*0.2
+            L = rnd.randrange(60, 150)
+            d.line([(cx, cy), (cx+math.cos(a)*L, cy+math.sin(a)*L)], fill=col, width=3)
+            d.ellipse([cx+math.cos(a)*L-4, cy+math.sin(a)*L-4, cx+math.cos(a)*L+4, cy+math.sin(a)*L+4], fill=col)
+    save_bg(im, 'anonuevo.jpg')
+    # San Valentín
+    im, d = gradient(W, H, (66, 14, 42), (150, 30, 80), (214, 66, 120))
+    for _ in range(46):
+        x, y, s = rnd.randrange(W), rnd.randrange(H), rnd.randrange(14, 52)
+        pts = [(px, py) for (px, py) in heart_pts(x, y, s)]
+        d.polygon(pts, outline=(255, 180, 205))
+    save_bg(im, 'sanvalentin.jpg')
+    # Pascua
+    im, d = gradient(W, H, (214, 240, 252), (232, 248, 226), (252, 230, 240))
+    egg_cols = [(249, 168, 200), (147, 197, 253), (253, 224, 171), (167, 243, 208), (221, 214, 254)]
+    for i, (x, y) in enumerate([(220, 700), (420, 760), (640, 720), (900, 765), (1120, 715), (1340, 755)]):
+        c = egg_cols[i % len(egg_cols)]
+        d.ellipse([x-62, y-82, x+62, y+82], fill=c, outline=(255, 255, 255), width=4)
+        d.arc([x-62, y-20, x+62, y+40], start=0, end=180, fill=(255, 255, 255), width=6)
+    for _ in range(120):
+        x, y, r = rnd.randrange(W), rnd.randrange(H-260), rnd.randrange(5, 13)
+        d.ellipse([x-r, y-r, x+r, y+r], fill=rnd.choice([(255,255,255), (253,224,171), (249,168,200)]))
+    save_bg(im, 'pascua.jpg')
+    # Fiestas Patrias
+    im, d = gradient(W, H, (252, 240, 240), (255, 255, 255), (252, 232, 232))
+    d.rectangle([0, 0, W, 210], fill=(214, 40, 40))
+    d.rectangle([0, H-210, W, H], fill=(214, 40, 40))
+    for y in range(H):
+        pass
+    # franjas suaves: difuminar bordes con lineas intermedias
+    for i in range(28):
+        y = 210 + i*3
+        d.line([(0, y), (W, y)], fill=(242 - i*3, 120 - i*2, 120 - i*2))
+        y2 = H-210 - i*3
+        d.line([(0, y2), (W, y2)], fill=(242 - i*3, 120 - i*2, 120 - i*2))
+    save_bg(im, 'fiestaspatrias.jpg')
+    # Primavera
+    im, d = gradient(W, H, (210, 246, 226), (236, 252, 238), (254, 240, 220))
+    for _ in range(130):
+        x, y, r = rnd.randrange(W), rnd.randrange(H), rnd.randrange(6, 16)
+        d.ellipse([x-r, y-r*0.6, x+r, y+r*0.6], fill=rnd.choice([(249,168,200), (253,224,171), (255,255,255), (167,243,208)]))
+    save_bg(im, 'primavera.jpg')
+    # Cumpleaños
+    im, d = gradient(W, H, (20, 16, 52), (42, 26, 92), (66, 34, 110))
+    cols = [(214,40,40), (245,197,66), (52,211,153), (34,211,238), (244,114,182), (248,248,250)]
+    for _ in range(240):
+        x, y = rnd.randrange(W), rnd.randrange(H)
+        L = rnd.randrange(18, 44); a = rnd.random()*math.pi
+        x2, y2 = x+math.cos(a)*L, y+math.sin(a)*L
+        d.line([(x, y), (x2, y2)], fill=rnd.choice(cols), width=7)
+    save_bg(im, 'cumpleanos.jpg')
+
+
+# ---------------- Sonidos (sintesis original) ----------------
+SR = 22050
+def tone(freq, dur, vol=0.5, decay=3.0, harm=0.3):
+    t = np.arange(int(SR*dur)) / SR
+    env = np.exp(-decay*t/dur) * (1-np.exp(-60*t))
+    sig = np.sin(2*np.pi*freq*t) + harm*np.sin(2*np.pi*freq*2*t) + 0.12*np.sin(2*np.pi*freq*3*t)
+    return sig*env*vol
+
+def melody(notes, note_dur=0.5, vol=0.5, decay=3.0, gap=0.06):
+    out = []
+    for f in notes:
+        if f is None:
+            out.append(np.zeros(int(SR*(note_dur+gap))))
+        else:
+            out.append(tone(f, note_dur, vol, decay))
+            out.append(np.zeros(int(SR*gap)))
+    return np.concatenate(out) if out else np.zeros(SR)
+
+def loop24(sig, vol=0.85):
+    sig = sig[:SR*24]
+    if len(sig) < SR*24:
+        sig = np.pad(sig, (0, SR*24-len(sig)))
+    # fundido cruzado en los extremos para loop suave
+    fade = int(SR*0.4)
+    head = sig[:fade].copy(); tail = sig[-fade:].copy()
+    ramp = np.linspace(0, 1, fade)
+    sig[:fade] = tail*(1-ramp) + head*ramp
+    mx = np.max(np.abs(sig)) or 1.0
+    return (sig/mx*vol*32767).astype(np.int16)
+
+def save_mp3(sig16, name):
+    wav_path = SNDS / (name.replace('.mp3', '.wav'))
+    with wave.open(str(wav_path), 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes(sig16.tobytes())
+    import imageio_ffmpeg
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+    subprocess.run([ff, '-y', '-i', str(wav_path), '-codec:a', 'libmp3lame', '-b:a', '96k', str(SNDS / name)],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    wav_path.unlink(missing_ok=True)
+    print('sonido', name, (SNDS / name).stat().st_size, 'bytes')
+
+N = {'C4':261.63,'D4':293.66,'E4':329.63,'F4':349.23,'G4':392.0,'A4':440.0,'B4':493.88,
+     'C5':523.25,'D5':587.33,'E5':659.25,'G5':783.99,'A5':880.0,'C6':1046.5,
+     'A3':220.0,'B3':246.94,'E3':164.81,'F3':174.61,'G3':196.0,'A2':110.0,'E2':82.41,'C3':130.81,'D3':146.83,'F2':87.31}
+
+def draw_sounds():
+    # Navidad: campanitas pentatonicas brillantes (patron original)
+    seq = [N['E5'], N['G5'], N['C5'], N['E5'], N['G5'], N['C6'], N['A5'], N['G5'],
+           N['E5'], N['G5'], N['A5'], N['G5'], N['E5'], N['D5'], N['C5'], None]
+    s = melody(seq, 0.42, 0.55, 2.2)
+    save_mp3(loop24(s), 'navidad.mp3')
+    # Halloween: drone bajo + melodia menor lenta con vibrato
+    t = np.arange(SR*24)/SR
+    drone = 0.25*np.sin(2*np.pi*N['A2']*t) + 0.12*np.sin(2*np.pi*N['E2']*t)
+    seq2 = [N['E4'], N['G4'], N['B4'], N['A4'], N['G4'], N['E4'], N['D4'], N['E4']]
+    mel = melody(seq2, 1.1, 0.4, 1.2, gap=0.25)
+    s = (drone + mel[:len(drone)]) if len(mel) >= len(drone) else np.pad(mel, (0, len(drone)-len(mel))) + drone
+    save_mp3(loop24(s, 0.8), 'halloween.mp3')
+    # Ano Nuevo: campanadas ascendentes + chispa final
+    seq3 = [N['C5'], N['E5'], N['G5'], N['C6'], N['E5'], N['G5'], N['C6'], N['C6']]
+    s = melody(seq3, 0.55, 0.55, 2.0)
+    sparkle = tone(N['C6']*2, 2.0, 0.25, 1.2)
+    s2 = s.copy(); s2[-len(sparkle):] += sparkle
+    save_mp3(loop24(s2), 'anonuevo.mp3')
+    # San Valentin: arpegio suave Cmaj7
+    seq4 = [N['C4'], N['E4'], N['G4'], N['B4'], N['C5'], N['B4'], N['G4'], N['E4']]
+    s = melody(seq4, 0.65, 0.4, 1.4, gap=0.12)
+    save_mp3(loop24(s), 'sanvalentin.mp3')
+    # Pascua: melodia mayor alegre
+    seq5 = [N['C5'], N['D5'], N['E5'], N['G5'], N['E5'], N['C5'], N['D5'], N['E5'], N['C5'], None, N['G4'], N['C5']]
+    s = melody(seq5, 0.45, 0.5, 2.0)
+    save_mp3(loop24(s), 'pascua.mp3')
+    # Fiestas Patrias: ritmo festivo pentatonico + tamborcito
+    seq6 = [N['A4'], N['C5'], N['D5'], N['E5'], N['D5'], N['C5'], N['A4'], N['G4'],
+            N['A4'], N['C5'], N['E5'], N['A5'], N['G5'], N['E5'], N['D5'], N['C5']]
+    mel6 = melody(seq6, 0.4, 0.45, 2.4, gap=0.03)
+    t = np.arange(SR*24)/SR
+    beat = np.zeros(SR*24)
+    for bstart in np.arange(0, 24, 0.8):
+        i0 = int(bstart*SR); L = int(0.18*SR)
+        tt = np.arange(L)/SR
+        beat[i0:i0+L] += 0.5*np.sin(2*np.pi*75*tt)*np.exp(-14*tt)
+    s = mel6[:len(beat)] if len(mel6) >= len(beat) else np.pad(mel6, (0, len(beat)-len(mel6)))
+    save_mp3(loop24(s+beat*0.7), 'fiestaspatrias.mp3')
+    # Primavera: melodia ligera
+    seq7 = [N['G4'], N['B4'], N['D5'], N['C5'], N['B4'], N['A4'], N['G4'], N['A4'], N['B4'], N['D5']]
+    s = melody(seq7, 0.5, 0.45, 2.0)
+    save_mp3(loop24(s), 'primavera.mp3')
+    # Cumpleanos: fanfarria de arpegios (original)
+    seq8 = [N['C4'], N['E4'], N['G4'], N['C5'], N['G4'], N['C5'], N['E5'], N['G5'], N['C6'], None, N['G5'], N['E5'], N['C5']]
+    s = melody(seq8, 0.42, 0.5, 2.2)
+    save_mp3(loop24(s), 'cumpleanos.mp3')
+
+
+if __name__ == '__main__':
+    draw_santa(); draw_bruja(); draw_conejo(); draw_fiesta(); draw_corazones(); draw_peru(); draw_flores()
+    draw_backgrounds()
+    draw_sounds()
+    print('LISTO assets festivos en', ROOT / 'assets' / 'festive')

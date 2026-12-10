@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="../assets/css/galax.css">
 <link rel="stylesheet" href="galax_store.css?v=20261208p">
-<link rel="stylesheet" href="galax.css?v=20261210a">
+<link rel="stylesheet" href="galax.css?v=20261210b">
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.js"}}
 </script>
@@ -254,6 +254,7 @@
       </g>
     </svg>
     <div class="stage-canvas" id="stageCanvas"></div>
+    <img id="festiveHat" alt="" aria-hidden="true">
     <div class="airi-stage-vignette"></div>
   </div>
   <div class="airi-side">
@@ -264,6 +265,7 @@
         <span class="airi-status"><span class="dot"></span>Asistente del catálogo real</span>
       </div>
       <div class="airi-head-actions">
+        <button type="button" id="festiveSoundBtn" aria-label="Sonido festivo" title="Sonido festivo" hidden><i class="fa-solid fa-volume-xmark"></i></button>
         <button type="button" id="voiceBtn" aria-label="Silenciar audio" title="Silenciar audio"><i class="fa-solid fa-volume-xmark"></i></button>
         <button type="button" id="clearBtn" aria-label="Borrar chat" title="Borrar chat"><i class="fa-solid fa-trash"></i></button>
         <button type="button" id="closeChat" aria-label="Cerrar" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
@@ -298,6 +300,7 @@
 <script src="../assets/js/supabase-client.js?v=20261207h" defer></script>
 <script src="../assets/vendor/jspdf.umd.min.js" defer></script>
 <script src="galax_store.js?v=20261210b" defer></script>
+<script src="festive.js?v=20261210a" defer></script>
 
 <script>
 (function () {
