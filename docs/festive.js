@@ -128,7 +128,7 @@
     el.style.left = '0px';
     el.style.right = '0px';
     el.style.width = '100%';
-    el.style.top = Math.max(0, sr.bottom - hr.top + 4) + 'px';
+    el.style.top = Math.max(0, sr.bottom - hr.top - 6) + 'px';
     var w = el.clientWidth || hr.width;
     if (el.dataset.cel && Math.abs((parseFloat(el.dataset.garlandW) || 0) - w) > 4) buildLights(el, el.dataset.cel);
   }
@@ -142,14 +142,14 @@
     el.innerHTML = '';
     var segs = Math.max(2, Math.round(w / 150));
     var segW = w / segs;
-    var topY = 8, sagY = 34, ctrlY = 2 * sagY - topY;
+    var topY = 8, sagY = 24, ctrlY = 2 * sagY - topY;
     var d = 'M0,' + topY;
     for (var k = 0; k < segs; k++) {
       d += ' Q' + (k * segW + segW / 2).toFixed(1) + ',' + ctrlY + ' ' + ((k + 1) * segW).toFixed(1) + ',' + topY;
     }
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'garland-wire');
-    svg.setAttribute('viewBox', '0 0 ' + w + ' 64');
+    svg.setAttribute('viewBox', '0 0 ' + w + ' 56');
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-hidden', 'true');
     var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -163,8 +163,8 @@
       s.style.background = col; s.style.color = col;
       s.style.left = x.toFixed(1) + 'px';
       s.style.top = '0px';
-      s.style.marginLeft = '-11px';
-      s.style.marginTop = (y + 10).toFixed(1) + 'px';
+      s.style.marginLeft = '-10px';
+      s.style.marginTop = (y + 8).toFixed(1) + 'px';
       s.style.animationDelay = (idx * 0.13) + 's';
       el.appendChild(s);
       idx++;
