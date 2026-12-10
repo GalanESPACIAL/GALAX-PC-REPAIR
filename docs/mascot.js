@@ -16,11 +16,11 @@
     fiestaspatrias: '../assets/festive/mascot/galaxito-fiestaspatrias.gif?v=20261210chullo'
   };
   var MESSAGES = {
-    navidad: '¡Feliz Navidad! Que te vaya increíble estas fiestas; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin 🎄💻',
+    navidad: '¡Feliz Navidad! Que te vaya increíble estas fiestas; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin y tarjeta 🎄💻',
     halloween: '¡Feliz Halloween! Arranca el año con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin y tarjeta 🎃💻',
     anonuevo: '¡Feliz Año Nuevo! Arranca el año con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin  y tarjeta🎆💻',
-    sanvalentin: '¡Feliz San Valentín! Sorprende con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin ❤️💻',
-    pascua: '¡Felices Pascuas! Renueva tu equipo con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin 🐰🥚💻',
+    sanvalentin: '¡Feliz San Valentín! Sorprende con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin y tarjeta ❤️💻',
+    pascua: '¡Felices Pascuas! Renueva tu equipo con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin y tarjeta 🐰🥚💻',
     fiestaspatrias: '¡Felices Fiestas Patrias! Celebra el Perú con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin y tarjeta 🇵🇪💻',
     personalizado: '¡Hola, soy Galaxito! 🎉🐾'
   };

@@ -603,7 +603,7 @@
 
     /* --- Luces --- */
     var lights = ensureLightsEl();
-    var lightsOn = master && fxOn.lights === true && fxOn.decorations !== false;
+    var lightsOn = master && fxOn.lights === true;
     lights.style.display = lightsOn ? 'flex' : 'none';
     if (lightsOn && lights.dataset.cel !== cel) buildLights(lights, cel);
     if (lightsOn) startLightPulse(cel); else stopLightPulse();
