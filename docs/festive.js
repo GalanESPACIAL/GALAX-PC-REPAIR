@@ -277,6 +277,50 @@
     document.addEventListener('keydown', resume, true);
   }
 
+  /* Luces navideñas al ritmo de las campanadas: cada nota (0.48s) destella
+     un grupo alterno de focos. Se basa en audio.currentTime (sin WebAudio). */
+  var lightsRaf = 0;
+  function stopLightPulse() {
+    if (lightsRaf) cancelAnimationFrame(lightsRaf);
+    lightsRaf = 0;
+    var ls = document.getElementById('festiveLights');
+    if (ls) ls.querySelectorAll('span').forEach(function (s) {
+      s.style.animation = ''; s.style.opacity = ''; s.style.transform = ''; s.style.filter = '';
+    });
+  }
+
+  function startLightPulse(cel) {
+    if (cel !== 'navidad' || lightsRaf || reducedMotion()) return;
+    var step = 0.48, loopLen = 24, activeUntil = 7.2;
+    function frame() {
+      lightsRaf = requestAnimationFrame(frame);
+      var lights = document.getElementById('festiveLights');
+      if (!lights || lights.style.display === 'none') { stopLightPulse(); return; }
+      var a = audioEl;
+      var playing = !!(a && !a.paused && !a.ended && a.src);
+      var t = playing ? (a.currentTime % loopLen) : -1;
+      var spans = lights.querySelectorAll('span');
+      if (!playing || t < 0 || t >= activeUntil) {
+        spans.forEach(function (s) {
+          s.style.animation = ''; s.style.opacity = ''; s.style.transform = ''; s.style.filter = '';
+        });
+        return;
+      }
+      var beat = Math.floor(t / step);
+      var phase = (t - beat * step) / step;
+      var pulse = Math.exp(-phase * 4);
+      spans.forEach(function (s, i) {
+        var onBeat = ((i + beat) % 2 === 0);
+        var p = onBeat ? pulse : pulse * 0.35;
+        s.style.animation = 'none';
+        s.style.opacity = (0.3 + 0.7 * p).toFixed(3);
+        s.style.transform = 'scale(' + (0.85 + 0.6 * p).toFixed(3) + ')';
+        s.style.filter = 'brightness(' + (0.75 + 1.15 * p).toFixed(3) + ')';
+      });
+    }
+    lightsRaf = requestAnimationFrame(frame);
+  }
+
   function syncSoundIcon() {
     if (!audioEl) return;
     var label = audioEl.paused ? 'Activar sonido festivo' : 'Silenciar sonido festivo';
@@ -341,15 +385,17 @@
     if (lightsOn && lights.dataset.cel !== cel) {
       lights.dataset.cel = cel;
       var pal = (PALETTES[cel] || PALETTES.navidad).colors;
+      var lightPal = cel === 'navidad' ? ['#ff6b6b', '#ffd166', '#4ade80', '#60a5fa', '#ffffff'] : pal;
       lights.innerHTML = '';
       for (var i = 0; i < 22; i++) {
         var s = document.createElement('span');
-        var col = pal[i % pal.length];
+        var col = lightPal[i % lightPal.length];
         s.style.background = col; s.style.color = col;
         s.style.animationDelay = (i * 0.13) + 's';
         lights.appendChild(s);
       }
     }
+    if (lightsOn) startLightPulse(cel); else stopLightPulse();
 
     /* --- Particulas (nieve/corazones/confeti/petalos) --- */
     var partsOn = master && fxOn.particles === true && fxOn.animations !== false && !reducedMotion();
