@@ -900,16 +900,188 @@ def new_year_arrangement():
     return (mix * 32767).astype(np.int16)
 
 
+def halloween_arrangement():
+    """«Chicha-Terror Cibernético»: chicha peruana 4/4 a 115 BPM (12 compases
+    = 25.04s de bucle) fusionada con dark techno industrial: güiro metálico
+    con eco espectral, timbales abismales, guitarra eléctrica con wah y
+    ecos infinitos, órgano de iglesia embrujada, campanas fúnebres distantes
+    y coro fantasma de IA. Menor armónica, disonancias de suspenso, espacial
+    3D y masterización lineal cristalina."""
+    sr = 44100
+    quarter = 60.0 / 115.0
+    eighth = quarter / 2
+    sixteenth = quarter / 4
+    dotted = 3 * eighth
+    bar_dur = 4 * quarter
+    bars = 12
+    mix = np.zeros((int(sr * bars * bar_dur), 2))
+    rng = np.random.default_rng(31)
+    GUITAR = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.7), (3.0, 0.25, 0.5), (4.0, 0.12, 0.35))
+    ORGAN = ((1.0, 1.0, 1.0), (2.0, 0.6, 0.7), (3.0, 0.45, 0.6), (4.0, 0.2, 0.5))
+    SAW = tuple((float(k), (1.0 / k) * np.exp(-(k - 1) / 2.5), 0.9) for k in range(1, 9))
+    CHANT = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.8), (3.0, 0.35, 0.6), (4.0, 0.2, 0.45))
+    TUBULAR = ((1.0, 1.0, 1.0), (2.02, 0.25, 0.6), (2.74, 0.12, 0.35))
+    ZBASS = ((1.0, 1.0, 1.0), (2.0, 0.4, 0.8), (3.0, 0.15, 0.6))
+
+    def gains(pan):
+        ang = (pan + 1) * np.pi / 4
+        return np.cos(ang) * 1.41421356, np.sin(ang) * 1.41421356
+
+    def addp(midi, start, dur, vol, tau, partials, pan=0.0, attack=0.004, rel=0.06):
+        gl, gr = gains(pan)
+        if gl > 0.02:
+            _x_add(mix, _mf(midi), start, dur, vol * gl, tau, partials, attack=attack, rel=rel, chan=0, sr=sr)
+        if gr > 0.02:
+            _x_add(mix, _mf(midi), start, dur, vol * gr, tau, partials, attack=attack, rel=rel, chan=1, sr=sr)
+
+    def noise_hit(start, vol, dur=0.08, bright=True, pan=0.0):
+        n = int(dur * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        raw = rng.standard_normal(n)
+        if bright:
+            raw = np.diff(np.concatenate(([0.0], raw)))
+        else:
+            raw = np.convolve(raw, np.ones(3) / 3, mode='same')
+        raw *= np.exp(-np.arange(n) / (sr * 0.025)) * np.linspace(1.0, 0.0, n)
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += raw * vol * gl
+        mix[i0:i0 + n, 1] += raw * vol * gr
+
+    def kickdark(start, vol):
+        n = int(0.18 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 45 + 75 * np.exp(-t * 30)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.08) * vol
+        mix[i0:i0 + n, 0] += sig
+        mix[i0:i0 + n, 1] += sig
+
+    def timbal(start, vol, pan, base):
+        n = int(0.20 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = base * 0.45 + base * 0.55 * np.exp(-t * 28)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.09) * vol
+        click = rng.standard_normal(n) * np.exp(-t / 0.005) * vol * 0.25
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += (sig + click) * gl
+        mix[i0:i0 + n, 1] += (sig + click) * gr
+
+    def guiro(start, vol, pan):
+        gl, gr = gains(pan)
+        for gi in range(5):
+            off = gi * 0.038
+            n = int(0.035 * sr)
+            i0 = int((start + off) * sr)
+            if i0 >= len(mix):
+                continue
+            n = min(n, len(mix) - i0)
+            t = np.arange(n) / sr
+            sig = np.sin(2 * np.pi * (3400 - gi * 260) * t) * np.exp(-t / 0.008) * vol * (1.0 - gi * 0.16)
+            sig += np.diff(np.concatenate(([0.0], rng.standard_normal(n)))) * np.exp(-t / 0.006) * vol * 0.5
+            mix[i0:i0 + n, 0] += sig * gl
+            mix[i0:i0 + n, 1] += sig * gr
+
+    def lead_wah(midi, start, dur, vol, pan):
+        n = int(dur * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        f = _mf(midi)
+        sig = np.zeros(n)
+        for k in range(1, 7):
+            wah = 0.7 + 0.3 * np.sin(2 * np.pi * 1.7 * t + (k - 1) * 0.7)
+            sig += (1.0 / k) * wah * np.sin(2 * np.pi * f * k * t) * np.exp(-t / max(dur * 0.9, 0.05))
+        env = np.minimum(1.0, t / 0.01)
+        mix[i0:i0 + n, 0] += sig * env * vol * gains(pan)[0]
+        mix[i0:i0 + n, 1] += sig * env * vol * gains(pan)[1]
+
+    chord_seq = [('Am', 45, (57, 60, 64)), ('Am', 45, (57, 60, 64)), ('Dm', 38, (62, 65, 69)), ('E', 40, (52, 56, 59)),
+                 ('Am', 45, (57, 60, 64)), ('Am', 45, (57, 60, 64)), ('F', 41, (53, 57, 60)), ('E', 40, (52, 56, 59)),
+                 ('Am', 45, (57, 60, 64)), ('Dm', 38, (62, 65, 69)), ('E', 40, (52, 56, 59)), ('Am', 45, (57, 60, 64))]
+    melody = [(69, 2), (72, 2), (76, 2), (81, 2), (80, 2), (76, 2), (72, 3), (71, 1),
+              (74, 2), (77, 2), (81, 2), (79, 2), (80, 2), (83, 2), (76, 2), (80, 2),
+              (81, 2), (76, 2), (72, 2), (76, 2), (83, 2), (81, 2), (80, 2), (76, 2),
+              (77, 2), (81, 2), (84, 2), (81, 2), (83, 2), (80, 2), (76, 4),
+              (69, 2), (76, 2), (81, 2), (84, 2), (86, 2), (84, 2), (81, 2), (77, 2),
+              (80, 2), (83, 2), (88, 2), (83, 2), (81, 4), (76, 2), (69, 2)]
+
+    for bar, (_name, root, voicing) in enumerate(chord_seq):
+        bstart = bar * bar_dur
+        # Órgano de iglesia embrujada + coro fantasma sostenidos
+        for midi in voicing:
+            addp(midi, bstart, bar_dur, 0.055, 2.5, ORGAN, attack=0.30, rel=0.40)
+            if bar >= 4:
+                addp(midi + 12, bstart, bar_dur, 0.040, 2.5, CHANT, pan=-0.25, attack=0.45, rel=0.40)
+                addp(midi + 12, bstart, bar_dur, 0.040, 2.5, CHANT, pan=0.25, attack=0.45, rel=0.40)
+        # Cluster disonante de suspenso al cierre de cada frase de 4 compases
+        if bar in (3, 7, 11):
+            for midi in (voicing[0] + 1, voicing[1] + 1, voicing[2] + 1):
+                addp(midi, bstart + 3 * quarter, quarter * 0.9, 0.045, 0.35, SAW, attack=0.05, rel=0.08)
+        # Dark techno: golpe en los 4 tiempos + subgrave en contratiempos
+        if bar >= 1:
+            for b in range(4):
+                kickdark(bstart + b * quarter, 0.34)
+        for e in (1, 3, 5, 7):
+            _x_add(mix, _mf(root), bstart + e * eighth, eighth * 0.92, 0.22, 0.14, ZBASS, attack=0.006, rel=0.02, sr=sr)
+        # Timbales abismales descendentes
+        for slot, vol in ((2, 0.34), (5, 0.26), (6, 0.30), (11, 0.22)):
+            timbal(bstart + slot * eighth, vol, pan=-0.3 if slot % 2 else 0.3, base=175 - slot * 7)
+        # Güiro metálico con eco espectral a tresillo
+        for slot in (0, 2, 4, 6):
+            pan = -0.4 if slot % 4 == 0 else 0.4
+            guiro(bstart + slot * eighth, 0.16, pan)
+            guiro(bstart + slot * eighth + 3 * eighth, 0.07, -pan)
+        # Guitarra criolla eléctrica: arpegio de semicorcheas con eco infinito
+        if bar >= 2:
+            pat = (0, 1, 2, 1)
+            for s_i in range(16):
+                nz = voicing[pat[s_i % 4]] + 12
+                st = bstart + s_i * sixteenth
+                addp(nz, st, 0.12, 0.080, 0.09, GUITAR, pan=-0.4 if s_i % 2 == 0 else 0.4)
+                addp(nz, st + 3 * eighth, 0.12, 0.028, 0.09, GUITAR, pan=0.4 if s_i % 2 == 0 else -0.4)
+        # Campana fúnebre distante cada 2 compases, con eco
+        if bar % 2 == 0:
+            pan = -0.35 if (bar // 2) % 2 == 0 else 0.35
+            addp(root + 12, bstart, 2.2, 0.16, 1.1, TUBULAR, pan=pan)
+            addp(root + 12, bstart + dotted, 1.6, 0.07, 1.1, TUBULAR, pan=-pan)
+
+    onset = 0
+    for midi, dur_e in melody:
+        bar = onset // 8
+        start = onset * eighth
+        vol = 0.30 if bar < 4 else (0.36 if bar < 8 else 0.42)
+        lead_wah(midi, start, min(max(dur_e * eighth, 0.30), 1.2), vol, pan=-0.15)
+        addp(midi, start, min(max(dur_e * eighth, 0.30), 1.2), vol * 0.45, 0.30, _BELL, pan=0.15)
+        if bar >= 8:
+            addp(midi + 12, start, 0.8, 0.10, 0.22, _BELL, pan=-0.3)
+        onset += dur_e
+
+    peak = np.max(np.abs(mix)) or 1.0
+    mix = mix / peak * 0.89
+    fade = int(sr * 0.012)
+    ramp = np.linspace(0.0, 1.0, fade)
+    mix[:fade] *= ramp[:, None]
+    mix[-fade:] *= (1.0 - ramp)[:, None]
+    return (mix * 32767).astype(np.int16)
+
+
 def draw_sounds():
     # Navidad: «Cyber-Huayno Navideño» (misma melodía, nuevo ritmo/timbre)
     save_mp3(cyber_huayno_arrangement(), 'navidad.mp3', sr=44100)
-    # Halloween: drone bajo + melodia menor lenta con vibrato
-    t = np.arange(SR*24)/SR
-    drone = 0.25*np.sin(2*np.pi*N['A2']*t) + 0.12*np.sin(2*np.pi*N['E2']*t)
-    seq2 = [N['E4'], N['G4'], N['B4'], N['A4'], N['G4'], N['E4'], N['D4'], N['E4']]
-    mel = melody(seq2, 1.1, 0.4, 1.2, gap=0.25)
-    s = (drone + mel[:len(drone)]) if len(mel) >= len(drone) else np.pad(mel, (0, len(drone)-len(mel))) + drone
-    save_mp3(loop24(s, 0.8), 'halloween.mp3')
+    # Halloween: «Chicha-Terror Cibernético» 4/4 a 115 BPM (wah, órgano, campanas)
+    save_mp3(halloween_arrangement(), 'halloween.mp3', sr=44100)
     # Año Nuevo: «Quantum-Festejo» 12/8 a 138 BPM (cajón, quijada, DnB, champán)
     save_mp3(new_year_arrangement(), 'anonuevo.mp3', sr=44100)
     # San Valentin: arpegio suave Cmaj7

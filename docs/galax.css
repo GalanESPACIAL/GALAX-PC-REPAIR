@@ -190,6 +190,54 @@
   filter: blur(.5px);
 }
 
+#festiveLights .garland-web {
+  position: absolute;
+  top: 0;
+  width: 130px;
+  height: 88px;
+  pointer-events: none;
+  opacity: .85;
+}
+
+#festiveLights .garland-web.flip { transform: scaleX(-1); }
+#festiveLights .garland-web svg { width: 100%; height: 100%; overflow: visible; }
+#festiveLights .garland-web line,
+#festiveLights .garland-web path { stroke: rgba(190, 205, 255, .34); fill: none; stroke-width: 1; }
+
+#festiveLights .garland-pumpkin {
+  position: absolute;
+  width: 42px;
+  height: 36px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 10px rgba(255, 122, 26, .65));
+  animation: festiveTwinkle 1.6s ease-in-out infinite alternate;
+}
+
+#festiveLights .garland-pumpkin svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+#festiveLights .garland-bat {
+  position: absolute;
+  top: 2px;
+  width: 34px;
+  opacity: .92;
+}
+
+#festiveLights .garland-bat svg { width: 100%; display: block; overflow: visible; }
+#festiveLights .garland-bat path { fill: #05050c; stroke: rgba(168, 85, 247, .65); stroke-width: 1; }
+
+#festiveLights .garland-spider {
+  position: absolute;
+  top: 0;
+  width: 26px;
+  height: 48px;
+}
+
+#festiveLights .garland-spider svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#festiveLights .garland-spider line,
+#festiveLights .garland-spider path { stroke: #c4b5fd; stroke-width: 1.4; fill: none; }
+#festiveLights .garland-spider ellipse,
+#festiveLights .garland-spider circle { fill: #14101f; stroke: #a855f7; stroke-width: 1; }
+
 @keyframes festiveTwinkle {
   from { opacity: .55; }
   to { opacity: 1; }
