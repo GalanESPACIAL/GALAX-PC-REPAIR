@@ -290,7 +290,7 @@
   }
 
   function startLightPulse(cel) {
-    if (cel !== 'navidad' || lightsRaf || reducedMotion()) return;
+    if (cel !== 'navidad' || lightsRaf) return;
     var step = 0.48, loopLen = 24, activeUntil = 7.2;
     function frame() {
       lightsRaf = requestAnimationFrame(frame);
