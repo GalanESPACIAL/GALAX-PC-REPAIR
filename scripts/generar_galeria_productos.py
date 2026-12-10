@@ -126,6 +126,27 @@ def dims_for(p):
     low = nombre.lower()
     cat = (p.get("categoryName") or p.get("category") or "").lower()
     diag = parse_screen(nombre)
+    # Reglas especificas por producto (medidas referenciales documentadas)
+    if "so-dimm" in low or "m471a1" in low:
+        return 7.0, 3.0, 0.4, None
+    if "trident z5" in low:
+        return 13.3, 4.4, 0.8, None
+    if "rog thor" in low:
+        return 19.0, 8.6, 15.0, None
+    if "x870e hero" in low:
+        return 30.5, 4.5, 24.4, None
+    if "g34wqi" in low:
+        return 81.0, 37.0, 24.0, '34"'
+    if "491cqpx" in low:
+        return 119.0, 57.0, 32.0, '49"'
+    if "geforce rtx 5080 ti" in low:
+        return 35.9, 15.0, 7.6, None
+    if "alfombrilla" in low:
+        return 38.0, 0.3, 25.0, None
+    if "parlante interno" in low:
+        return 2.1, 1.5, 8.0, None
+    if "teclado para laptop" in low:
+        return 33.0, 0.5, 12.4, None
     if "legion go" in low:
         return 29.9, 13.1, 4.1, '8.8"'
     if "rog ally" in low:
@@ -497,9 +518,14 @@ def main():
     targets = db + extra + inyectados
     print(f"DB: {len(db)} | solo-catalogo: {len(extra)} | inyectados DOC: {len(inyectados)} | total: {len(targets)}", flush=True)
 
-    ok = fall = 0
+    ok = fall = skip = 0
     for p in targets:
         code = p["codigo"]
+        mpath = os.path.join(GALERIA, code + "_medidas.jpg")
+        ipath = os.path.join(GALERIA, code + "_info.jpg")
+        if os.path.isfile(mpath) and os.path.isfile(ipath):
+            skip += 1
+            continue
         photo = main_photo(p, code)
         try:
             m = make_medidas(p, photo)
@@ -510,7 +536,7 @@ def main():
         except Exception as e:
             fall += 1
             print(f"FALLO {code}: {str(e)[:160]}", flush=True)
-    print(f"GALERIA OK={ok} FALLO={fall} -> {GALERIA}", flush=True)
+    print(f"GALERIA nuevas OK={ok} FALLO={fall} omitidas(con foto previa)={skip} -> {GALERIA}", flush=True)
 
 
 if __name__ == "__main__":
