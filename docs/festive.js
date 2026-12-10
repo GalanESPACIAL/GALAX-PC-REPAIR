@@ -38,7 +38,7 @@
     ],
     backgroundsActive: { airi: { bgId: null }, home: { bgId: null }, login: { bgId: null }, catalog: { bgId: null }, all: { bgId: null } },
     soundsLibrary: [
-      snd('snd-navidad', 'Navidad: campanitas', 'navidad', 'navidad.mp3'),
+      snd('snd-navidad', 'Navidad: Cyber-Huayno Navideño', 'navidad', 'navidad.mp3'),
       snd('snd-halloween', 'Halloween: ambiente tenebroso', 'halloween', 'halloween.mp3'),
       snd('snd-anonuevo', 'Ano Nuevo: campanadas', 'anonuevo', 'anonuevo.mp3'),
       snd('snd-sanvalentin', 'San Valentin: melodia suave', 'sanvalentin', 'sanvalentin.mp3'),
