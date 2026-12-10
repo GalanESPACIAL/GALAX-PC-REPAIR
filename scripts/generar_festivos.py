@@ -49,16 +49,16 @@ def draw_santa():
     S = SS
     RED = (214, 40, 40, 255); WHITE = (245, 245, 245, 255); DARKRED = (168, 24, 32, 255)
     # cono flexible doblado a la derecha
-    pts = [(150*S, 400*S), (205*S, 215*S), (255*S, 165*S), (330*S, 185*S), (395*S, 265*S),
-           (405*S, 330*S), (355*S, 400*S)]
+    pts = [(145*S, 395*S), (185*S, 295*S), (235*S, 268*S), (315*S, 282*S), (385*S, 335*S),
+           (400*S, 385*S), (355*S, 395*S)]
     d.polygon(pts, fill=RED)
-    d.polygon([(300*S, 230*S), (360*S, 250*S), (405*S, 330*S), (355*S, 400*S), (320*S, 300*S)], fill=DARKRED)
+    d.polygon([(300*S, 300*S), (385*S, 335*S), (400*S, 385*S), (355*S, 395*S), (325*S, 330*S)], fill=DARKRED)
     # brim blanco
-    d.rounded_rectangle([105*S, 385*S, 415*S, 462*S], radius=36*S, fill=WHITE)
-    d.rounded_rectangle([105*S, 385*S, 415*S, 416*S], radius=16*S, fill=(225, 230, 238, 255))
+    d.rounded_rectangle([80*S, 385*S, 440*S, 462*S], radius=36*S, fill=WHITE)
+    d.rounded_rectangle([80*S, 385*S, 440*S, 416*S], radius=16*S, fill=(225, 230, 238, 255))
     # pompon
-    d.ellipse([388*S, 300*S, 462*S, 374*S], fill=WHITE)
-    d.ellipse([398*S, 310*S, 452*S, 364*S], fill=(230, 235, 242, 255))
+    d.ellipse([405*S, 315*S, 480*S, 390*S], fill=WHITE)
+    d.ellipse([415*S, 325*S, 470*S, 380*S], fill=(230, 235, 242, 255))
     save_hat(im, 'santa.png')
 
 
