@@ -609,7 +609,7 @@
     if (lightsOn) startLightPulse(cel); else stopLightPulse();
 
     /* --- Particulas (nieve/corazones/confeti/petalos) --- */
-    var partsOn = master && fxOn.particles === true && fxOn.animations !== false && !reducedMotion();
+    var partsOn = master && fxOn.particles === true && fxOn.animations !== false && (cel !== 'fiestaspatrias' || fxOn.patrioticEffects !== false) && !reducedMotion();
     var snowGate = cel === 'navidad' ? fxOn.snow !== false : true;
     if (partsOn && snowGate && !(cel === 'navidad' && fxOn.snow === false)) {
       if (!fx.raf || fx.type !== (PALETTES[cel] || PALETTES.navidad).type) {
@@ -664,7 +664,7 @@
       // reaplica fondos y luces (la vista puede haber cambiado de ruta) sin tocar el resto
       var fxOn = cfg.effects || {};
       var lightsEl = ensureLightsEl();
-      var lightsOnNow = !!cel && cfg.masterEnabled !== false && fxOn.lights === true && fxOn.decorations !== false;
+      var lightsOnNow = !!cel && cfg.masterEnabled !== false && fxOn.lights === true;
       lightsEl.style.display = lightsOnNow ? 'flex' : 'none';
       if (lightsOnNow && lightsEl.dataset.cel !== cel) buildLights(lightsEl, cel);
       if (lightsOnNow) startLightPulse(cel); else stopLightPulse();
