@@ -128,7 +128,7 @@
     el.style.left = '0px';
     el.style.right = '0px';
     el.style.width = '100%';
-    el.style.top = Math.max(0, sr.bottom - hr.top - 6) + 'px';
+    el.style.top = Math.max(0, sr.bottom - hr.top - 16) + 'px';
     var w = el.clientWidth || hr.width;
     if (el.dataset.cel && Math.abs((parseFloat(el.dataset.garlandW) || 0) - w) > 4) buildLights(el, el.dataset.cel);
   }
@@ -209,7 +209,7 @@
         var pk = document.createElement('div');
         pk.className = 'garland-pumpkin';
         pk.style.left = (pseg * segW + segW / 2) + 'px';
-        pk.style.top = (sagY + 6) + 'px';
+        pk.style.top = (sagY + 2) + 'px';
         pk.innerHTML = '<svg viewBox="0 0 44 38" aria-hidden="true"><rect x="20" y="0" width="4" height="7" rx="2" fill="#2e7d32" transform="rotate(12 22 4)"/><ellipse cx="22" cy="21" rx="20" ry="15" fill="#ff7a1a" stroke="#8a3a00" stroke-width="1.5"/><path d="M12 8 Q10 21 12 34 M32 8 Q34 21 32 34 M22 6 L22 36" fill="none" stroke="rgba(122,46,0,.4)" stroke-width="1.4"/><polygon points="10,17 16,17 13,22" fill="#2b1200"/><polygon points="28,17 34,17 31,22" fill="#2b1200"/><path d="M11 25 L15 29 L19 25 L22 29 L25 25 L29 29 L33 25" fill="none" stroke="#2b1200" stroke-width="2" stroke-linejoin="round"/></svg>';
         el.appendChild(pk);
       }
