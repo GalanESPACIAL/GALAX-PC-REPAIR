@@ -75,9 +75,10 @@ Deno.serve(async (req) => {
   }
 
   // 2) Eliminación real de la cuenta Auth (solo aquí, con service_role).
-  // El RPC ya borró profiles/favoritos/carrito/presencia; deleteUser cierra la cuenta.
+  // El RPC ya borró profiles/favoritos/carrito/presencia y también la fila
+  // en auth.users; por eso "User not found" aquí cuenta como éxito.
   const { error: delErr } = await admin.auth.admin.deleteUser(targetId);
-  if (delErr) {
+  if (delErr && !/not found/i.test(delErr.message || "")) {
     return json({ error: "delete_failed", detail: delErr.message, purged }, 502);
   }
 

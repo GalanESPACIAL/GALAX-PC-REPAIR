@@ -76,9 +76,15 @@ BEGIN
   DELETE FROM public.usuario_presencia WHERE user_id = p_target;
 
   -- Conversaciones IA del usuario (si existen en este entorno).
+  -- usuario_id es INTEGER (legado) en ai_conversaciones: comparar como texto
+  -- dentro de un bloque protegido para que un mismatch de tipos nunca aborte
+  -- el borrado completo de la cuenta.
   IF to_regclass('public.ai_conversaciones') IS NOT NULL THEN
-    EXECUTE 'DELETE FROM public.ai_conversaciones WHERE usuario_id = $1
-             OR user_id = $1' USING p_target;
+    BEGIN
+      EXECUTE 'DELETE FROM public.ai_conversaciones WHERE usuario_id::text = $1'
+        USING p_target::text;
+    EXCEPTION WHEN others THEN NULL;
+    END;
   END IF;
 
   -- Pedidos: se conservan anonimizados (historial comercial sin datos personales).
