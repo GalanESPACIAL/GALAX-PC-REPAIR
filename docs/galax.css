@@ -103,6 +103,12 @@
   height: 100%;
   display: block;
   outline: none;
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+
+#airiPanel .airi-canvas.is-ready {
+  opacity: 1;
 }
 
 #airiPanel .airi-fallback {

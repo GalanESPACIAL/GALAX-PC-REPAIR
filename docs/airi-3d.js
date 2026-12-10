@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261208t';
+const MODEL_PATH = './Cuerpo_SANARA IA/airi_cuerpo_final.glb?v=20261210a';
 const GREET_MS = 2500;
 
 /**
@@ -274,6 +274,12 @@ export function createAiriAvatar({ stage, fallback, isPanelOpen } = {}) {
 
       resize();
       if (fallback) fallback.hidden = true;
+      // Primer frame listo: recien ahora el canvas se hace visible
+      // (fundido discreto, sin imagen estatica previa ni parpadeo).
+      if (renderer && scene && camera) renderer.render(scene, camera);
+      requestAnimationFrame(() => {
+        if (renderer) renderer.domElement.classList.add('is-ready');
+      });
       ready = true;
       window.__AIRI_READY = true;
       window.__AIRI_INFO = {

@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="../assets/css/galax.css">
 <link rel="stylesheet" href="galax_store.css?v=20261208p">
-<link rel="stylesheet" href="galax.css?v=20261208p">
+<link rel="stylesheet" href="galax.css?v=20261210a">
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.js"}}
 </script>
@@ -254,7 +254,6 @@
       </g>
     </svg>
     <div class="stage-canvas" id="stageCanvas"></div>
-    <img class="airi-fallback" id="airiFallback" src="../assets/img/optimized/airi.jpg?v=20261208m" alt="" loading="lazy" width="830" height="540">
     <div class="airi-stage-vignette"></div>
   </div>
   <div class="airi-side">
@@ -306,7 +305,7 @@
   window.__galaxLoadAiri = function () {
     if (window.GALAX_AIRI) return Promise.resolve(window.GALAX_AIRI);
     if (!loading) {
-      loading = import('./airi.js?v=20261208t').then(function () {
+      loading = import('./airi.js?v=20261210a').then(function () {
         return window.GALAX_AIRI || null;
       }).catch(function () { return null; });
     }
@@ -340,6 +339,13 @@
     }, { rootMargin: '400px' });
     obs.observe(band);
   });
+  // Precarga en segundo plano: el modelo 3D queda listo antes de que
+  // el usuario abra el chat (sin mostrar ninguna imagen sustituta).
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(function () { window.__galaxLoadAiri(); }, { timeout: 3000 });
+  } else {
+    setTimeout(function () { window.__galaxLoadAiri(); }, 1800);
+  }
 })();
 </script>
 <script src="block-inspect.js"></script>
