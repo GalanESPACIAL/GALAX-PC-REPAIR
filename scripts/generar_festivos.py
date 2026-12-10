@@ -1222,6 +1222,172 @@ def valentin_arrangement():
     return (mix * 32767).astype(np.int16)
 
 
+def pascua_arrangement():
+    """«Marinera-Primavera Cuántica»: marinera norteña 6/8 a 126 BPM
+    (16 compases = 22.857s de bucle) con Future Bass cristalino: banda de
+    metales con eco espacial, cajón peruano subgrave, tarola digitalizada
+    con repiques, guitarra criolla de punteos, arpa andina luminosa,
+    campanas tubulares, pads celestiales y coros angelicales de IA.
+    Progresión mayor/Lidia radiante (G–A–Em–D). Estéreo, normalización lineal."""
+    sr = 44100
+    quarter = 60.0 / 126.0
+    eighth = quarter / 2
+    sixteenth = quarter / 4
+    bar_dur = 6 * eighth
+    bars = 16
+    mix = np.zeros((int(sr * bars * bar_dur), 2))
+    rng = np.random.default_rng(53)
+    GUITAR = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.7), (3.0, 0.25, 0.5), (4.0, 0.12, 0.35))
+    BRASS = ((1.0, 1.0, 1.0), (2.0, 0.45, 0.8), (3.0, 0.25, 0.65), (4.0, 0.14, 0.5), (5.0, 0.08, 0.4))
+    SAWARM = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.7), (3.0, 0.3, 0.55), (4.0, 0.15, 0.4))
+    CHANT = ((1.0, 1.0, 1.0), (2.0, 0.5, 0.8), (3.0, 0.35, 0.6), (4.0, 0.2, 0.45))
+    TUBULAR = ((1.0, 1.0, 1.0), (2.02, 0.25, 0.6), (2.74, 0.12, 0.35))
+    ZBASS = ((1.0, 1.0, 1.0), (2.0, 0.4, 0.8), (3.0, 0.15, 0.6))
+
+    def gains(pan):
+        ang = (pan + 1) * np.pi / 4
+        return np.cos(ang) * 1.41421356, np.sin(ang) * 1.41421356
+
+    def addp(midi, start, dur, vol, tau, partials, pan=0.0, attack=0.004, rel=0.06):
+        gl, gr = gains(pan)
+        if gl > 0.02:
+            _x_add(mix, _mf(midi), start, dur, vol * gl, tau, partials, attack=attack, rel=rel, chan=0, sr=sr)
+        if gr > 0.02:
+            _x_add(mix, _mf(midi), start, dur, vol * gr, tau, partials, attack=attack, rel=rel, chan=1, sr=sr)
+
+    def noise_hit(start, vol, dur=0.08, bright=True, pan=0.0):
+        n = int(dur * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        raw = rng.standard_normal(n)
+        if bright:
+            raw = np.diff(np.concatenate(([0.0], raw)))
+        else:
+            raw = np.convolve(raw, np.ones(3) / 3, mode='same')
+        raw *= np.exp(-np.arange(n) / (sr * 0.025)) * np.linspace(1.0, 0.0, n)
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += raw * vol * gl
+        mix[i0:i0 + n, 1] += raw * vol * gr
+
+    def cajon(start, vol, pan=0.0):
+        n = int(0.16 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 65 + 115 * np.exp(-t * 26)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.055) * vol
+        click = rng.standard_normal(n) * np.exp(-t / 0.004) * vol * 0.35
+        gl, gr = gains(pan)
+        mix[i0:i0 + n, 0] += (sig + click) * gl
+        mix[i0:i0 + n, 1] += (sig + click) * gr
+
+    def soft_kick(start, vol):
+        n = int(0.16 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 48 + 60 * np.exp(-t * 28)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.075) * vol
+        mix[i0:i0 + n, 0] += sig
+        mix[i0:i0 + n, 1] += sig
+
+    def bass_drop_lum(start, vol=0.5):
+        n = int(0.55 * sr)
+        i0 = int(start * sr)
+        if i0 >= len(mix):
+            return
+        n = min(n, len(mix) - i0)
+        t = np.arange(n) / sr
+        freq = 36 + 124 * np.exp(-t * 7)
+        sig = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t / 0.20) * vol
+        mix[i0:i0 + n, 0] += sig
+        mix[i0:i0 + n, 1] += sig
+
+    pat4 = [('G', 43, (55, 59, 62)), ('A', 45, (57, 61, 64)), ('Em', 40, (52, 55, 59)), ('D', 38, (50, 54, 57))]
+    chords = pat4 * 4
+    melody = [(67, 2), (71, 2), (74, 2), (76, 2), (81, 2), (85, 2), (83, 2), (79, 2), (76, 2),
+              (74, 2), (78, 2), (81, 2), (79, 2), (74, 2), (71, 2), (73, 2), (76, 2), (81, 2),
+              (79, 2), (83, 2), (88, 2), (86, 2), (81, 2), (78, 2), (67, 2), (71, 2), (74, 2),
+              (76, 2), (81, 2), (85, 2), (83, 2), (79, 2), (76, 2), (74, 2), (78, 2), (81, 2),
+              (79, 2), (83, 2), (86, 2), (85, 2), (81, 2), (76, 2), (79, 2), (76, 2), (71, 2),
+              (74, 2), (71, 2), (67, 2)]
+
+    for bar, (_name, root, voicing) in enumerate(chords):
+        bstart = bar * bar_dur
+        # Cajón de marinera (grupos de 3 corcheas) + golpe Future Bass
+        for slot, vol in ((0, 0.48), (2, 0.28), (3, 0.44), (5, 0.34)):
+            cajon(bstart + slot * eighth, vol, pan=-0.15 if slot % 2 else 0.15)
+        if bar >= 1:
+            soft_kick(bstart, 0.32)
+            soft_kick(bstart + 3 * eighth, 0.32)
+        # Tarola digitalizada: contratiempos + repique al cierre del compás
+        noise_hit(bstart + 2 * eighth, 0.13, 0.07, True, -0.3)
+        noise_hit(bstart + 5 * eighth, 0.13, 0.07, True, 0.3)
+        for ri, roff in enumerate((0.0, 0.05, 0.09, 0.12)):
+            noise_hit(bstart + 5 * eighth + roff + eighth * 0.5, 0.05 + 0.03 * ri, 0.04, True, -0.2 + 0.13 * ri)
+        if bar >= 2:
+            noise_hit(bstart + 2 * eighth, 0.10, 0.09, False, 0.0)
+            noise_hit(bstart + 5 * eighth, 0.10, 0.09, False, 0.0)
+        # Bajo synthwave en corcheas con patrón de galope 6/8
+        for e, off in enumerate((0, 0, 7, 0, 12, 7)):
+            _x_add(mix, _mf(root + off), bstart + e * eighth, eighth * 0.92, 0.26, 0.12, ZBASS, attack=0.006, rel=0.02, sr=sr)
+        # Guitarra criolla: punteos cristalinos de semicorcheas con eco a tresillo
+        pat = (0, 1, 2, 1)
+        for s_i in range(12):
+            nz = voicing[pat[s_i % 4]] + 12
+            st = bstart + s_i * sixteenth
+            addp(nz, st, 0.12, 0.080, 0.09, GUITAR, pan=-0.4 if s_i % 2 == 0 else 0.4)
+            addp(nz, st + 3 * eighth, 0.12, 0.028, 0.09, GUITAR, pan=0.4 if s_i % 2 == 0 else -0.4)
+        # Pads celestiales + coro angelical
+        for midi in voicing:
+            addp(midi, bstart, bar_dur, 0.045, 2.5, SAWARM, attack=0.40, rel=0.35)
+            if bar >= 2:
+                addp(midi + 12, bstart, bar_dur, 0.040, 2.5, CHANT, pan=-0.25, attack=0.5, rel=0.35)
+                addp(midi + 12, bstart, bar_dur, 0.040, 2.5, CHANT, pan=0.25, attack=0.5, rel=0.35)
+        # Arpa andina luminosa: glissando al abrir cada 4 compases
+        if bar % 4 == 0:
+            for gi in range(8):
+                addp(voicing[gi % 3] + 24, bstart + gi * sixteenth, 0.35, 0.065, 0.30, _BELL, pan=-0.4 + 0.11 * gi)
+        # Campana tubular de Pascua cada 2 compases, con eco
+        if bar % 2 == 0:
+            pan = -0.3 if (bar // 2) % 2 == 0 else 0.3
+            addp(root + 12, bstart, 2.0, 0.15, 1.0, TUBULAR, pan=pan)
+            addp(root + 12, bstart + 3 * eighth, 1.4, 0.06, 1.0, TUBULAR, pan=-pan)
+        # Bass drop luminoso cada 4 compases
+        if bar in (3, 7, 11, 15):
+            bass_drop_lum(bstart, 0.50)
+        # Destellos cristalinos de Future Bass en la segunda mitad
+        if bar >= 8:
+            for s_i in range(12):
+                if s_i % 6 == 3:
+                    addp(90 + (s_i % 4), bstart + s_i * sixteenth, 0.25, 0.030, 0.20, _BELL, pan=-0.4 if s_i % 2 else 0.4)
+
+    onset = 0
+    for midi, dur_e in melody:
+        bar = onset // 6
+        vol = 0.30 if bar < 4 else (0.36 if bar < 8 else 0.42)
+        st = onset * eighth
+        addp(midi, st, min(max(dur_e * eighth, 0.30), 1.1), vol, 0.32, BRASS, pan=-0.12, attack=0.02, rel=0.08)
+        addp(midi, st + 3 * eighth, min(max(dur_e * eighth, 0.30), 1.1), vol * 0.30, 0.32, BRASS, pan=0.35, attack=0.02, rel=0.08)
+        if bar >= 8:
+            addp(midi + 12, st, 0.7, 0.08, 0.22, _BELL, pan=0.25)
+        onset += dur_e
+
+    peak = np.max(np.abs(mix)) or 1.0
+    mix = mix / peak * 0.89
+    fade = int(sr * 0.012)
+    ramp = np.linspace(0.0, 1.0, fade)
+    mix[:fade] *= ramp[:, None]
+    mix[-fade:] *= (1.0 - ramp)[:, None]
+    return (mix * 32767).astype(np.int16)
+
+
 def draw_sounds():
     # Navidad: «Cyber-Huayno Navideño» (misma melodía, nuevo ritmo/timbre)
     save_mp3(cyber_huayno_arrangement(), 'navidad.mp3', sr=44100)
@@ -1231,10 +1397,8 @@ def draw_sounds():
     save_mp3(new_year_arrangement(), 'anonuevo.mp3', sr=44100)
     # San Valentín: «Vals-Neón Cuántico» en 3/4 a 96 BPM
     save_mp3(valentin_arrangement(), 'sanvalentin.mp3', sr=44100)
-    # Pascua: melodia mayor alegre
-    seq5 = [N['C5'], N['D5'], N['E5'], N['G5'], N['E5'], N['C5'], N['D5'], N['E5'], N['C5'], None, N['G4'], N['C5']]
-    s = melody(seq5, 0.45, 0.5, 2.0)
-    save_mp3(loop24(s), 'pascua.mp3')
+    # Pascua: «Marinera-Primavera Cuántica» 6/8 a 126 BPM (metales, cajón, arpa)
+    save_mp3(pascua_arrangement(), 'pascua.mp3', sr=44100)
     # Fiestas Patrias: ritmo festivo pentatonico + tamborcito
     seq6 = [N['A4'], N['C5'], N['D5'], N['E5'], N['D5'], N['C5'], N['A4'], N['G4'],
             N['A4'], N['C5'], N['E5'], N['A5'], N['G5'], N['E5'], N['D5'], N['C5']]

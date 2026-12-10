@@ -252,6 +252,40 @@
 #festiveLights .garland-heart path { fill: rgba(255, 92, 138, .16); stroke: #ff5c8a; stroke-width: 2; stroke-linejoin: round; }
 #festiveLights .garland-heart .heart-arrow { fill: none; stroke: #ffd166; stroke-width: 2; stroke-linecap: round; }
 
+#festiveLights .garland-egg {
+  position: absolute;
+  width: 26px;
+  height: 34px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 8px rgba(255, 209, 102, .55));
+  animation: festiveTwinkle 1.6s ease-in-out infinite alternate;
+}
+
+#festiveLights .garland-egg svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+#festiveLights .garland-bunny {
+  position: absolute;
+  top: 0;
+  width: 30px;
+  height: 38px;
+  transform: translateX(-50%);
+  opacity: .95;
+}
+
+#festiveLights .garland-bunny svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#festiveLights .garland-bunny ellipse,
+#festiveLights .garland-bunny circle { fill: rgba(125, 211, 252, .12); stroke: #7dd3fc; stroke-width: 1.6; }
+
+#festiveLights .garland-leaf {
+  position: absolute;
+  top: 2px;
+  width: 16px;
+  opacity: .85;
+}
+
+#festiveLights .garland-leaf svg { width: 100%; display: block; overflow: visible; }
+#festiveLights .garland-leaf path { fill: #4ade80; stroke: rgba(187, 247, 208, .7); stroke-width: .8; }
+
 @keyframes festiveTwinkle {
   from { opacity: .55; }
   to { opacity: 1; }
