@@ -164,36 +164,8 @@ body.festive-bg-on {
   background-attachment: fixed;
 }
 
-#festiveSoundBtn[hidden],
-#festiveSoundFab[hidden] {
+#festiveSoundBtn[hidden] {
   display: none;
-}
-
-#festiveSoundFab {
-  position: fixed;
-  left: 18px;
-  bottom: 150px;
-  z-index: 79;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(34, 211, 238, .55);
-  background: rgba(8, 18, 38, .92);
-  color: #dffaff;
-  box-shadow: 0 0 0 1px rgba(20, 126, 212, .08), 0 0 24px rgba(20, 126, 212, .28);
-  font-weight: 800;
-  font-size: .76rem;
-  cursor: pointer;
-}
-
-#festiveSoundFab:hover,
-#festiveSoundFab.is-active {
-  color: #fff;
-  border-color: rgba(34, 211, 238, .9);
-  background: rgba(34, 211, 238, .16);
 }
 
 #airiPanel .airi-fallback {

@@ -217,6 +217,7 @@
   }
 
   var audioEl = null;
+  var autoplaySrc = '';
   function ensureAudio() {
     if (!audioEl) {
       audioEl = document.createElement('audio');
@@ -229,7 +230,7 @@
   }
 
   function soundButtons() {
-    return ['festiveSoundBtn', 'festiveSoundFab'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    return ['festiveSoundBtn'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
   }
 
   function wireSoundButton() {
@@ -242,8 +243,10 @@
         var a = ensureAudio();
         if (!a.src) return;
         if (a.paused) {
+          a.dataset.gxAutoplayWanted = '1';
           a.play().catch(function () { /* sin gesto valido: se mantiene en pausa */ });
         } else {
+          a.dataset.gxAutoplayWanted = '0';
           a.pause();
         }
         syncSoundIcon();
@@ -255,6 +258,23 @@
       a0.addEventListener('play', syncSoundIcon);
       a0.addEventListener('pause', syncSoundIcon);
     }
+  }
+
+  /* Si el navegador bloquea el autoplay con sonido (primera visita, sin
+     gesto), el sonido arranca con el primer toque/clic en la pagina. */
+  function armAutoplayResume(a) {
+    if (!a || a.dataset.gxResumeArmed) return;
+    a.dataset.gxResumeArmed = '1';
+    function resume(e) {
+      if (e.target && e.target.closest && e.target.closest('#festiveSoundBtn')) return;
+      document.removeEventListener('pointerdown', resume, true);
+      document.removeEventListener('keydown', resume, true);
+      delete a.dataset.gxResumeArmed;
+      if (!a.paused || a.dataset.gxAutoplayWanted !== '1') return;
+      a.play().catch(function () {});
+    }
+    document.addEventListener('pointerdown', resume, true);
+    document.addEventListener('keydown', resume, true);
   }
 
   function syncSoundIcon() {
@@ -343,7 +363,7 @@
       stopParticles();
     }
 
-    /* --- Sonido (solo tras gesto del usuario, con boton) --- */
+    /* --- Sonido festivo: automatico al ingresar (desde la APK se activa/desactiva) --- */
     wireSoundButton();
     var sndOn = master && fxOn.sounds !== false;
     var sa = sndOn ? ((c.soundsActive || {})[cel] || {}) : {};
@@ -357,9 +377,18 @@
       var a = ensureAudio();
       a.volume = Math.min(1, Math.max(0, Number(c.soundVolume) || 0));
       if (a.getAttribute('src') !== sndItem.url) { a.src = sndItem.url; a.pause(); }
+      a.dataset.gxAutoplayWanted = '1';
       syncSoundIcon();
-    } else if (audioEl && !audioEl.paused) {
-      audioEl.pause(); syncSoundIcon();
+      if (autoplaySrc !== a.src) {
+        autoplaySrc = a.src;
+        var pr = a.play();
+        if (pr && pr.catch) pr.catch(function () { armAutoplayResume(a); });
+      }
+    } else if (audioEl) {
+      autoplaySrc = '';
+      delete audioEl.dataset.gxAutoplayWanted;
+      if (!audioEl.paused) audioEl.pause();
+      syncSoundIcon();
     }
     return cel;
   }
