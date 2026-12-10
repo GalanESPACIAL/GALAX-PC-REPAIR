@@ -112,6 +112,16 @@
 }
 
 /* Modo festivo: gorrito sobre Airi, luces, particulas y fondos por seccion */
+/* Mascota festiva Galaxito */
+#galaxitoWidget { position: fixed; right: 18px; bottom: 18px; z-index: 78; width: 132px; cursor: grab; user-select: none; -webkit-user-select: none; }
+#galaxitoWidget[hidden] { display: none; }
+#galaxitoWidget:active { cursor: grabbing; }
+#galaxitoImg { width: 100%; height: auto; display: block; pointer-events: none; filter: drop-shadow(0 10px 22px rgba(0,0,0,.45)); animation: galaxitoBob 2.6s ease-in-out infinite alternate; }
+@keyframes galaxitoBob { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+#galaxitoBubble { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #fff; color: #0b1e3a; font-weight: 700; font-size: .82rem; line-height: 1.25; padding: 8px 12px; border-radius: 14px; white-space: nowrap; box-shadow: 0 10px 26px rgba(0,0,0,.35); pointer-events: none; }
+#galaxitoBubble::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #fff; }
+#galaxitoBubble[hidden] { display: none; }
+
 #festiveFxCanvas {
   position: fixed;
   inset: 0;

@@ -14,7 +14,8 @@
   function snd(id, name, celebration, file) { return { id: id, name: name, celebration: celebration, url: GH + 'sounds/' + file }; }
 
   var DEFAULTS = {
-    version: 1, masterEnabled: true, manualCelebration: 'none', autoSchedule: true, soundVolume: 0.5,
+    version: 1, masterEnabled: true, mostrarMascotaFestiva: true, mascotEnabled: true, mascotCelebration: 'auto', mascotLibrary: [],
+    manualCelebration: 'none', autoSchedule: true, soundVolume: 0.5,
     schedule: [
       { id: 's-navidad', celebration: 'navidad', enabled: true, startMMDD: '12-05', endMMDD: '12-26' },
       { id: 's-anonuevo', celebration: 'anonuevo', enabled: true, startMMDD: '12-27', endMMDD: '01-02' },

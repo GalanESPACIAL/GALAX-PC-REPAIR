@@ -376,8 +376,137 @@ def draw_sounds():
     save_mp3(loop24(s), 'cumpleanos.mp3')
 
 
+# ---------------- Mascota Galaxito (lobito cyber animado) ----------------
+def _draw_hat(d, hat, bob):
+    S = 1
+    def Y(y): return y + bob
+    if hat == 'santa':
+        d.polygon([(180,135+bob), (225,60+bob), (300,75+bob), (345,125+bob), (315,150+bob), (280,140+bob)], fill=(214, 40, 40, 255))
+        d.polygon([(280,140+bob), (345,125+bob), (315,150+bob)], fill=(168, 24, 32, 255))
+        d.rounded_rectangle([166, 128+bob, 350, 162+bob], radius=17, fill=(245, 245, 245, 255))
+        d.ellipse([322, 98+bob, 372, 148+bob], fill=(245, 245, 245, 255))
+    elif hat == 'bruja':
+        d.ellipse([150, 132+bob, 362, 172+bob], fill=(24, 52, 168, 255))
+        d.polygon([(215,140+bob), (245,40+bob), (300,55+bob), (330,140+bob)], fill=(36, 86, 224, 255))
+        d.polygon([(300,55+bob), (345,80+bob), (320,110+bob)], fill=(24, 52, 168, 255))
+        d.rectangle([232, 116+bob, 318, 140+bob], fill=(245, 197, 66, 255))
+    elif hat == 'conejo':
+        for cx, tilt in ((205, -0.14), (307, 0.14)):
+            pts = []
+            for i in range(25):
+                t = 2*math.pi*i/24
+                x = math.cos(t)*27; y = math.sin(t)*105
+                xr = x*math.cos(tilt)-y*math.sin(tilt); yr = x*math.sin(tilt)+y*math.cos(tilt)
+                pts.append((cx+xr, 150+yr+bob))
+            d.polygon(pts, fill=(248, 248, 250, 255))
+            pts2 = []
+            for i in range(25):
+                t = 2*math.pi*i/24
+                x = math.cos(t)*13; y = math.sin(t)*78
+                xr = x*math.cos(tilt)-y*math.sin(tilt); yr = x*math.sin(tilt)+y*math.cos(tilt)
+                pts2.append((cx+xr, 158+yr+bob))
+            d.polygon(pts2, fill=(249, 168, 200, 255))
+    elif hat in ('fiesta', 'cumple'):
+        cols = [(214,40,40,255), (245,197,66,255), (52,211,153,255), (34,211,238,255)] if hat == 'fiesta' else [(34,211,238,255), (244,114,182,255), (245,197,66,255), (52,211,153,255)]
+        d.polygon([(196,150+bob), (256,42+bob), (316,150+bob)], fill=cols[0])
+        for i in range(3):
+            f0 = 0.30 + i*0.22; f1 = f0 + 0.13
+            x0 = 256-(60*(1-f0)); x1 = 256+(60*(1-f0)); x2 = 256+(60*(1-f1)); x3 = 256-(60*(1-f1))
+            y0 = 150-108*f0; y1 = 150-108*f1
+            d.polygon([(x0,y0+bob), (x1,y0+bob), (x2,y1+bob), (x3,y1+bob)], fill=cols[(i+1) % 4])
+        d.ellipse([232, 18+bob, 280, 66+bob], fill=(245, 197, 66, 255))
+        d.rounded_rectangle([186, 142+bob, 326, 168+bob], radius=12, fill=(245, 245, 245, 255))
+    elif hat == 'corazones':
+        d.arc([150, 90+bob, 362, 220+bob], start=180, end=360, fill=(245, 197, 66, 255), width=7)
+        for (x, y, s, c) in [(200, 105, 62, (232,72,110,255)), (256, 82, 80, (214,40,80,255)), (312, 108, 56, (244,114,182,255))]:
+            d.polygon(heart_pts(x, y+bob, s), fill=c)
+    elif hat == 'peru':
+        cx, cy = 256, 118+bob
+        for k in range(12):
+            a = 2*math.pi*k/12
+            d.line([(cx+math.cos(a)*30, cy+math.sin(a)*30), (cx+math.cos(a)*44, cy+math.sin(a)*44)], fill=(214,40,40,255), width=7)
+        for r, c in [(36, (214,40,40,255)), (26, (245,245,245,255)), (16, (214,40,40,255)), (8, (245,197,66,255))]:
+            d.ellipse([cx-r, cy-r, cx+r, cy+r], fill=c)
+    elif hat == 'flores':
+        cols = [(244,114,182,255), (250,204,92,255), (248,248,250,255), (192,132,252,255), (251,146,60,255)]
+        for i in range(6):
+            a = math.radians(195 + i*30)
+            cx = 256+math.cos(a)*118; cy = 175+math.sin(a)*62+bob
+            for kk in range(5):
+                pa = a + kk*2*math.pi/5
+                px = cx+math.cos(pa)*26; py = cy+math.sin(pa)*26
+                d.ellipse([px-20, py-20, px+20, py+20], fill=cols[i % len(cols)])
+            d.ellipse([cx-10, cy-10, cx+10, cy+10], fill=(253, 224, 71, 255))
+
+
+def _wolf_frame(hat, t01, blink):
+    im = Image.new('RGBA', (512, 512), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    bob = int(round(5*math.sin(2*math.pi*t01)))
+    wag = math.sin(2*math.pi*t01*2)
+    # cola (detras, derecha) con meneo
+    ca, sa = math.cos(wag*0.18), math.sin(wag*0.18)
+    tp = []
+    for (x, y) in [(330,430), (400,400), (430,330), (405,320), (355,385), (330,415)]:
+        tp.append((335+(x-335)*ca-(y-425)*sa, 425+(x-335)*sa+(y-425)*ca+bob))
+    d.polygon(tp, fill=(110, 130, 165, 255))
+    d.polygon([(360,390+bob), (430,330+bob), (405,320+bob), (355,385+bob)], fill=(150, 175, 210, 255))
+    # cuerpo sentado
+    d.ellipse([140, 330+bob, 372, 505+bob], fill=(125, 148, 190, 255))
+    d.ellipse([195, 365+bob, 317, 495+bob], fill=(219, 228, 242, 255))
+    d.rounded_rectangle([205, 430+bob, 235, 495+bob], radius=14, fill=(110, 130, 165, 255))
+    d.rounded_rectangle([277, 430+bob, 307, 495+bob], radius=14, fill=(110, 130, 165, 255))
+    d.ellipse([190, 478+bob, 250, 505+bob], fill=(90, 110, 150, 255))
+    d.ellipse([262, 478+bob, 322, 505+bob], fill=(90, 110, 150, 255))
+    d.ellipse([128, 452+bob, 205, 500+bob], fill=(110, 130, 165, 255))
+    d.ellipse([307, 452+bob, 384, 500+bob], fill=(110, 130, 165, 255))
+    # cabeza
+    hx, hy = 256, 235+bob
+    if hat != 'conejo':
+        d.polygon([(175,175+bob), (195,85+bob), (240,160+bob)], fill=(110, 130, 165, 255))
+        d.polygon([(337,175+bob), (317,85+bob), (272,160+bob)], fill=(110, 130, 165, 255))
+        d.polygon([(190,160+bob), (200,105+bob), (225,150+bob)], fill=(249, 168, 200, 255))
+        d.polygon([(322,160+bob), (312,105+bob), (287,150+bob)], fill=(249, 168, 200, 255))
+    d.ellipse([hx-108, hy-98, hx+108, hy+98], fill=(125, 148, 190, 255))
+    d.ellipse([hx-95, hy+10, hx-30, hy+80], fill=(150, 175, 210, 255))
+    d.ellipse([hx+30, hy+10, hx+95, hy+80], fill=(150, 175, 210, 255))
+    d.ellipse([hx-52, hy+28, hx+52, hy+92], fill=(232, 238, 247, 255))
+    d.ellipse([hx-17, hy+30, hx+17, hy+52], fill=(34, 44, 66, 255))
+    d.arc([hx-26, hy+48, hx+26, hy+84], start=15, end=165, fill=(34, 44, 66, 255), width=5)
+    for ex in (hx-42, hx+42):
+        if blink:
+            d.line([(ex-13, hy-8+bob), (ex+13, hy-8+bob)], fill=(30, 50, 80, 255), width=6)
+        else:
+            d.ellipse([ex-14, hy-22+bob, ex+14, hy+12+bob], fill=(34, 211, 238, 255))
+            d.ellipse([ex-5, hy-14+bob, ex+4, hy-5+bob], fill=(255, 255, 255, 255))
+    d.line([(hx-88, hy+38+bob), (hx-68, hy+38+bob)], fill=(34, 211, 238, 255), width=5)
+    d.line([(hx+68, hy+38+bob), (hx+88, hy+38+bob)], fill=(34, 211, 238, 255), width=5)
+    d.arc([hx-62, hy+78+bob, hx+62, hy+130+bob], start=15, end=165, fill=(30, 41, 59, 255), width=12)
+    d.ellipse([hx-11, hy+92+bob, hx+11, hy+114+bob], fill=(34, 211, 238, 255))
+    _draw_hat(d, hat, bob)
+    return im
+
+
+def draw_mascots():
+    out_dir = ROOT / 'assets' / 'festive' / 'mascot'
+    out_dir.mkdir(parents=True, exist_ok=True)
+    variants = {
+        'navidad': 'santa', 'halloween': 'bruja', 'pascua': 'conejo', 'anonuevo': 'fiesta',
+        'sanvalentin': 'corazones', 'fiestaspatrias': 'peru', 'primavera': 'flores', 'cumpleanos': 'cumple',
+    }
+    for cel, hat in variants.items():
+        frames = []
+        for f in range(24):
+            fr = _wolf_frame(hat, f/24, f in (17, 18)).resize((384, 384), Image.LANCZOS)
+            frames.append(fr)
+        path = out_dir / f'galaxito-{cel}.gif'
+        frames[0].save(path, save_all=True, append_images=frames[1:], duration=90, loop=0, disposal=2, optimize=True)
+        print('mascota', cel, hat, path.stat().st_size, 'bytes')
+
+
 if __name__ == '__main__':
     # Gorritos festivos eliminados permanentemente: no se regeneran.
+    draw_mascots()
     draw_backgrounds()
     draw_sounds()
     print('LISTO assets festivos en', ROOT / 'assets' / 'festive')
