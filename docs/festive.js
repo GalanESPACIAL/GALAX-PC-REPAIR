@@ -378,8 +378,8 @@
     /* --- Fondos por seccion --- */
     var bgsOn = fxOn.backgrounds !== false;
     var stage = document.querySelector('.airi-stage');
-    setBg(stage, bgsOn ? bgUrlFor(c, 'airi') : '');
-    var homeUrl = bgsOn ? bgUrlFor(c, 'home') : '';
+    setBg(stage, (master && bgsOn) ? bgUrlFor(c, 'airi') : '');
+    var homeUrl = (master && bgsOn) ? bgUrlFor(c, 'home') : '';
     if (homeUrl) {
       document.documentElement.style.setProperty('--festive-home-bg', 'url("' + homeUrl.replace(/"/g, '') + '")');
       document.body.classList.add('festive-bg-on');
@@ -387,13 +387,13 @@
       document.documentElement.style.removeProperty('--festive-home-bg');
       document.body.classList.remove('festive-bg-on');
     }
-    setBg(document.querySelector('.gx-auth-wrap'), bgsOn ? bgUrlFor(c, 'login') : '');
+    setBg(document.querySelector('.gx-auth-wrap'), (master && bgsOn) ? bgUrlFor(c, 'login') : '');
     var catHost = document.querySelector('.gx-catalog-toolbar');
-    setBg(catHost ? catHost.closest('.container') : null, bgsOn ? bgUrlFor(c, 'catalog') : '');
+    setBg(catHost ? catHost.closest('.container') : null, (master && bgsOn) ? bgUrlFor(c, 'catalog') : '');
 
     /* --- Banner decorativo (respeta el motor de eventos existente) --- */
     var banner = document.getElementById('festiveBanner');
-    if (banner) banner.style.display = fxOn.decorations === false ? 'none' : '';
+    if (banner) banner.style.display = (fxOn.decorations === false || !master) ? 'none' : '';
 
     /* --- Luces --- */
     var lights = ensureLightsEl();
@@ -457,7 +457,7 @@
     if (key === lastSig) {
       // reaplica fondos (la vista puede haber cambiado de ruta) sin tocar el resto
       var fxOn = cfg.effects || {};
-      if (fxOn.backgrounds !== false) {
+      if (fxOn.backgrounds !== false && cfg.masterEnabled !== false && resolveCelebration(cfg)) {
         setBg(document.querySelector('.airi-stage'), bgUrlFor(cfg, 'airi'));
         setBg(document.querySelector('.gx-auth-wrap'), bgUrlFor(cfg, 'login'));
         var ch = document.querySelector('.gx-catalog-toolbar');
