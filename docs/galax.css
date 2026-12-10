@@ -112,15 +112,6 @@
 }
 
 /* Modo festivo: gorrito sobre Airi, luces, particulas y fondos por seccion */
-#airiPanel #festiveHat {
-  position: absolute;
-  z-index: 4;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .3s ease;
-  transform-origin: 50% 85%;
-}
-
 #festiveFxCanvas {
   position: fixed;
   inset: 0;

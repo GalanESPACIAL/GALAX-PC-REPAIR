@@ -377,7 +377,7 @@ def draw_sounds():
 
 
 if __name__ == '__main__':
-    draw_santa(); draw_bruja(); draw_conejo(); draw_fiesta(); draw_corazones(); draw_peru(); draw_flores()
+    # Gorritos festivos eliminados permanentemente: no se regeneran.
     draw_backgrounds()
     draw_sounds()
     print('LISTO assets festivos en', ROOT / 'assets' / 'festive')

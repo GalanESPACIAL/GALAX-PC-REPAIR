@@ -25,26 +25,6 @@
       { id: 's-primavera', celebration: 'primavera', enabled: true, startMMDD: '09-20', endMMDD: '09-30' },
       { id: 's-cumpleanos', celebration: 'cumpleanos', enabled: false, startMMDD: '01-01', endMMDD: '01-01' }
     ],
-    hatsLibrary: [
-      hat('hat-santa', 'Gorrito de Santa', 'navidad', 'santa.png'),
-      hat('hat-bruja', 'Gorrito de bruja azul', 'halloween', 'bruja.png'),
-      hat('hat-conejo', 'Orejas de conejo', 'pascua', 'conejo.png'),
-      hat('hat-fiesta', 'Gorrito de fiesta', 'anonuevo', 'fiesta.png'),
-      hat('hat-corazones', 'Corazones', 'sanvalentin', 'corazones.png'),
-      hat('hat-peru', 'Escarapela rojo y blanco', 'fiestaspatrias', 'peru.png'),
-      hat('hat-flores', 'Corona de flores', 'primavera', 'flores.png'),
-      hat('hat-cumple', 'Gorrito de cumpleanos', 'cumpleanos', 'fiesta.png')
-    ],
-    hatsActive: {
-      navidad: { hatId: 'hat-santa', enabled: true, scale: 100, x: 50, y: 24, rot: 0 },
-      halloween: { hatId: 'hat-bruja', enabled: true, scale: 110, x: 50, y: 19, rot: -4 },
-      pascua: { hatId: 'hat-conejo', enabled: true, scale: 100, x: 50, y: 22, rot: 0 },
-      anonuevo: { hatId: 'hat-fiesta', enabled: true, scale: 100, x: 50, y: 20, rot: 3 },
-      sanvalentin: { hatId: 'hat-corazones', enabled: true, scale: 100, x: 50, y: 20, rot: 0 },
-      fiestaspatrias: { hatId: 'hat-peru', enabled: true, scale: 90, x: 50, y: 20, rot: 0 },
-      primavera: { hatId: 'hat-flores', enabled: true, scale: 105, x: 50, y: 21, rot: 0 },
-      cumpleanos: { hatId: 'hat-cumple', enabled: false, scale: 100, x: 50, y: 20, rot: 0 }
-    },
     backgroundsLibrary: [
       bg('bg-navidad', 'Navidad: nieve y luces', 'navidad', 'navidad.jpg'),
       bg('bg-halloween', 'Halloween: luna y ambiente oscuro', 'halloween', 'halloween.jpg'),
@@ -127,56 +107,6 @@
 
   function reducedMotion() {
     try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
-  }
-
-  var bboxCache = {};
-  function hatBBox(url) {
-    if (bboxCache[url]) return bboxCache[url];
-    var res = { top: 0.08, bottom: 0.92 };
-    bboxCache[url] = res;
-    try {
-      var img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = function () {
-        try {
-          var c = document.createElement('canvas'); c.width = 128; c.height = 128;
-          var ctx = c.getContext('2d');
-          ctx.drawImage(img, 0, 0, 128, 128);
-          var data = ctx.getImageData(0, 0, 128, 128).data;
-          var minRow = 128, maxRow = -1;
-          for (var yy = 0; yy < 128; yy++) {
-            for (var xx = 0; xx < 128; xx++) {
-              if (data[(yy * 128 + xx) * 4 + 3] > 12) {
-                if (yy < minRow) minRow = yy;
-                if (yy > maxRow) maxRow = yy;
-              }
-            }
-          }
-          if (maxRow >= minRow) {
-            res.top = minRow / 128;
-            res.bottom = (maxRow + 1) / 128;
-            lastSig = '';
-            applyCurrent();
-          }
-        } catch (e) { /* canvas protegido: se usa el respaldo */ }
-      };
-      img.src = url;
-    } catch (e) { /* respaldo */ }
-    return res;
-  }
-
-  function ensureHatEl() {
-    var stage = document.querySelector('.airi-stage');
-    if (!stage) return null;
-    var img = document.getElementById('festiveHat');
-    if (!img) {
-      img = document.createElement('img');
-      img.id = 'festiveHat';
-      img.alt = '';
-      img.setAttribute('aria-hidden', 'true');
-      stage.appendChild(img);
-    }
-    return img;
   }
 
   function ensureLightsEl() {
@@ -347,33 +277,7 @@
     var fxOn = c.effects || {};
     var master = !!cel;
 
-    /* --- Gorrito sobre Airi (encima del canvas 3D, sin tocar el modelo) --- */
-    var hatImg = ensureHatEl();
-    var hatShown = false;
-    if (hatImg && master) {
-      var ha = (c.hatsActive || {})[cel] || {};
-      var hatItem = ha.hatId ? findById(c.hatsLibrary, ha.hatId) : null;
-      if (ha.enabled !== false && hatItem && hatItem.url) {
-        var stg = hatImg.parentElement;
-        var sw = (stg && stg.clientWidth) || 300;
-        var sh = (stg && stg.clientHeight) || 400;
-        var bb = hatBBox(hatItem.url);
-        var span = Math.max(0.2, bb.bottom - bb.top);
-        var anchorY = ((Number(ha.y) || 13) / 100) * sh;
-        var fitW = Math.max(28, (anchorY - 2) / span);
-        var baseW = Math.min(sw * 0.50, sh * 0.68, fitW);
-        var wpx = Math.min(baseW * ((Number(ha.scale) || 100) / 100), fitW);
-        hatImg.style.width = wpx.toFixed(1) + 'px';
-        hatImg.style.left = (Number(ha.x) || 50) + '%';
-        hatImg.style.top = (anchorY - bb.bottom * wpx).toFixed(1) + 'px';
-        hatImg.style.transform = 'translate(-50%,0) rotate(' + (Number(ha.rot) || 0) + 'deg)';
-        hatImg.style.transformOrigin = '50% ' + Math.round(bb.bottom * 100) + '%';
-        if (hatImg.getAttribute('src') !== hatItem.url) hatImg.src = hatItem.url;
-        hatImg.style.opacity = '1';
-        hatShown = true;
-      }
-    }
-    if (hatImg && !hatShown) hatImg.style.opacity = '0';
+    /* Gorritos festivos eliminados permanentemente. */
 
     /* --- Fondos por seccion --- */
     var bgsOn = fxOn.backgrounds !== false;
