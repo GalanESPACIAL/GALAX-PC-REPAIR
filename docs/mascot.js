@@ -20,7 +20,7 @@
   var MESSAGES = {
     navidad: '¡Feliz Navidad! Que te vaya increíble estas fiestas; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin 🎄💻',
     halloween: '¡Hola, soy Galaxito! 🎃🐾',
-    anonuevo: '¡Feliz Año Nuevo! Arranca el año con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin 🎆💻',
+    anonuevo: '¡Feliz Año Nuevo! Arranca el año con la mejor tecnología; haz tu compra o reparación con microsoldadura aquí en GALAX PC REPAIR, con stock real y Yape/Plin  y tarjeta🎆💻',
     sanvalentin: '¡Hola! ❤️🐾 Soy Galaxito',
     pascua: '¡Hola! 🐰🐾 Soy Galaxito',
     fiestaspatrias: '¡Hola! 🇵🇪🐾 Soy Galaxito',
