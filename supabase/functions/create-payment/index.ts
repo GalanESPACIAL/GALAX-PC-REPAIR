@@ -13,8 +13,6 @@ serve(async (req) => {
   const body = await req.json().catch(()=>({}));
   const orderId = Number(body?.orderId);
   if (!orderId) return json({ error: "invalid_order" }, 400);
-  const sourceId = String(body?.sourceId || "");
-  if (!sourceId) return json({ error: "missing_source", detail: "Falta el token de pago (tarjeta/Yape)." }, 400);
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
   const { data: order, error } = await supabase.from("store_orders").select("id,code,total,payment_method,payment_status,status").eq("id", orderId).maybeSingle();
@@ -28,14 +26,13 @@ serve(async (req) => {
       amount: Math.round(Number(order.total) * 100),
       currency_code: "PEN",
       email: body?.email || undefined,
-      source_id: sourceId,
+      source_id: body?.sourceId,
       description: `Pedido ${order.code} GALAX PC REPAIR`,
       metadata: { order_id: order.id, order_code: order.code },
     }),
   });
   const charge = await chargeRes.json().catch(()=>({}));
   if (!chargeRes.ok || charge?.object === "error") {
-    await supabase.from("store_orders").update({ payment_status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
     return json({ error: "charge_failed", detail: charge?.user_message || charge?.merchant_message || "Cobro rechazado." }, 402);
   }
 

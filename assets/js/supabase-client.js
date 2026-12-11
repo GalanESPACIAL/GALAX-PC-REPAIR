@@ -385,7 +385,7 @@
     const c = await perhapsForData();
     if (!c) return [];
     const { data, error } = await c.from('store_orders')
-      .select('id,code,status,payment_method,payment_status,subtotal,shipping_cost,total,created_at,customer_name,customer_email,customer_phone,shipping_address,notes,store_order_items(product_code,product_name,quantity,unit_price,subtotal)')
+      .select('id,code,status,payment_method,subtotal,shipping_cost,total,created_at,customer_name,customer_email,customer_phone,shipping_address,notes,store_order_items(product_code,product_name,quantity,unit_price,subtotal)')
       .order('created_at', { ascending: false }).limit(50);
     if (error) throw error;
     return (data || []).map(mapOrder);
@@ -395,7 +395,7 @@
     const c = await perhapsForData();
     if (!c) return null;
     const { data, error } = await c.from('store_orders')
-      .select('id,code,status,payment_method,payment_status,subtotal,shipping_cost,total,created_at,customer_name,customer_email,customer_phone,shipping_address,notes,store_order_items(product_code,product_name,quantity,unit_price,subtotal)')
+      .select('id,code,status,payment_method,subtotal,shipping_cost,total,created_at,customer_name,customer_email,customer_phone,shipping_address,notes,store_order_items(product_code,product_name,quantity,unit_price,subtotal)')
       .eq('code', code).maybeSingle();
     if (error) throw error;
     return data ? mapOrder(data) : null;
@@ -407,7 +407,6 @@
       code: row.code,
       status: row.status,
       payment: row.payment_method,
-      paymentStatus: row.payment_status || 'pending',
       subtotal: Number(row.subtotal),
       shippingCost: Number(row.shipping_cost),
       total: Number(row.total),
@@ -623,14 +622,14 @@
       if (!error && data) {
         const row = Array.isArray(data) ? data[0] : data;
         if (row) return {
-          code: row.code, status: row.status, payment: row.payment_method, paymentStatus: row.payment_status || 'pending',
+          code: row.code, status: row.status, payment: row.payment_method,
           total: Number(row.total || 0), date: row.created_at, source: 'cloud',
           items: (row.items || []).map((it) => ({ code: it.code, name: it.name, qty: it.qty, price: Number(it.price || 0), subtotal: Number(it.subtotal || 0) }))
         };
       }
     } catch (e) { /* RPC aún no instalada: probar consulta directa */ }
     const { data, error } = await c.from('store_orders')
-      .select('id,code,status,payment_method,payment_status,subtotal,shipping_cost,total,created_at,customer_name,customer_email,customer_phone,shipping_address,notes,store_order_items(product_code,product_name,quantity,unit_price,subtotal)')
+      .select('id,code,status,payment_method,subtotal,shipping_cost,total,created_at,customer_name,customer_email,customer_phone,shipping_address,notes,store_order_items(product_code,product_name,quantity,unit_price,subtotal)')
       .eq('code', cleanCode).maybeSingle();
     if (error) throw error;
     if (!data) return null;
