@@ -45,10 +45,12 @@ grant execute on function public.store_track_order(text, text) to anon, authenti
 --    La lectura sigue protegida por las políticas existentes (admin/dueño).
 alter table public.tickets enable row level security;
 
+grant insert on public.tickets to anon, authenticated;
+
 drop policy if exists "tickets_public_insert" on public.tickets;
 
 create policy "tickets_public_insert"
   on public.tickets
   for insert
-  to anon, authenticated
+  to public
   with check (true);
