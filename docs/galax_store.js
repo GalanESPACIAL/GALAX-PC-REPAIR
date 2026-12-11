@@ -2235,6 +2235,7 @@
   function paymentOptions() {
     const opts = [];
     if (culqiPublicKey()) opts.push({ id: 'yape_auto', name: 'Yape automático', desc: 'Confirma solo con tu código Yape (Culqi). Sin capturas ni esperas.', disabled: false });
+    if (culqiPublicKey()) opts.push({ id: 'card', name: 'Tarjeta (Visa/Mastercard)', desc: 'Pago seguro con Culqi. Confirmación automática al validar el cargo.', disabled: false });
     opts.push({ id: 'yape', name: 'Yape', desc: (yapeInfo().number ? 'Yape al ' + yapeInfo().number + ' por el monto exacto. ' : 'Yape directo: te compartimos el número por el canal oficial. ') + 'Queda en «Pago pendiente» hasta verificar el abono.', disabled: false });
     opts.push({ id: 'plin', name: 'Plin', desc: 'Pago móvil. El pedido queda pendiente hasta confirmar la transferencia.', disabled: false });
     opts.push({ id: 'transferencia', name: 'Transferencia bancaria', desc: 'Se comparten los datos por el canal oficial. Sin confirmación automática.', disabled: false });
@@ -2290,6 +2291,9 @@
             '<div class="gx-form-grid"><div class="field"><label for="yapePhone">Celular Yape *</label><input class="input" id="yapePhone" name="yapePhone" inputmode="numeric" maxlength="9" placeholder="9 dígitos"></div>' +
             '<div class="field"><label for="yapeOtp">Código Yape (OTP) *</label><input class="input" id="yapeOtp" name="yapeOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 dígitos"></div></div>' +
             '<p class="gx-tiny gx-muted">El código lo generas en tu app Yape al pagar con código. Es de un solo uso para esta compra. Nunca compartas tu contraseña de Yape: nadie legítimo te la pedirá.</p></div>' +
+          '<div class="gx-legal-box" id="cardBox" style="margin-top:12px;display:none"><h3 style="margin-top:0">Tarjeta Visa / Mastercard</h3>' +
+            '<p>Al registrar tu pedido se abrirá el checkout seguro de <strong>Culqi</strong> para pagar <strong>' + money(totals.total == null ? 0 : totals.total) + '</strong> con tu tarjeta. Tus datos de tarjeta los procesa Culqi, nunca esta tienda.</p>' +
+            '<p class="gx-tiny gx-muted">La confirmación llega por webhook verificado contra Culqi: el pedido solo pasa a pagado con el cargo real aprobado.</p></div>' +
           '<p class="gx-tiny gx-muted" style="margin-top:8px">No se almacenan números de tarjeta ni CVV. Con Yape, Plin o transferencia, el pedido queda pendiente hasta que el equipo confirme el abono. El pago con tarjeta estará disponible próximamente.</p>' +
           '<div class="field" style="margin-top:12px"><label for="coVoucher">Comprobante Yape / Plin / transferencia (opcional)</label><input class="input" id="coVoucher" name="voucher" type="file" accept="image/*,application/pdf"><span class="gx-tiny gx-muted">Foto o PDF de tu pago. Si no lo adjuntas aquí, envíalo por WhatsApp al confirmar.</span></div>' +
           '<label class="gx-filter-check" style="margin-top:12px"><input type="checkbox" id="coTerms" required> Acepto los <a href="#/terminos" target="_blank">términos</a>, la <a href="#/privacidad" target="_blank">política de privacidad</a> y el tratamiento de mis datos para gestionar el pedido. *</label>' +
@@ -2307,8 +2311,10 @@
           const sel = (document.querySelector('input[name="payment"]:checked') || {}).value || '';
           const mb = $('#yapeManualBox');
           const ab = $('#yapeAutoBox');
+          const cb = $('#cardBox');
           if (mb) mb.style.display = sel === 'yape' ? '' : 'none';
           if (ab) ab.style.display = sel === 'yape_auto' ? '' : 'none';
+          if (cb) cb.style.display = sel === 'card' ? '' : 'none';
         };
         $$('input[name="payment"]').forEach((input) => input.addEventListener('change', syncPayBoxes));
         syncPayBoxes();
@@ -2368,6 +2374,7 @@
       if (!/^9\d{8}$/.test(autoPhone)) { formMessage('Escribe tu celular Yape de 9 dígitos (empieza con 9).', 'error'); return; }
       if (!/^\d{6}$/.test(autoOtp)) { formMessage('Escribe el código OTP de 6 dígitos de tu app Yape.', 'error'); return; }
     }
+    if (payment === 'card' && !state.cloudConfigured) { formMessage('El pago con tarjeta no está disponible ahora. Elige Yape manual.', 'error'); return; }
     const invalidStock = lines.find((line) => line.qty > line.product.stock);
     if (invalidStock) { formMessage('El stock de ' + invalidStock.product.code + ' cambió. Ajusta la cantidad antes de continuar.', 'error'); return; }
     const totals = checkoutTotals();
@@ -2420,6 +2427,45 @@
             toast('¡Pago Yape en proceso de confirmación automática! Pedido ' + order.code + '.', 'success');
           } catch (e) {
             toast('Pedido registrado, pero el cobro automático no se completó (' + (e.message || 'error') + '). Yapea manualmente al ' + yapeInfo().number + ' y envía tu comprobante.', 'info');
+          }
+        } else if (payment === 'card') {
+          try {
+            const tokId = await new Promise((resolve) => {
+              const timer = setTimeout(() => resolve({ error: 'Se acabó el tiempo del checkout seguro. Tu pedido quedó pendiente: coordina el pago por WhatsApp.' }), 180000);
+              window.culqi = function () {
+                clearTimeout(timer);
+                try { window.Culqi.close(); } catch (e) {}
+                if (window.Culqi && window.Culqi.token) resolve({ tokenId: window.Culqi.token.id, email: window.Culqi.token.email || email });
+                else resolve({ error: (window.Culqi && window.Culqi.error && (window.Culqi.error.user_message || window.Culqi.error.merchant_message)) || 'Pago con tarjeta cancelado o rechazado.' });
+              };
+              const openIt = () => {
+                window.Culqi.publicKey = culqiPublicKey();
+                window.Culqi.settings({ title: 'GALAX PC REPAIR', currency: 'PEN', amount: Math.round(totals.total * 100), order: order.code });
+                if (window.Culqi.options) window.Culqi.options({ lang: 'es', installments: true, modal: true });
+                window.Culqi.open();
+              };
+              if (window.Culqi) openIt();
+              else {
+                const sc = document.createElement('script');
+                sc.src = 'https://checkout.culqi.com/js/v4';
+                sc.async = true;
+                sc.onload = openIt;
+                sc.onerror = () => { clearTimeout(timer); resolve({ error: 'No se pudo cargar el checkout seguro de Culqi.' }); };
+                document.body.appendChild(sc);
+              }
+            });
+            if (!tokId.tokenId) throw new Error(tokId.error || 'Pago con tarjeta no completado.');
+            const sb2 = (CFG && CFG.supabase) || {};
+            const fnRes = await fetch(String(sb2.url || '').replace(/\/$/, '') + '/functions/v1/create-payment', {
+              method: 'POST',
+              headers: { apikey: sb2.anonKey || '', Authorization: 'Bearer ' + (sb2.anonKey || ''), 'Content-Type': 'application/json' },
+              body: JSON.stringify({ orderId: order.id, sourceId: tokId.tokenId, email: tokId.email || email })
+            });
+            const fn = await fnRes.json().catch(() => ({}));
+            if (!fnRes.ok) throw new Error(fn.detail || fn.error || 'El cobro con tarjeta fue rechazado o no pudo procesarse.');
+            toast('¡Pago con tarjeta en proceso de confirmación! Pedido ' + order.code + '.', 'success');
+          } catch (e) {
+            toast('Pedido registrado, pero el pago con tarjeta no se completó (' + (e.message || 'error') + '). Tu pedido quedó pendiente: coordina el pago por WhatsApp.', 'info');
           }
         } else {
           toast('Pedido registrado. Queda pendiente de confirmación.', 'success');
