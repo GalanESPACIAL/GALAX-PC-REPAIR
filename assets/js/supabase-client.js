@@ -596,13 +596,83 @@
     return rows.length;
   }
 
+  async function createTicket(payload) {
+    const c = await init();
+    const codigo = 'WEB-' + Date.now().toString(36).toUpperCase();
+    const row = {
+      codigo,
+      asunto: (payload && payload.asunto) || 'Consulta web',
+      descripcion: (payload && payload.descripcion) || '',
+      estado: 'abierto',
+      prioridad: (payload && payload.prioridad) || 'media',
+      categoria: (payload && payload.categoria) || 'Consulta'
+    };
+    const { data, error } = await c.from('tickets').insert(row).select().maybeSingle();
+    if (error) throw error;
+    return data || row;
+  }
+
+  async function trackOrder(code, contact) {
+    const c = await init();
+    const cleanCode = String(code || '').trim();
+    const cleanContact = String(contact || '').trim();
+    if (!cleanCode) return null;
+    try {
+      const { data, error } = await c.rpc('store_track_order', { p_code: cleanCode, p_email: cleanContact });
+      if (!error && data) {
+        const row = Array.isArray(data) ? data[0] : data;
+        if (row) return {
+          code: row.code, status: row.status, payment: row.payment_method,
+          total: Number(row.total || 0), date: row.created_at, source: 'cloud',
+          items: (row.items || []).map((it) => ({ code: it.code, name: it.name, qty: it.qty, price: Number(it.price || 0), subtotal: Number(it.subtotal || 0) }))
+        };
+      }
+    } catch (e) { /* RPC aún no instalada: probar consulta directa */ }
+    const { data, error } = await c.from('store_orders')
+      .select('id,code,status,payment_method,subtotal,shipping_cost,total,created_at,customer_name,customer_email,customer_phone,shipping_address,notes,store_order_items(product_code,product_name,quantity,unit_price,subtotal)')
+      .eq('code', cleanCode).maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    if (cleanContact) {
+      const em = String(data.customer_email || '').toLowerCase();
+      const ph = String(data.customer_phone || '').replace(/\D/g, '');
+      const q = cleanContact.trim().toLowerCase();
+      const qp = cleanContact.replace(/\D/g, '');
+      if (em !== q && (!qp || ph !== qp)) return null;
+    }
+    return mapOrder(data);
+  }
+
+  async function trackTicket(code, phone) {
+    const c = await init();
+    const { data, error } = await c.from('tickets').select('*').eq('codigo', String(code || '').trim()).maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    if (phone) {
+      const digits = String(data.descripcion || '').replace(/\D/g, '');
+      const q = String(phone).replace(/\D/g, '');
+      if (q && !digits.includes(q)) return null;
+    }
+    return data;
+  }
+
+  async function uploadVoucher(file) {
+    const c = await init();
+    const ext = (String(file.name || 'jpg').split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const path = 'comprobantes/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+    const { error } = await c.storage.from('productos').upload(path, file, { cacheControl: '3600', upsert: false });
+    if (error) throw error;
+    const { data } = c.storage.from('productos').getPublicUrl(path);
+    return data.publicUrl;
+  }
+
   window.GalaxCloud = {
     configured, init, user, session, onAuthChange, signIn, signUp, signOut, signOutGlobal, signOutOthers,
     resendConfirmation, updateEmail, resetPassword, updatePassword, refreshSession,
     profile, updateProfile, normalizeProduct, catalogPage, allProducts,
     listFavorites, addFavorite, removeFavorite, syncFavorites,
     listCart, pushCart, clearCloudCart,
-    createOrder, listOrders, getOrderByCode, mapOrder,
+    createOrder, listOrders, getOrderByCode, mapOrder, createTicket, trackOrder, trackTicket, uploadVoucher,
     isAdmin, adminStats, adminProducts, updateProduct, adminOrders, updateOrderStatus,
     loadContent, loadDraft, saveDraft, publishContent, contentVersions,
     listFestive, saveFestive, deleteFestive, callFunction

@@ -330,6 +330,14 @@
 
 #festiveLights .garland-streamer svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
+@media (prefers-reduced-motion: reduce) {
+  #festiveLights span,
+  #festiveLights .garland-pumpkin,
+  #festiveLights .garland-heart,
+  #festiveLights .garland-egg,
+  #festiveLights .garland-flag { animation: none !important; }
+}
+
 @keyframes festiveTwinkle {
   from { opacity: .55; }
   to { opacity: 1; }

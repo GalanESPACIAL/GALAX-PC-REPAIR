@@ -511,7 +511,7 @@
       : (cel === 'sanvalentin' ? { step: 60 / 96, total: 36 * 60 / 96 }
       : (cel === 'pascua' ? { step: 3 * (60 / 126 / 2), total: 96 * (60 / 126 / 2) }
       : (cel === 'fiestaspatrias' ? { step: 3 * (60 / 118 / 2), total: 96 * (60 / 118 / 2) } : null)))));
-    if (!conf || lightsRaf) return;
+    if (!conf || lightsRaf || reducedMotion()) return;
     var step = conf.step, loopLen = conf.total, activeUntil = conf.total - 0.01;
     function frame() {
       lightsRaf = requestAnimationFrame(frame);

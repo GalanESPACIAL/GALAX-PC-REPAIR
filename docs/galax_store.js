@@ -781,6 +781,7 @@
     servicios: 'servicios', 'servicios-tecnicos': 'servicios', contacto: 'contacto',
     acerca: 'acerca', nosotros: 'acerca', terminos: 'terminos', privacidad: 'privacidad',
     devoluciones: 'devoluciones', envios: 'envios', cookies: 'cookies', soporte: 'soporte',
+    garantia: 'garantia', reclamaciones: 'reclamaciones', 'libro-de-reclamaciones': 'reclamaciones', seguimiento: 'seguimiento',
     admin: 'admin'
   };
   const ROUTE_TITLES = {
@@ -789,7 +790,8 @@
     registro: 'Crear cuenta', recuperar: 'Recuperar contraseña', pedidos: 'Mis pedidos', pedido: 'Detalle del pedido',
     pagos: 'Métodos de pago', servicios: 'Servicios técnicos', contacto: 'Contacto', acerca: 'Acerca de GALAX PC REPAIR',
     terminos: 'Términos y condiciones', privacidad: 'Política de privacidad', devoluciones: 'Cambios y devoluciones',
-    envios: 'Política de envíos', cookies: 'Política de cookies', soporte: 'Soporte', admin: 'Panel administrativo', producto: 'Producto'
+    envios: 'Política de envíos', cookies: 'Política de cookies', soporte: 'Soporte', garantia: 'Garantía',
+    reclamaciones: 'Libro de reclamaciones', seguimiento: 'Seguimiento de pedido', admin: 'Panel administrativo', producto: 'Producto'
   };
 
   function parseRoute() {
@@ -889,7 +891,7 @@
           '</div>' +
           '<div><h3>Catálogo</h3>' + cats + '<a href="#/catalogo">Ver todo</a></div>' +
           (secs ? '<div><h3>Secciones</h3>' + secs + '</div>' : '') +
-          '<div><h3>GALAX</h3><a href="#/acerca">Acerca de</a><a href="#/servicios">Servicios técnicos</a><a href="#/contacto">Contacto</a><a href="#/cuenta">Mi cuenta</a><a href="#/favoritos">Favoritos</a><a href="#/pedidos">Mis pedidos</a><a href="#/terminos">Términos</a><a href="#/privacidad">Privacidad</a><a href="#/cookies">Cookies</a><a href="#/devoluciones">Devoluciones</a></div>' +
+          '<div><h3>GALAX</h3><a href="#/acerca">Acerca de</a><a href="#/servicios">Servicios técnicos</a><a href="#/contacto">Contacto</a><a href="#/cuenta">Mi cuenta</a><a href="#/favoritos">Favoritos</a><a href="#/pedidos">Mis pedidos</a><a href="#/terminos">Términos</a><a href="#/privacidad">Privacidad</a><a href="#/cookies">Cookies</a><a href="#/devoluciones">Devoluciones</a><a href="#/garantia">Garantía</a><a href="#/seguimiento">Seguimiento</a><a href="#/reclamaciones">Libro de reclamaciones</a></div>' +
           '<div><h3>Atención</h3><a href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Grupo oficial de WhatsApp</a><span>' + icon('clock', 'icon-sm') + ' ' + esc(b.hours || 'Atención online') + '</span><span>' + icon('mapPin', 'icon-sm') + ' ' + esc(b.location || 'Lima, Perú') + '</span>' +
             '<div class="gx-flex gx-wrap" style="margin-top:8px"><a class="btn btn-soft btn-sm" href="#/contacto">' + icon('mail', 'icon-sm') + 'Contacto</a><a class="btn btn-ghost btn-sm" href="#/soporte">' + icon('chat', 'icon-sm') + 'Soporte</a></div>' +
           '</div>' +
@@ -2086,6 +2088,15 @@
     const p = getProduct(code);
     if (!p) { toast('Producto no encontrado en el catálogo.', 'error'); return; }
     const stock = stockInfo(p);
+    try {
+      document.title = p.name + ' — GALAX PC REPAIR';
+      const md = document.querySelector('meta[name="description"]');
+      if (md) md.setAttribute('content', (p.description || p.specText || p.name) + ' · ' + money(p.price) + ' · Stock: ' + String(p.stock == null ? '—' : p.stock) + ' · GALAX PC REPAIR');
+      const ogt = document.querySelector('meta[property="og:title"]');
+      if (ogt) ogt.setAttribute('content', p.name + ' — GALAX PC REPAIR');
+      const ogd = document.querySelector('meta[property="og:description"]');
+      if (ogd) ogd.setAttribute('content', (p.description || p.specText || p.name) + ' · ' + money(p.price));
+    } catch (e) {}
     const specs = p.specList && p.specList.length ? p.specList : [];
     const active = isFavorite(p.code);
     const compare = p.compareAt ? '<del>' + money(p.compareAt) + '</del>' : '';
@@ -2256,6 +2267,7 @@
           '<div class="gx-form-grid gx-mt"><div class="field gx-span-2"><label for="coAddress">Dirección de entrega</label><input class="input" id="coAddress" name="address" autocomplete="street-address" placeholder="Calle, número, referencia"></div><div class="field"><label for="coCity">Ciudad / distrito</label><input class="input" id="coCity" name="city" autocomplete="address-level2" placeholder="Lima, ..."></div><div class="field"><label for="coNotes">Nota para el pedido</label><input class="input" id="coNotes" name="notes" placeholder="Horario, referencia, etc."></div></div>' +
           '<h2 class="gx-mt-lg">Método de pago</h2><div class="gx-radio-list">' + methods.map((m, i) => '<label class="gx-radio-card ' + (m.disabled ? 'is-disabled' : '') + '"><input type="radio" name="payment" value="' + attr(m.id) + '"' + (m.disabled ? ' disabled' : i === 0 ? ' checked' : '') + '><div><strong>' + esc(m.name) + '</strong><small>' + esc(m.desc) + '</small></div>' + (m.disabled ? '<span class="badge badge-red">No disponible</span>' : '') + '</label>').join('') + '</div>' +
           '<p class="gx-tiny gx-muted" style="margin-top:8px">No se almacenan números de tarjeta ni CVV. Con Yape, Plin o transferencia, el pedido queda pendiente hasta que el equipo confirme el abono. El pago con tarjeta estará disponible próximamente.</p>' +
+          '<div class="field" style="margin-top:12px"><label for="coVoucher">Comprobante Yape / Plin / transferencia (opcional)</label><input class="input" id="coVoucher" name="voucher" type="file" accept="image/*,application/pdf"><span class="gx-tiny gx-muted">Foto o PDF de tu pago. Si no lo adjuntas aquí, envíalo por WhatsApp al confirmar.</span></div>' +
           '<label class="gx-filter-check" style="margin-top:12px"><input type="checkbox" id="coTerms" required> Acepto los <a href="#/terminos" target="_blank">términos</a>, la <a href="#/privacidad" target="_blank">política de privacidad</a> y el tratamiento de mis datos para gestionar el pedido. *</label>' +
           '<div class="gx-form-message" id="checkoutMessage" role="alert" hidden></div>' +
           '<div class="gx-flex gx-wrap gx-mt"><button type="submit" class="btn btn-primary btn-lg" id="checkoutSubmit">' + icon('lock', 'icon-sm') + 'Registrar pedido</button><a class="btn btn-ghost" href="#/carrito">Volver al carrito</a></div>' +
@@ -2294,7 +2306,7 @@
     const phone = String(data.get('phone') || '').trim();
     const address = String(data.get('address') || '').trim();
     const city = String(data.get('city') || '').trim();
-    const notes = String(data.get('notes') || '').trim();
+    let notes = String(data.get('notes') || '').trim();
     const payment = String(data.get('payment') || '');
     const shipping = state.shipping;
     const terms = $('#coTerms');
@@ -2317,6 +2329,19 @@
     const submit = $('#checkoutSubmit');
     if (submit) { submit.disabled = true; submit.innerHTML = icon('refresh', 'icon-sm') + 'Registrando…'; }
     try {
+      const voucherFile = form.querySelector('input[name="voucher"]')?.files?.[0];
+      if (voucherFile) {
+        if (state.cloudConfigured && CLOUD && CLOUD.configured() && CLOUD.uploadVoucher) {
+          try {
+            const vurl = await CLOUD.uploadVoucher(voucherFile);
+            notes = [notes, 'Comprobante: ' + vurl].filter(Boolean).join(' ');
+          } catch (e) {
+            notes = [notes, 'Comprobante: el cliente lo enviará por WhatsApp (archivo: ' + voucherFile.name + ')'].filter(Boolean).join(' ');
+          }
+        } else {
+          notes = [notes, 'Comprobante: el cliente lo enviará por WhatsApp (archivo: ' + voucherFile.name + ')'].filter(Boolean).join(' ');
+        }
+      }
       let order;
       if (state.cloudConfigured && CLOUD && CLOUD.configured()) {
         const paymentMethod = { yape: 'yape', plin: 'plin', transferencia: 'transfer', tarjeta: 'card' }[payment] || payment;
@@ -2917,8 +2942,36 @@
         '<div class="gx-trust-item">' + icon('wrench') + '<div><strong>3. Reparación</strong><span>Se autoriza el trabajo y se informa el avance por el canal oficial.</span></div></div>' +
         '<div class="gx-trust-item">' + icon('checkCircle') + '<div><strong>4. Entrega</strong><span>Se prueba el equipo y se coordina la entrega o recojo.</span></div></div>' +
       '</div></div>' +
+      '<div class="gx-legal-wrap gx-mt-lg" id="servicioFormWrap"><div class="gx-legal-box"><h2>Solicitar servicio técnico</h2><p>Déjanos tus datos y el equipo: registramos tu solicitud con código de seguimiento y coordinamos el diagnóstico por el canal oficial. Sin cobro ni compromiso anticipado.</p><form id="serviceForm" novalidate><div class="gx-form-grid">' +
+      '<div class="field"><label for="svcName">Nombre *</label><input class="input" id="svcName" autocomplete="name"></div>' +
+      '<div class="field"><label for="svcPhone">Teléfono / WhatsApp *</label><input class="input" id="svcPhone" inputmode="tel" autocomplete="tel"></div>' +
+      '<div class="field"><label for="svcDevice">Equipo</label><select class="select-full" id="svcDevice"><option>PC de escritorio</option><option>Laptop</option><option>Monitor</option><option>Componente</option><option>Otro</option></select></div>' +
+      '<div class="field"><label for="svcService">Servicio</label><select class="select-full" id="svcService">' + services.map((s) => '<option>' + esc(s.name) + '</option>').join('') + '<option>Otro</option></select></div>' +
+      '<div class="field gx-span-2"><label for="svcDesc">Falla o trabajo requerido *</label><textarea class="textarea" id="svcDesc" placeholder="Describe la falla, desde cuándo ocurre y qué has probado..."></textarea></div>' +
+      '</div><div class="gx-form-message" id="svcMsg" role="alert" hidden></div><div class="gx-flex gx-wrap gx-mt"><button type="submit" class="btn btn-primary">Enviar solicitud</button><a class="btn btn-ghost" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'O por WhatsApp</a></div></form></div></div>' +
       '<div class="gx-notice is-info">' + icon('info') + '<div><strong>Importante</strong><p>No se cobra ni se promete una reparación antes de revisar el equipo. La garantía depende del fabricante y del trabajo realizado. Los datos de contacto se usan solo para coordinar el servicio.</p></div></div>',
       '<div class="gx-flex gx-wrap gx-mt-lg"><a class="btn btn-primary" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Solicitar diagnóstico en el grupo</a><button type="button" class="btn btn-ghost" data-airi-ask="servicio técnico">' + icon('sparkles', 'icon-sm') + 'Preguntar a Airi</button></div>'));
+    const sf = $('#serviceForm');
+    if (sf) sf.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const v = (id) => String(($('#' + id) || {}).value || '').trim();
+      const name = v('svcName');
+      const phone = v('svcPhone');
+      const desc = v('svcDesc');
+      if (name.length < 3 || phone.replace(/\D/g, '').length < 6 || desc.length < 8) {
+        authMessage($('#svcMsg'), 'Completa nombre, un teléfono válido y describe la falla (mín. 8 caracteres).', 'error'); return;
+      }
+      const descripcion = 'Nombre: ' + name + '\nTeléfono: ' + phone + '\nEquipo: ' + v('svcDevice') + '\nServicio: ' + v('svcService') + '\nDetalle: ' + desc;
+      try {
+        if (!state.cloudConfigured || !CLOUD || !CLOUD.configured() || !CLOUD.createTicket) throw new Error('cloud-no');
+        const t = await CLOUD.createTicket({ asunto: v('svcService') + ' — ' + v('svcDevice'), descripcion, prioridad: 'media', categoria: 'Servicio técnico' });
+        authMessage($('#svcMsg'), 'Solicitud registrada ✓ Tu código es ' + (t.codigo || '') + '. Síguela en Seguimiento con tu código y teléfono.', 'ok');
+        sf.reset();
+      } catch (e) {
+        authMessage($('#svcMsg'), 'No se pudo guardar en línea (' + (e.message || 'error') + '). Tu solicitud quedó lista para enviar por WhatsApp.', 'error');
+        copyText('Hola GALAX PC REPAIR. Solicito servicio técnico:\n' + descripcion);
+      }
+    });
   }
   function renderContact() {
     const b = brand();
@@ -2954,6 +3007,78 @@
       '<div class="gx-legal-wrap gx-mt-lg"><div class="gx-legal-box"><h2>Identidad y tecnología</h2><p>El logo del lobo, la paleta cian y violeta, las fotografías, los videos y el modelo 3D de Airi forman parte del proyecto original. Este rediseño no reemplaza esa identidad: la conserva y la ordena en una tienda más clara.</p><p>La tienda permite comprar y consultar el catálogo real. Las cuentas y los pedidos en línea se habilitan cuando el servicio de cuentas está disponible. Cuando no lo está, la tienda muestra sus límites y no inventa conexiones.</p></div></div>',
       '<div class="gx-flex gx-wrap gx-mt-lg"><a class="btn btn-primary" href="#/catalogo">Ver catálogo</a><a class="btn btn-ghost" href="#/contacto">Contacto</a><button type="button" class="btn btn-violet" data-airi-open>' + icon('sparkles', 'icon-sm') + 'Hablar con Airi</button></div>'));
   }
+  function renderReclamaciones() {
+    renderView(infoPage('Libro de reclamaciones', 'Registra tu reclamo o reporte. Recibirás un código para hacer seguimiento.',
+      '<div class="gx-legal-wrap"><div class="gx-legal-box"><h2>Registrar reclamo o reporte</h2><p>Completa los datos. Tu solicitud se guarda en el sistema de tickets de GALAX PC REPAIR y puedes seguirla en <a href="#/seguimiento">Seguimiento</a> con tu código y teléfono.</p><form id="reclamoForm" novalidate><div class="gx-form-grid">' +
+      '<div class="field"><label for="recName">Nombres *</label><input class="input" id="recName" autocomplete="given-name"></div>' +
+      '<div class="field"><label for="recSurname">Apellidos</label><input class="input" id="recSurname" autocomplete="family-name"></div>' +
+      '<div class="field"><label for="recDoc">Documento (DNI/CE)</label><input class="input" id="recDoc" inputmode="numeric"></div>' +
+      '<div class="field"><label for="recPhone">Teléfono / WhatsApp *</label><input class="input" id="recPhone" inputmode="tel" autocomplete="tel"></div>' +
+      '<div class="field"><label for="recEmail">Correo</label><input class="input" id="recEmail" type="email" autocomplete="email"></div>' +
+      '<div class="field"><label for="recType">Tipo</label><select class="select-full" id="recType"><option>Reclamo</option><option>Reporte</option></select></div>' +
+      '<div class="field"><label for="recCode">Pedido o servicio (opcional)</label><input class="input" id="recCode" placeholder="Ej. código de pedido o servicio"></div>' +
+      '<div class="field"><label for="recAmount">Monto involucrado S/ (opcional)</label><input class="input" id="recAmount" inputmode="decimal"></div>' +
+      '<div class="field gx-span-2"><label for="recDetail">Detalle *</label><textarea class="textarea" id="recDetail" placeholder="Describe el problema, la fecha y el producto o servicio..."></textarea></div>' +
+      '</div><div class="gx-form-message" id="recMsg" role="alert" hidden></div><div class="gx-flex gx-wrap gx-mt"><button type="submit" class="btn btn-primary">Registrar reclamo</button><a class="btn btn-ghost" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Enviar por WhatsApp</a></div></form></div></div>',
+      '<div class="gx-flex gx-wrap gx-mt-lg"><a class="btn btn-ghost" href="#/soporte">Soporte</a><a class="btn btn-ghost" href="#/seguimiento">Seguimiento</a></div>'));
+    const form = $('#reclamoForm');
+    if (!form) return;
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const msg = $('#recMsg');
+      const v = (id) => String(($('#' + id) || {}).value || '').trim();
+      const nombre = [v('recName'), v('recSurname')].filter(Boolean).join(' ');
+      const phone = v('recPhone');
+      const detail = v('recDetail');
+      if (nombre.length < 3 || phone.replace(/\D/g, '').length < 6 || detail.length < 10) {
+        authMessage(msg, 'Completa nombre, un teléfono válido y un detalle de al menos 10 caracteres.', 'error'); return;
+      }
+      const descripcion = 'Nombre: ' + nombre + '\nDocumento: ' + (v('recDoc') || '—') + '\nTeléfono: ' + phone + '\nCorreo: ' + (v('recEmail') || '—') + '\nReferencia: ' + (v('recCode') || '—') + '\nMonto: ' + (v('recAmount') || '—') + '\nDetalle: ' + detail;
+      try {
+        if (!state.cloudConfigured || !CLOUD || !CLOUD.configured() || !CLOUD.createTicket) throw new Error('cloud-no');
+        const t = await CLOUD.createTicket({ asunto: v('recType') + ' — ' + (v('recCode') || 'Libro de reclamaciones'), descripcion, prioridad: 'alta', categoria: 'Reclamación' });
+        authMessage(msg, 'Registrado ✓ Tu código es ' + (t.codigo || '') + '. Guárdalo y síguelo en Seguimiento con tu código y teléfono.', 'ok');
+        form.reset();
+      } catch (e) {
+        authMessage(msg, 'No se pudo guardar en línea (' + (e.message || 'error') + '). Tu texto quedó listo: cópialo y envíalo por WhatsApp.', 'error');
+        copyText('Hola GALAX PC REPAIR. Libro de reclamaciones:\n' + descripcion);
+      }
+    });
+  }
+
+  function renderSeguimiento() {
+    renderView(infoPage('Seguimiento de pedido o servicio', 'Consulta el estado con tu código y tu correo o teléfono, sin iniciar sesión.',
+      '<div class="gx-legal-wrap"><div class="gx-legal-box"><h2>Buscar seguimiento</h2><p>Para pedidos usa el código recibido al comprar y el correo o teléfono registrado. Para servicios, el código del ticket (WEB-…) y tu teléfono.</p><form id="trackForm" novalidate><div class="gx-form-grid"><div class="field"><label for="trackCode">Código *</label><input class="input" id="trackCode" placeholder="Pedido o ticket WEB-..."></div><div class="field"><label for="trackContact">Correo o teléfono *</label><input class="input" id="trackContact" autocomplete="off"></div></div><div class="gx-form-message" id="trackMsg" role="alert" hidden></div><div class="gx-flex gx-wrap gx-mt"><button type="submit" class="btn btn-primary">Consultar estado</button></div></form><div id="trackResult" class="gx-mt"></div></div></div>',
+      '<div class="gx-flex gx-wrap gx-mt-lg"><a class="btn btn-ghost" href="#/pedidos">Mis pedidos</a><a class="btn btn-ghost" href="#/soporte">Soporte</a></div>'));
+    const form = $('#trackForm');
+    if (!form) return;
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const code = String(($('#trackCode') || {}).value || '').trim();
+      const contact = String(($('#trackContact') || {}).value || '').trim();
+      const msg = $('#trackMsg');
+      const box = $('#trackResult');
+      if (!code || !contact) { authMessage(msg, 'Escribe tu código y tu correo o teléfono.', 'error'); return; }
+      box.innerHTML = '<p class="gx-muted">Consultando…</p>';
+      try {
+        let html = '';
+        if (CLOUD && CLOUD.configured && CLOUD.configured() && CLOUD.trackOrder) {
+          const ord = await CLOUD.trackOrder(code, contact).catch(() => null);
+          if (ord) html = '<div class="gx-legal-box"><h2>Pedido ' + esc(ord.code) + '</h2><p><span class="badge ' + statusClass(ord.status) + '">' + esc(statusLabel(ord.status)) + '</span> · ' + esc(dateLong(ord.date)) + '</p><p>Total: <strong>' + money(ord.total) + '</strong> · Pago: ' + esc(ord.payment || '—') + '</p>' + (ord.items && ord.items.length ? '<ul>' + ord.items.map((it) => '<li>' + esc(it.qty + '× ' + it.name + ' (' + it.code + ')') + '</li>').join('') + '</ul>' : '') + '<p class="gx-tiny gx-muted">Coordinación y entrega por el canal oficial de WhatsApp.</p></div>';
+        }
+        if (!html && CLOUD && CLOUD.configured && CLOUD.configured() && CLOUD.trackTicket) {
+          const tk = await CLOUD.trackTicket(code, contact).catch(() => null);
+          if (tk) html = '<div class="gx-legal-box"><h2>' + esc(tk.codigo) + ' — ' + esc(tk.categoria || 'Ticket') + '</h2><p><span class="badge badge-cyan">' + esc(tk.estado || 'abierto') + '</span> · Prioridad: ' + esc(tk.prioridad || 'media') + '</p><p>' + esc(tk.asunto || '') + '</p><p class="gx-tiny gx-muted">Te contactaremos al teléfono/correo registrado. También puedes escribir al grupo oficial.</p></div>';
+        }
+        if (html) { box.innerHTML = html; authMessage(msg, 'Encontramos tu solicitud ✓', 'ok'); }
+        else { box.innerHTML = ''; authMessage(msg, 'No encontramos ese código con los datos indicados. Revisa el código y el correo/teléfono usados al registrarlo, o escríbenos por WhatsApp.', 'error'); }
+      } catch (e) {
+        box.innerHTML = '';
+        authMessage(msg, 'No se pudo consultar ahora (' + (e.message || 'error') + '). Intenta de nuevo o escríbenos por WhatsApp con tu código.', 'error');
+      }
+    });
+  }
+
   function legalBox(title, html) {
     return '<section class="gx-legal-box"><h2>' + esc(title) + '</h2>' + html + '</section>';
   }
@@ -3005,6 +3130,14 @@
         legalBox('3. Duración', '<p>El carrito, los favoritos y las preferencias permanecen hasta que los borres o limpies el almacenamiento del navegador. El consentimiento se guarda para no repetir el aviso.</p>'),
         legalBox('4. Control', '<p>Puedes aceptar solo lo necesario, configurar categorías o borrar los datos desde la configuración de tu navegador. El botón “Configurar cookies” del menú vuelve a abrir el panel de consentimiento.</p>'),
         legalBox('5. Terceros', '<p>Las cuentas y pedidos en línea se usan solo cuando están disponibles. No se incrustan píxeles publicitarios ni se venden datos. Los enlaces a WhatsApp llevan a un servicio externo con sus propias políticas.</p>')
+      ]));
+    } else if (kind === 'garantia') {
+      renderView(wrap('Garantía', 'Cobertura, exclusiones y cómo reclamar.', [
+        legalBox('1. Cobertura', '<p>' + esc(p.warranty) + '</p><p>La garantía cubre defectos de fábrica y fallas del servicio realizado dentro del plazo informado en tu comprobante. Los productos reacondicionados o con garantía de proveedor se atienden según la cobertura que informe el fabricante.</p>'),
+        legalBox('2. Exclusiones', '<p>No cubre daños por caídas, golpes, líquidos, uso indebido, intervenciones de terceros o desgaste normal. En servicio técnico, el diagnóstico previo confirma la causa antes de intervenir.</p>'),
+        legalBox('3. Repuestos', '<p>Los repuestos instalados conservan la garantía del proveedor y del servicio realizado, informada al momento de la entrega.</p>'),
+        legalBox('4. Cómo reclamar', '<p>Registra tu caso en el <a href="#/reclamaciones">Libro de reclamaciones</a> o escríbenos por el grupo oficial con tu número de pedido, el código del producto y una descripción (con foto/video si ayuda). Respondemos por el canal oficial; no se promete un plazo que no se pueda verificar.</p>'),
+        legalBox('5. Devoluciones', '<p>Consulta también <a href="#/devoluciones">Cambios y devoluciones</a> para conocer plazos y el estado requerido del producto.</p>')
       ]));
     } else {
       renderView(wrap('Soporte', 'Ayuda con la tienda, la cuenta, el pedido y Airi.', [
@@ -3553,6 +3686,9 @@
       case 'devoluciones': renderLegal('devoluciones'); break;
       case 'envios': renderLegal('envios'); break;
       case 'cookies': renderLegal('cookies'); break;
+      case 'garantia': renderLegal('garantia'); break;
+      case 'reclamaciones': renderReclamaciones(); break;
+      case 'seguimiento': renderSeguimiento(); break;
       case 'soporte': renderLegal('soporte'); break;
       case 'admin': renderAdmin(); break;
       default: renderHome();
