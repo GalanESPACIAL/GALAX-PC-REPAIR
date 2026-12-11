@@ -60,6 +60,7 @@
 
   var cfg = null;
   var lastSig = '';
+  var loadSeq = 0;
 
   function supabaseCfg() {
     var c = (window.GALAX_CONFIG || {}).supabase || {};
@@ -132,7 +133,8 @@
       : (cel === 'halloween' ? ['#ff7a1a', '#ffa02e', '#9b5cff', '#ff8c1a', '#7c3aed', '#ffd166']
       : (cel === 'sanvalentin' ? ['#ff5c8a', '#ff8fb3', '#ffb3c6', '#ff2e63', '#ffffff', '#ff6b9d']
       : (cel === 'pascua' ? ['#ffd166', '#8be04e', '#7dd3fc', '#ffb3d9', '#c4b5fd', '#ffffff']
-      : (cel === 'fiestaspatrias' ? ['#ff3b30', '#ffd166', '#ffffff', '#ff7a1a', '#ffffff', '#ff3b30'] : pal))));
+      : (cel === 'fiestaspatrias' ? ['#ff3b30', '#ffd166', '#ffffff', '#ff7a1a', '#ffffff', '#ff3b30']
+      : (cel === 'normal' ? ['#ffd166', '#8be04e', '#7dd3fc', '#ffb3d9', '#c4b5fd', '#ffffff'] : pal)))));
     var w = Math.round(el.clientWidth || window.innerWidth || 360);
     el.dataset.garlandW = String(w);
     el.innerHTML = '';
@@ -557,12 +559,19 @@
     });
   }
 
-  function bgUrlFor(cfgObj, target) {
+  function bgUrlFor(cfgObj, target, cel) {
     var act = cfgObj.backgroundsActive || {};
     var chosen = (act[target] && act[target].bgId) || (act.all && act.all.bgId) || null;
-    if (!chosen) return '';
-    var item = findById(cfgObj.backgroundsLibrary, chosen);
-    return item ? item.url : '';
+    if (chosen) {
+      var item = findById(cfgObj.backgroundsLibrary, chosen);
+      if (item) return item.url;
+    }
+    if (cel && cel !== 'normal') {
+      var lib = cfgObj.backgroundsLibrary || [];
+      var auto = lib.filter(function (x) { return x.id === 'bg-' + cel; })[0] || lib.filter(function (x) { return x.celebration === cel; })[0];
+      if (auto) return auto.url;
+    }
+    return '';
   }
 
   function setBg(el, url) {
@@ -580,15 +589,15 @@
     var fxOn = c.effects || {};
     var master = !!cel;
     var normalMode = c.manualCelebration === 'normal' && c.masterEnabled !== false;
-    var bgMaster = master || normalMode;
+    var bgMaster = c.masterEnabled !== false;
 
     /* Gorritos festivos eliminados permanentemente. */
 
     /* --- Fondos por seccion --- */
     var bgsOn = fxOn.backgrounds !== false;
     var stage = document.querySelector('.airi-stage');
-    setBg(stage, (bgMaster && bgsOn) ? bgUrlFor(c, 'airi') : '');
-    var homeUrl = (bgMaster && bgsOn) ? bgUrlFor(c, 'home') : '';
+    setBg(stage, (bgMaster && bgsOn) ? bgUrlFor(c, 'airi', cel) : '');
+    var homeUrl = (bgMaster && bgsOn) ? bgUrlFor(c, 'home', cel) : '';
     if (homeUrl) {
       document.documentElement.style.setProperty('--festive-home-bg', 'url("' + homeUrl.replace(/"/g, '') + '")');
       document.body.classList.add('festive-bg-on');
@@ -596,9 +605,9 @@
       document.documentElement.style.removeProperty('--festive-home-bg');
       document.body.classList.remove('festive-bg-on');
     }
-    setBg(document.querySelector('.gx-auth-wrap'), (bgMaster && bgsOn) ? bgUrlFor(c, 'login') : '');
+    setBg(document.querySelector('.gx-auth-wrap'), (bgMaster && bgsOn) ? bgUrlFor(c, 'login', cel) : '');
     var catHost = document.querySelector('.gx-catalog-toolbar');
-    setBg(catHost ? catHost.closest('.container') : null, (bgMaster && bgsOn) ? bgUrlFor(c, 'catalog') : '');
+    setBg(catHost ? catHost.closest('.container') : null, (bgMaster && bgsOn) ? bgUrlFor(c, 'catalog', cel) : '');
 
     /* --- Banner decorativo (respeta el motor de eventos existente) --- */
     var banner = document.getElementById('festiveBanner');
@@ -606,10 +615,11 @@
 
     /* --- Luces --- */
     var lights = ensureLightsEl();
-    var lightsOn = master && fxOn.lights === true;
+    var effCel = cel || 'normal';
+    var lightsOn = c.masterEnabled !== false && fxOn.lights === true;
     lights.style.display = lightsOn ? 'flex' : 'none';
-    if (lightsOn && lights.dataset.cel !== cel) buildLights(lights, cel);
-    if (lightsOn) startLightPulse(cel); else stopLightPulse();
+    if (lightsOn && lights.dataset.cel !== effCel) buildLights(lights, effCel);
+    if (lightsOn) startLightPulse(effCel); else stopLightPulse();
 
     /* --- Particulas (nieve/corazones/confeti/petalos) --- */
     var partsOn = master && fxOn.particles === true && fxOn.animations !== false && (cel !== 'fiestaspatrias' || fxOn.patrioticEffects !== false) && !reducedMotion();
@@ -667,11 +677,12 @@
       // reaplica fondos y luces (la vista puede haber cambiado de ruta) sin tocar el resto
       var fxOn = cfg.effects || {};
       var lightsEl = ensureLightsEl();
-      var lightsOnNow = !!cel && cfg.masterEnabled !== false && fxOn.lights === true;
+      var effCelNow = cel || 'normal';
+      var lightsOnNow = cfg.masterEnabled !== false && fxOn.lights === true;
       lightsEl.style.display = lightsOnNow ? 'flex' : 'none';
-      if (lightsOnNow && lightsEl.dataset.cel !== cel) buildLights(lightsEl, cel);
-      if (lightsOnNow) startLightPulse(cel); else stopLightPulse();
-      if (fxOn.backgrounds !== false && cfg.masterEnabled !== false && (resolveCelebration(cfg) || cfg.manualCelebration === 'normal')) {
+      if (lightsOnNow && lightsEl.dataset.cel !== effCelNow) buildLights(lightsEl, effCelNow);
+      if (lightsOnNow) startLightPulse(effCelNow); else stopLightPulse();
+      if (fxOn.backgrounds !== false && cfg.masterEnabled !== false) {
         setBg(document.querySelector('.airi-stage'), bgUrlFor(cfg, 'airi'));
         setBg(document.querySelector('.gx-auth-wrap'), bgUrlFor(cfg, 'login'));
         var ch = document.querySelector('.gx-catalog-toolbar');
@@ -684,6 +695,7 @@
   }
 
   function loadConfig() {
+    var mySeq = ++loadSeq;
     var sc = supabaseCfg();
     if (!sc.url || !sc.key) { cfg = cfg || DEFAULTS; applyCurrent(); return; }
     fetch(sc.url + '/rest/v1/store_festive_config?id=eq.1&select=config', {
@@ -692,10 +704,12 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (rows) {
+      if (mySeq !== loadSeq) return;
       var remote = (rows && rows[0] && rows[0].config) || null;
       cfg = remote ? Object.assign({}, DEFAULTS, remote) : DEFAULTS;
       applyCurrent();
     }).catch(function () {
+      if (mySeq !== loadSeq) return;
       cfg = cfg || DEFAULTS;
       applyCurrent();
     });
@@ -706,7 +720,10 @@
     window.addEventListener('hashchange', applyCurrent);
     window.addEventListener('resize', function () { lastSig = ''; applyCurrent(); });
     setInterval(applyCurrent, 2000);
-    setInterval(loadConfig, 120000);
+    setInterval(loadConfig, 10000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) loadConfig();
+    });
   }
 
   window.GALAX_FESTIVE = { refresh: loadConfig, applyNow: applyCurrent };

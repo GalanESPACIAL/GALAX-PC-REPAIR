@@ -25,7 +25,7 @@
     personalizado: '¡Hola, soy Galaxito! 🎉🐾'
   };
 
-  var widget = null, img = null, bubble = null, bubbleTimer = 0, cfg = null, lastVisible = false;
+  var widget = null, img = null, bubble = null, bubbleTimer = 0, cfg = null, lastVisible = false, loadSeq = 0;
 
   function supabaseCfg() {
     var c = (window.GALAX_CONFIG || {}).supabase || {};
@@ -192,6 +192,7 @@
   }
 
   function loadConfig() {
+    var mySeq = ++loadSeq;
     var sc = supabaseCfg();
     if (!sc.url || !sc.key) { cfg = cfg || { mascotEnabled: true }; apply(); return; }
     fetch(sc.url + '/rest/v1/store_festive_config?id=eq.1&select=config', {
@@ -200,9 +201,11 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (rows) {
+      if (mySeq !== loadSeq) return;
       cfg = (rows && rows[0] && rows[0].config) || { mascotEnabled: true };
       apply();
     }).catch(function () {
+      if (mySeq !== loadSeq) return;
       cfg = cfg || { mascotEnabled: true };
       apply();
     });
@@ -215,7 +218,7 @@
     if (!widget) return;
     initDrag();
     loadConfig();
-    setInterval(loadConfig, 60000);
+    setInterval(loadConfig, 10000);
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) loadConfig();
     });
