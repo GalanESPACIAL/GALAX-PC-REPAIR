@@ -47,6 +47,10 @@ alter table public.tickets enable row level security;
 
 grant insert on public.tickets to anon, authenticated;
 
+-- Los tickets de la web (anónimos) no tienen usuario local: se permite nulo.
+alter table public.tickets alter column usuario_id drop not null;
+alter table public.tickets alter column cliente_id drop not null;
+
 drop policy if exists "tickets_public_insert" on public.tickets;
 
 create policy "tickets_public_insert"
