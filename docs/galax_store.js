@@ -2228,12 +2228,17 @@
       qrUrl: String(p.yapeQrUrl || '').trim()
     };
   }
+  function culqiPublicKey() {
+    const c = (CFG && CFG.culqi) || {};
+    return String(c.publicKey || '').trim();
+  }
   function paymentOptions() {
-    return [
-      { id: 'yape', name: 'Yape', desc: 'Yape al ' + yapeInfo().number + ' por el monto exacto. Queda en «Pago pendiente» hasta verificar el abono.', disabled: false },
-      { id: 'plin', name: 'Plin', desc: 'Pago móvil. El pedido queda pendiente hasta confirmar la transferencia.', disabled: false },
-      { id: 'transferencia', name: 'Transferencia bancaria', desc: 'Se comparten los datos por el canal oficial. Sin confirmación automática.', disabled: false }
-    ];
+    const opts = [];
+    if (culqiPublicKey()) opts.push({ id: 'yape_auto', name: 'Yape automático', desc: 'Confirma solo con tu código Yape (Culqi). Sin capturas ni esperas.', disabled: false });
+    opts.push({ id: 'yape', name: 'Yape', desc: 'Yape al ' + yapeInfo().number + ' por el monto exacto. Queda en «Pago pendiente» hasta verificar el abono.', disabled: false });
+    opts.push({ id: 'plin', name: 'Plin', desc: 'Pago móvil. El pedido queda pendiente hasta confirmar la transferencia.', disabled: false });
+    opts.push({ id: 'transferencia', name: 'Transferencia bancaria', desc: 'Se comparten los datos por el canal oficial. Sin confirmación automática.', disabled: false });
+    return opts;
   }
   function shippingOptions() {
     return [
@@ -2274,12 +2279,17 @@
           '<h2 class="gx-mt-lg">Entrega</h2><div class="gx-radio-list">' + shippingOptions().map((s) => '<label class="gx-radio-card"><input type="radio" name="shipping" value="' + attr(s.id) + '"' + (state.shipping === s.id ? ' checked' : '') + '><div><strong>' + esc(s.name) + '</strong><small>' + esc(s.desc) + '</small></div><span class="badge ' + (s.cost == null ? 'badge-amber' : 'badge-cyan') + '">' + (s.cost == null ? 'Por cotizar' : s.cost === 0 ? 'Gratis' : money(s.cost)) + '</span></label>').join('') + '</div>' +
           '<div class="gx-form-grid gx-mt"><div class="field gx-span-2"><label for="coAddress">Dirección de entrega</label><input class="input" id="coAddress" name="address" autocomplete="street-address" placeholder="Calle, número, referencia"></div><div class="field"><label for="coCity">Ciudad / distrito</label><input class="input" id="coCity" name="city" autocomplete="address-level2" placeholder="Lima, ..."></div><div class="field"><label for="coNotes">Nota para el pedido</label><input class="input" id="coNotes" name="notes" placeholder="Horario, referencia, etc."></div></div>' +
           '<h2 class="gx-mt-lg">Método de pago</h2><div class="gx-radio-list">' + methods.map((m, i) => '<label class="gx-radio-card ' + (m.disabled ? 'is-disabled' : '') + '"><input type="radio" name="payment" value="' + attr(m.id) + '"' + (m.disabled ? ' disabled' : i === 0 ? ' checked' : '') + '><div><strong>' + esc(m.name) + '</strong><small>' + esc(m.desc) + '</small></div>' + (m.disabled ? '<span class="badge badge-red">No disponible</span>' : '') + '</label>').join('') + '</div>' +
-          '<div class="gx-legal-box" style="margin-top:12px"><h3 style="margin-top:0">Pagar con Yape</h3>' +
+          '<div class="gx-legal-box" id="yapeManualBox" style="margin-top:12px"><h3 style="margin-top:0">Pagar con Yape</h3>' +
             '<p>Yapea <strong>' + money(totals.total == null ? 0 : totals.total) + '</strong> exactos al <strong>' + esc(yapeInfo().number) + '</strong>' + (yapeInfo().name ? ' (' + esc(yapeInfo().name) + ')' : '') + '.</p>' +
             '<div class="gx-flex gx-wrap"><button type="button" class="btn btn-soft btn-sm" data-copy-yape="' + attr(yapeInfo().number) + '">' + icon('copy', 'icon-sm') + ' Copiar número de Yape</button></div>' +
             (yapeInfo().qrUrl ? '<img src="' + attr(yapeInfo().qrUrl) + '" alt="QR de Yape de GALAX PC REPAIR" style="width:180px;max-width:100%;margin-top:10px;border-radius:12px">' : '') +
             '<div class="field" style="margin-top:10px"><label for="coYapeOp">N° de operación Yape (opcional)</label><input class="input" id="coYapeOp" name="yapeOp" inputmode="numeric" placeholder="Ej. 123456789"></div>' +
             '<p class="gx-tiny gx-muted">Tu pedido se registra como <strong>Pago pendiente (pending_payment)</strong>. Nunca lo marcamos pagado por una captura: el equipo verifica el abono real en Yape antes de confirmar.</p></div>' +
+          '<div class="gx-legal-box" id="yapeAutoBox" style="margin-top:12px;display:none"><h3 style="margin-top:0">Yape automático (Culqi)</h3>' +
+            '<p>Escribe tu celular Yape y el código de aprobación de 6 dígitos que genera tu app. El cobro se confirma solo con la pasarela; si falla, tu pedido queda pendiente y puedes yapear manual al ' + esc(yapeInfo().number) + '.</p>' +
+            '<div class="gx-form-grid"><div class="field"><label for="yapePhone">Celular Yape *</label><input class="input" id="yapePhone" name="yapePhone" inputmode="numeric" maxlength="9" placeholder="9 dígitos"></div>' +
+            '<div class="field"><label for="yapeOtp">Código Yape (OTP) *</label><input class="input" id="yapeOtp" name="yapeOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 dígitos"></div></div>' +
+            '<p class="gx-tiny gx-muted">El código lo generas en tu app Yape al pagar con código. Es de un solo uso para esta compra. Nunca compartas tu contraseña de Yape: nadie legítimo te la pedirá.</p></div>' +
           '<p class="gx-tiny gx-muted" style="margin-top:8px">No se almacenan números de tarjeta ni CVV. Con Yape, Plin o transferencia, el pedido queda pendiente hasta que el equipo confirme el abono. El pago con tarjeta estará disponible próximamente.</p>' +
           '<div class="field" style="margin-top:12px"><label for="coVoucher">Comprobante Yape / Plin / transferencia (opcional)</label><input class="input" id="coVoucher" name="voucher" type="file" accept="image/*,application/pdf"><span class="gx-tiny gx-muted">Foto o PDF de tu pago. Si no lo adjuntas aquí, envíalo por WhatsApp al confirmar.</span></div>' +
           '<label class="gx-filter-check" style="margin-top:12px"><input type="checkbox" id="coTerms" required> Acepto los <a href="#/terminos" target="_blank">términos</a>, la <a href="#/privacidad" target="_blank">política de privacidad</a> y el tratamiento de mis datos para gestionar el pedido. *</label>' +
@@ -2293,6 +2303,15 @@
           state.shipping = input.value;
           renderRoute();
         }));
+        const syncPayBoxes = function () {
+          const sel = (document.querySelector('input[name="payment"]:checked') || {}).value || '';
+          const mb = $('#yapeManualBox');
+          const ab = $('#yapeAutoBox');
+          if (mb) mb.style.display = sel === 'yape' ? '' : 'none';
+          if (ab) ab.style.display = sel === 'yape_auto' ? '' : 'none';
+        };
+        $$('input[name="payment"]').forEach((input) => input.addEventListener('change', syncPayBoxes));
+        syncPayBoxes();
         $$('[data-copy-yape]').forEach((btn) => btn.addEventListener('click', async function () {
           const ok = await copyText(btn.getAttribute('data-copy-yape'));
           toast(ok ? 'Número de Yape copiado ✓' : 'No se pudo copiar automáticamente.', ok ? 'success' : 'error');
@@ -2341,6 +2360,14 @@
     if (!terms || !terms.checked) { formMessage('Debes aceptar los términos y la política de privacidad.', 'error'); return; }
     const method = paymentOptions().find((m) => m.id === payment);
     if (!method || method.disabled) { formMessage('Ese método de pago no está habilitado. Elige otro.', 'error'); return; }
+    const isYapeAuto = payment === 'yape_auto';
+    const autoPhone = String(data.get('yapePhone') || '').replace(/\D/g, '');
+    const autoOtp = String(data.get('yapeOtp') || '').replace(/\D/g, '');
+    if (isYapeAuto) {
+      if (!state.cloudConfigured) { formMessage('El Yape automático no está disponible ahora. Elige Yape manual.', 'error'); return; }
+      if (!/^9\d{8}$/.test(autoPhone)) { formMessage('Escribe tu celular Yape de 9 dígitos (empieza con 9).', 'error'); return; }
+      if (!/^\d{6}$/.test(autoOtp)) { formMessage('Escribe el código OTP de 6 dígitos de tu app Yape.', 'error'); return; }
+    }
     const invalidStock = lines.find((line) => line.qty > line.product.stock);
     if (invalidStock) { formMessage('El stock de ' + invalidStock.product.code + ' cambió. Ajusta la cantidad antes de continuar.', 'error'); return; }
     const totals = checkoutTotals();
@@ -2364,7 +2391,7 @@
       }
       let order;
       if (state.cloudConfigured && CLOUD && CLOUD.configured()) {
-        const paymentMethod = { yape: 'yape', plin: 'plin', transferencia: 'transfer', tarjeta: 'card' }[payment] || payment;
+        const paymentMethod = { yape: 'yape', yape_auto: 'yape', plin: 'plin', transferencia: 'transfer', tarjeta: 'card' }[payment] || payment;
         const payload = await CLOUD.createOrder({
           items: lines.map((line) => ({ code: line.product.code, qty: line.qty })),
           customer: { ...customer, document: customer.doc || customer.document || '' },
@@ -2373,7 +2400,30 @@
           notes
         });
         order = normalizeCloudOrder(payload, { customer, lines, totals, payment, shipping, notes });
-        toast('Pedido registrado. Queda pendiente de confirmación.', 'success');
+        if (isYapeAuto) {
+          try {
+            const sb = (CFG && CFG.supabase) || {};
+            const tokRes = await fetch('https://api.culqi.com/v2/tokens/yape', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + culqiPublicKey() },
+              body: JSON.stringify({ otp: autoOtp, number_phone: autoPhone, amount: String(Math.round(totals.total * 100)), metadata: { order_code: order.code } })
+            });
+            const tok = await tokRes.json().catch(() => ({}));
+            if (!tokRes.ok || !tok.id) throw new Error(tok.user_message || tok.merchant_message || 'No se pudo generar el token Yape.');
+            const fnRes = await fetch(String(sb.url || '').replace(/\/$/, '') + '/functions/v1/create-payment', {
+              method: 'POST',
+              headers: { apikey: sb.anonKey || '', Authorization: 'Bearer ' + (sb.anonKey || ''), 'Content-Type': 'application/json' },
+              body: JSON.stringify({ orderId: order.id, sourceId: tok.id, email })
+            });
+            const fn = await fnRes.json().catch(() => ({}));
+            if (!fnRes.ok) throw new Error(fn.detail || fn.error || 'El cobro Yape fue rechazado o no pudo procesarse.');
+            toast('¡Pago Yape en proceso de confirmación automática! Pedido ' + order.code + '.', 'success');
+          } catch (e) {
+            toast('Pedido registrado, pero el cobro automático no se completó (' + (e.message || 'error') + '). Yapea manualmente al ' + yapeInfo().number + ' y envía tu comprobante.', 'info');
+          }
+        } else {
+          toast('Pedido registrado. Queda pendiente de confirmación.', 'success');
+        }
       } else {
         order = createLocalOrder({ customer, lines, totals, payment, shipping, notes });
         toast('Solicitud registrada en este dispositivo. Debe coordinarse por WhatsApp.', 'info');
@@ -2395,6 +2445,7 @@
     const row = payload && payload.order ? payload.order : payload || {};
     const code = row.code || row.order_code || ('PED-' + Date.now().toString(36).toUpperCase());
     return {
+      id: row.id || null,
       code,
       source: 'cloud',
       status: row.status || 'pending',
