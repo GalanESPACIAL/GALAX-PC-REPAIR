@@ -174,8 +174,9 @@
     var enabled = !!cfg && cfg.mascotEnabled !== false && cfg.mostrarMascotaFestiva !== false;
     window.mostrarMascotaFestiva = enabled && cfg.masterEnabled !== false;
     var on = window.mostrarMascotaFestiva;
-    var cel = on ? resolveCelebration(cfg) : null;
-    var override = cfg && cfg.mascotCelebration && cfg.mascotCelebration !== 'auto' ? cfg.mascotCelebration : null;
+    var normalMode = !!cfg && cfg.manualCelebration === 'normal';
+    var cel = (on && !normalMode) ? resolveCelebration(cfg) : null;
+    var override = (!normalMode && cfg && cfg.mascotCelebration && cfg.mascotCelebration !== 'auto') ? cfg.mascotCelebration : null;
     if (override && cfg && cfg.masterEnabled !== false) cel = override;
     var show = !!(on && cel);
     widget.hidden = !show;

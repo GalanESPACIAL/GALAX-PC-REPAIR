@@ -86,6 +86,7 @@
 
   function resolveCelebration(c) {
     if (!c || c.masterEnabled === false) return null;
+    if (c.manualCelebration === 'normal') return null;
     if (c.manualCelebration && c.manualCelebration !== 'none') return c.manualCelebration;
     if (c.autoSchedule === false) return null;
     var today = limaMMDD();
@@ -578,14 +579,16 @@
     var cel = resolveCelebration(c);
     var fxOn = c.effects || {};
     var master = !!cel;
+    var normalMode = c.manualCelebration === 'normal' && c.masterEnabled !== false;
+    var bgMaster = master || normalMode;
 
     /* Gorritos festivos eliminados permanentemente. */
 
     /* --- Fondos por seccion --- */
     var bgsOn = fxOn.backgrounds !== false;
     var stage = document.querySelector('.airi-stage');
-    setBg(stage, (master && bgsOn) ? bgUrlFor(c, 'airi') : '');
-    var homeUrl = (master && bgsOn) ? bgUrlFor(c, 'home') : '';
+    setBg(stage, (bgMaster && bgsOn) ? bgUrlFor(c, 'airi') : '');
+    var homeUrl = (bgMaster && bgsOn) ? bgUrlFor(c, 'home') : '';
     if (homeUrl) {
       document.documentElement.style.setProperty('--festive-home-bg', 'url("' + homeUrl.replace(/"/g, '') + '")');
       document.body.classList.add('festive-bg-on');
@@ -593,9 +596,9 @@
       document.documentElement.style.removeProperty('--festive-home-bg');
       document.body.classList.remove('festive-bg-on');
     }
-    setBg(document.querySelector('.gx-auth-wrap'), (master && bgsOn) ? bgUrlFor(c, 'login') : '');
+    setBg(document.querySelector('.gx-auth-wrap'), (bgMaster && bgsOn) ? bgUrlFor(c, 'login') : '');
     var catHost = document.querySelector('.gx-catalog-toolbar');
-    setBg(catHost ? catHost.closest('.container') : null, (master && bgsOn) ? bgUrlFor(c, 'catalog') : '');
+    setBg(catHost ? catHost.closest('.container') : null, (bgMaster && bgsOn) ? bgUrlFor(c, 'catalog') : '');
 
     /* --- Banner decorativo (respeta el motor de eventos existente) --- */
     var banner = document.getElementById('festiveBanner');
@@ -668,7 +671,7 @@
       lightsEl.style.display = lightsOnNow ? 'flex' : 'none';
       if (lightsOnNow && lightsEl.dataset.cel !== cel) buildLights(lightsEl, cel);
       if (lightsOnNow) startLightPulse(cel); else stopLightPulse();
-      if (fxOn.backgrounds !== false && cfg.masterEnabled !== false && resolveCelebration(cfg)) {
+      if (fxOn.backgrounds !== false && cfg.masterEnabled !== false && (resolveCelebration(cfg) || cfg.manualCelebration === 'normal')) {
         setBg(document.querySelector('.airi-stage'), bgUrlFor(cfg, 'airi'));
         setBg(document.querySelector('.gx-auth-wrap'), bgUrlFor(cfg, 'login'));
         var ch = document.querySelector('.gx-catalog-toolbar');
