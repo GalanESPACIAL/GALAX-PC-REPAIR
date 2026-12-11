@@ -54,3 +54,40 @@ create policy "tickets_public_insert"
   for insert
   to public
   with check (true);
+
+-- 3) RPC de seguimiento de tickets: devuelve el ticket SOLO si el teléfono
+--    registrado coincide (la web lo guarda dentro de la descripción).
+--    OJO: la inserción pública NO debe usar RETURNING (el anónimo no tiene
+--    permiso de lectura de tickets); por eso la web inserta sin .select().
+create or replace function public.store_track_ticket(p_code text, p_phone text)
+returns table (
+  codigo text,
+  asunto text,
+  descripcion text,
+  estado text,
+  prioridad text,
+  categoria text,
+  created_at timestamptz
+)
+language sql
+security definer
+set search_path = public
+as $$
+  select
+    t.codigo,
+    t.asunto,
+    t.descripcion,
+    t.estado,
+    t.prioridad,
+    t.categoria,
+    t.created_at
+  from public.tickets t
+  where t.codigo = p_code
+    and p_phone is not null
+    and p_phone <> ''
+    and regexp_replace(coalesce(t.descripcion, ''), '\D', '', 'g')
+        like '%' || regexp_replace(p_phone, '\D', '', 'g') || '%'
+  limit 1;
+$$;
+
+grant execute on function public.store_track_ticket(text, text) to anon, authenticated;

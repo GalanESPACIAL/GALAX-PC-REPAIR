@@ -607,9 +607,9 @@
       prioridad: (payload && payload.prioridad) || 'media',
       categoria: (payload && payload.categoria) || 'Consulta'
     };
-    const { data, error } = await c.from('tickets').insert(row).select().maybeSingle();
+    const { error } = await c.from('tickets').insert(row);
     if (error) throw error;
-    return data || row;
+    return row;
   }
 
   async function trackOrder(code, contact) {
@@ -645,6 +645,13 @@
 
   async function trackTicket(code, phone) {
     const c = await init();
+    try {
+      const { data, error } = await c.rpc('store_track_ticket', { p_code: String(code || '').trim(), p_phone: String(phone || '') });
+      if (!error && data) {
+        const row = Array.isArray(data) ? data[0] : data;
+        if (row) return row;
+      }
+    } catch (e) { /* RPC aún no instalada: probar consulta directa */ }
     const { data, error } = await c.from('tickets').select('*').eq('codigo', String(code || '').trim()).maybeSingle();
     if (error) throw error;
     if (!data) return null;
