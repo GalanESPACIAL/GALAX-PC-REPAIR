@@ -227,7 +227,7 @@
     state.festive = festiveRes.status === 'fulfilled' ? festiveRes.value : { timezone: 'America/Lima', events: [] };
     if (!state.content) {
       state.content = {
-        brand: { name: 'GALAX PC REPAIR', whatsapp: '51986260738', whatsappDisplay: '+51 986 260 738', location: 'Lima, Perú', logo: 'assets/img/logo.jpeg' },
+        brand: { name: 'GALAX PC REPAIR', whatsapp: '', whatsappDisplay: '', location: 'Lima, Perú', logo: 'assets/img/logo.jpeg' },
         home: { title: 'Tecnología que', highlight: 'sí funciona', text: 'Venta de equipos, componentes y servicio técnico.', primaryText: 'Explorar catálogo', primaryUrl: 'tienda.html' },
         services: [], faq: []
       };
@@ -519,7 +519,7 @@
   function topbar() {
     return '<div class="topbar"><div class="container topbar-inner">' +
       '<div class="topbar-group"><span>Venta y servicio técnico en Perú</span><span class="flex"><span class="dot"></span>Catálogo con stock real</span></div>' +
-      '<div class="topbar-group"><a href="' + esc(whatsappUrl('Hola GALAX PC REPAIR, quiero hacer una consulta.')) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'WhatsApp ' + esc((state.content.brand && state.content.brand.whatsappDisplay) || '+51 986 260 738') + '</a><a href="servicios.html#solicitud">' + icon('wrench', 'icon-sm') + 'Servicio técnico</a></div>' +
+      '<div class="topbar-group"><a href="' + esc(whatsappUrl('Hola GALAX PC REPAIR, quiero hacer una consulta.')) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'WhatsApp ' + esc((state.content.brand && state.content.brand.whatsappDisplay) || 'Grupo oficial') + '</a><a href="servicios.html#solicitud">' + icon('wrench', 'icon-sm') + 'Servicio técnico</a></div>' +
       '</div></div>';
   }
   function headerHTML() {
@@ -600,7 +600,7 @@
         '<div class="footer-brand"><a class="brand" href="index.html"><img class="brand-logo" src="' + esc(brand.logo || 'assets/img/logo.jpeg') + '" alt="" width="44" height="44"><span class="brand-word"><strong>GALAX</strong><span>PC REPAIR</span></span></a><p>Venta de computadoras, laptops y componentes; reparación y soporte técnico. La tienda conserva el catálogo real y la identidad del proyecto original.</p><div class="flex" style="margin-top:12px"><span class="badge badge-cyan">Lima, Perú</span><span class="badge">Atención online</span></div></div>' +
         '<div class="footer-col"><h3>Catálogo</h3>' + (c.categories || []).map((cat) => '<a href="tienda.html?categoria=' + encodeURIComponent(cat.slug) + '">' + esc(cat.name) + '</a>').join('<br>') + '<br><a href="tienda.html">Ver todo</a></div>' +
         '<div class="footer-col"><h3>GALAX</h3><a href="nosotros.html">Sobre nosotros</a><br><a href="servicios.html">Servicios técnicos</a><br><a href="contacto.html">Contacto</a><br><a href="cuenta.html">Mi cuenta</a><br><a href="favoritos.html">Favoritos</a><br><a href="admin.html">Acceso de equipo</a></div>' +
-        '<div class="footer-col"><h3>Atención</h3><div class="footer-contact"><a href="' + esc(whatsappUrl('Hola GALAX PC REPAIR, quiero información.')) + '" target="_blank" rel="noopener">' + icon('whatsapp') + 'WhatsApp ' + esc(brand.whatsappDisplay || '+51 986 260 738') + '</a><a href="servicios.html#solicitud">' + icon('wrench') + 'Diagnóstico y reparación</a><span class="flex">' + icon('clock') + 'Coordinación de citas por WhatsApp</span><span class="flex">' + icon('mapPin') + 'Lima, Perú · envíos coordinados</span></div><div class="payment-row" style="margin-top:12px"><span class="payment-chip">Yape</span><span class="payment-chip">Plin</span><span class="payment-chip">Transferencia</span><span class="payment-chip">Tarjeta*</span></div><p class="receipt-note" style="margin-top:8px">*Tarjeta sujeta a habilitación de la pasarela oficial. El recibo PNG es un comprobante interno, no una factura SUNAT.</p></div>' +
+        '<div class="footer-col"><h3>Atención</h3><div class="footer-contact"><a href="' + esc(whatsappUrl('Hola GALAX PC REPAIR, quiero información.')) + '" target="_blank" rel="noopener">' + icon('whatsapp') + 'WhatsApp ' + esc(brand.whatsappDisplay || 'Grupo oficial') + '</a><a href="servicios.html#solicitud">' + icon('wrench') + 'Diagnóstico y reparación</a><span class="flex">' + icon('clock') + 'Coordinación de citas por WhatsApp</span><span class="flex">' + icon('mapPin') + 'Lima, Perú · envíos coordinados</span></div><div class="payment-row" style="margin-top:12px"><span class="payment-chip">Yape</span><span class="payment-chip">Plin</span><span class="payment-chip">Transferencia</span><span class="payment-chip">Tarjeta*</span></div><p class="receipt-note" style="margin-top:8px">*Tarjeta sujeta a habilitación de la pasarela oficial. El recibo PNG es un comprobante interno, no una factura SUNAT.</p></div>' +
       '</div>' +
       '<div class="footer-bottom"><p>© ' + new Date().getFullYear() + ' GALAX PC REPAIR. Precios en soles peruanos (PEN). Imágenes referenciales señaladas como tales.</p><div class="footer-legal"><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a><a href="reclamaciones.html">Libro de reclamaciones</a><a href="configuracion.html">Configuración</a></div></div>' +
       '</div></footer>';

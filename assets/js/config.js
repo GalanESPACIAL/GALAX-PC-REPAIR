@@ -9,7 +9,7 @@
 window.GALAX_CONFIG = {
   siteUrl: 'https://galanespacial.github.io/GALAX-PC-REPAIR/',
   brand: 'GALAX PC REPAIR',
-  whatsapp: '51986260738',
+  whatsapp: '',
   currency: 'PEN',
   locale: 'es-PE',
   supabase: {

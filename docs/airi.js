@@ -274,7 +274,7 @@ function productCard(p) {
 }
 
 function waUrl(msg) {
-  return 'https://wa.me/51986260738?text=' + encodeURIComponent(msg);
+  return 'https://chat.whatsapp.com/I7Syor85Jia6lfE6oIJ7tX';
 }
 
 function greetingText() {
@@ -306,7 +306,7 @@ function answerFor(text) {
     if (list.length) return { text: 'Estos equipos figuran con stock registrado en el catálogo. El stock se valida otra vez al crear el pedido.', products: list.map((p) => p.code) };
     return { text: 'No encontré coincidencias con stock disponible para esa búsqueda. Puedo mostrarte otras categorías o derivarte por WhatsApp para consultar disponibilidad.' };
   }
-  if (topic(/whatsapp|contacto|telefono|direccion|horario/)) return { text: 'La atención principal es por WhatsApp al +51 986 260 738 y el grupo oficial de la comunidad. Coordinamos compras, recojo y servicio técnico por ese canal. No publicamos una dirección que no esté confirmada.', links: [{ text: 'Abrir grupo de WhatsApp', url: WA_GROUP }] };
+  if (topic(/whatsapp|contacto|telefono|direccion|horario/)) return { text: 'La atención principal es por el grupo oficial de WhatsApp. Coordinamos compras, recojo y servicio técnico por ese canal. No publicamos una dirección que no esté confirmada.', links: [{ text: 'Abrir grupo de WhatsApp', url: WA_GROUP }] };
   if (topic(/camara|foto|imagen|reconocer/)) return { text: 'Puedes adjuntar una imagen con el botón de imagen o cámara. Si el análisis visual no está disponible, te avisaré claramente y no voy a adivinar qué equipo es ni dar un diagnóstico. Puedes enviar la foto por WhatsApp para revisión humana.', links: [{ text: 'Enviar foto por WhatsApp', url: waUrl('Hola, les envío una foto para consultar.') }] };
 
   const q = parseQ(text);

@@ -15,8 +15,8 @@
   const PAGE_SIZE = 30;
   const SEARCH_PAGE_SIZE = 24;
   const PATHS = {
-    catalog: '../assets/data/catalog.json',
-    content: '../assets/data/content.json',
+    catalog: '../assets/data/catalog.json?v=20261211a',
+    content: '../assets/data/content.json?v=20261211a',
     festive: '../assets/data/festive.json',
     media: '../assets/data/producto_media.json'
   };
@@ -253,7 +253,7 @@
       name: 'GALAX PC REPAIR',
       tagline: 'Tecnología que funciona. Servicio en el que confía.',
       description: 'Tienda de computadoras, laptops y componentes; reparación técnica, diagnóstico y asistencia con Airi.',
-      phone: '', whatsapp: '51986260738', whatsappDisplay: '+51 986 260 738',
+      phone: '', whatsapp: '', whatsappDisplay: '',
       whatsappGroup: WA_GROUP, email: '', location: 'Lima, Perú',
       hours: 'Atención online y coordinación de servicio técnico',
       siteUrl: 'https://galanespacial.github.io/GALAX-PC-REPAIR/',
@@ -281,7 +281,7 @@
       ],
       image: 'assets/img/store/galax-store.jpg'
     },
-    payments: { methods: ['Yape', 'Plin', 'Transferencia bancaria', 'Tarjeta cuando esté disponible'], note: 'Los pagos con tarjeta se procesan con un proveedor seguro cuando están disponibles. GALAX PC REPAIR nunca solicita el número completo de tarjeta ni el CVV por chat.', yapePlinNote: 'Para Yape o Plin, el pedido queda como «Pago pendiente» hasta que el equipo verifique el abono real. No se marca como pagado por una captura de pantalla.', yapeNumber: '986260738', yapeName: 'GALAX PC REPAIR', yapeQrUrl: '' },
+    payments: { methods: ['Yape', 'Plin', 'Transferencia bancaria', 'Tarjeta cuando esté disponible'], note: 'Los pagos con tarjeta se procesan con un proveedor seguro cuando están disponibles. GALAX PC REPAIR nunca solicita el número completo de tarjeta ni el CVV por chat.', yapePlinNote: 'Para Yape o Plin, el pedido queda como «Pago pendiente» hasta que el equipo verifique el abono real. No se marca como pagado por una captura de pantalla.', yapeNumber: '', yapeName: 'GALAX PC REPAIR', yapeQrUrl: '' },
     shipping: { note: 'Envíos coordinados a todo el Perú. En Lima, el costo de envío a domicilio es S/ 12. Para otras regiones se cotiza según destino y courier.', pickup: 'Recojo coordinado en el taller (sin costo de envío).', time: 'El plazo se confirma al validar stock y destino.' },
     policies: {
       terms: 'El uso de esta tienda implica aceptar las condiciones comerciales de GALAX PC REPAIR. Los precios están expresados en soles peruanos (PEN) e incluyen IGV cuando corresponde. La disponibilidad se valida al confirmar el pedido. Las imágenes referenciales no sustituyen una verificación del producto.',
@@ -2223,7 +2223,7 @@
   function yapeInfo() {
     const p = (state.content && state.content.payments) || {};
     return {
-      number: String(p.yapeNumber || '986260738').trim(),
+      number: String(p.yapeNumber || '').trim(),
       name: String(p.yapeName || 'GALAX PC REPAIR').trim(),
       qrUrl: String(p.yapeQrUrl || '').trim()
     };
@@ -2235,7 +2235,7 @@
   function paymentOptions() {
     const opts = [];
     if (culqiPublicKey()) opts.push({ id: 'yape_auto', name: 'Yape automático', desc: 'Confirma solo con tu código Yape (Culqi). Sin capturas ni esperas.', disabled: false });
-    opts.push({ id: 'yape', name: 'Yape', desc: 'Yape al ' + yapeInfo().number + ' por el monto exacto. Queda en «Pago pendiente» hasta verificar el abono.', disabled: false });
+    opts.push({ id: 'yape', name: 'Yape', desc: (yapeInfo().number ? 'Yape al ' + yapeInfo().number + ' por el monto exacto. ' : 'Yape directo: te compartimos el número por el canal oficial. ') + 'Queda en «Pago pendiente» hasta verificar el abono.', disabled: false });
     opts.push({ id: 'plin', name: 'Plin', desc: 'Pago móvil. El pedido queda pendiente hasta confirmar la transferencia.', disabled: false });
     opts.push({ id: 'transferencia', name: 'Transferencia bancaria', desc: 'Se comparten los datos por el canal oficial. Sin confirmación automática.', disabled: false });
     return opts;
@@ -2280,8 +2280,8 @@
           '<div class="gx-form-grid gx-mt"><div class="field gx-span-2"><label for="coAddress">Dirección de entrega</label><input class="input" id="coAddress" name="address" autocomplete="street-address" placeholder="Calle, número, referencia"></div><div class="field"><label for="coCity">Ciudad / distrito</label><input class="input" id="coCity" name="city" autocomplete="address-level2" placeholder="Lima, ..."></div><div class="field"><label for="coNotes">Nota para el pedido</label><input class="input" id="coNotes" name="notes" placeholder="Horario, referencia, etc."></div></div>' +
           '<h2 class="gx-mt-lg">Método de pago</h2><div class="gx-radio-list">' + methods.map((m, i) => '<label class="gx-radio-card ' + (m.disabled ? 'is-disabled' : '') + '"><input type="radio" name="payment" value="' + attr(m.id) + '"' + (m.disabled ? ' disabled' : i === 0 ? ' checked' : '') + '><div><strong>' + esc(m.name) + '</strong><small>' + esc(m.desc) + '</small></div>' + (m.disabled ? '<span class="badge badge-red">No disponible</span>' : '') + '</label>').join('') + '</div>' +
           '<div class="gx-legal-box" id="yapeManualBox" style="margin-top:12px"><h3 style="margin-top:0">Pagar con Yape</h3>' +
-            '<p>Yapea <strong>' + money(totals.total == null ? 0 : totals.total) + '</strong> exactos al <strong>' + esc(yapeInfo().number) + '</strong>' + (yapeInfo().name ? ' (' + esc(yapeInfo().name) + ')' : '') + '.</p>' +
-            '<div class="gx-flex gx-wrap"><button type="button" class="btn btn-soft btn-sm" data-copy-yape="' + attr(yapeInfo().number) + '">' + icon('copy', 'icon-sm') + ' Copiar número de Yape</button></div>' +
+            '<p>' + (yapeInfo().number ? 'Yapea <strong>' + money(totals.total == null ? 0 : totals.total) + '</strong> exactos al <strong>' + esc(yapeInfo().number) + '</strong>' + (yapeInfo().name ? ' (' + esc(yapeInfo().name) + ')' : '') + '.' : 'Yapea <strong>' + money(totals.total == null ? 0 : totals.total) + '</strong> exactos y te compartimos el número por el canal oficial al confirmar tu pedido.') + '</p>' +
+            (yapeInfo().number ? '<div class="gx-flex gx-wrap"><button type="button" class="btn btn-soft btn-sm" data-copy-yape="' + attr(yapeInfo().number) + '">' + icon('copy', 'icon-sm') + ' Copiar número de Yape</button></div>' : '') +
             (yapeInfo().qrUrl ? '<img src="' + attr(yapeInfo().qrUrl) + '" alt="QR de Yape de GALAX PC REPAIR" style="width:180px;max-width:100%;margin-top:10px;border-radius:12px">' : '') +
             '<div class="field" style="margin-top:10px"><label for="coYapeOp">N° de operación Yape (opcional)</label><input class="input" id="coYapeOp" name="yapeOp" inputmode="numeric" placeholder="Ej. 123456789"></div>' +
             '<p class="gx-tiny gx-muted">Tu pedido se registra como <strong>Pago pendiente (pending_payment)</strong>. Nunca lo marcamos pagado por una captura: el equipo verifica el abono real en Yape antes de confirmar.</p></div>' +
@@ -3013,7 +3013,7 @@
     const p = (state.content && state.content.payments) || FALLBACK_CONTENT.payments;
     const cardEnabled = Boolean(CFG.culqiPublicKey);
     const methods = [
-      { name: 'Yape', icon: 'phone', state: 'Disponible para coordinación', detail: 'Yapea al ' + yapeInfo().number + ' el monto exacto de tu pedido. Queda en «Pago pendiente» hasta verificar el abono real en Yape; nunca por captura de pantalla.' },
+      { name: 'Yape', icon: 'phone', state: 'Disponible para coordinación', detail: (yapeInfo().number ? 'Yapea al ' + yapeInfo().number + ' el monto exacto de tu pedido.' : 'Te compartimos el número de Yape por el canal oficial al confirmar tu pedido.') + ' Queda en «Pago pendiente» hasta verificar el abono real en Yape; nunca por captura de pantalla.' },
       { name: 'Plin', icon: 'phone', state: 'Disponible para coordinación', detail: 'Mismo flujo que Yape: coordinación por el canal oficial y confirmación manual del abono.' },
       { name: 'Transferencia bancaria', icon: 'creditCard', state: 'Disponible para coordinación', detail: 'Los datos bancarios se comparten por el canal oficial. No se publican números de cuenta en el catálogo.' },
       { name: 'Tarjeta', icon: 'creditCard', state: cardEnabled ? 'Disponible' : 'Próximamente', detail: cardEnabled ? 'El pago se procesa con el proveedor. GALAX no recibe ni almacena el número completo de tarjeta ni el CVV.' : 'El pago con tarjeta no está disponible todavía. No se simula un pago ni se solicita información sensible por chat.' }

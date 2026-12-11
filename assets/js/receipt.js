@@ -116,7 +116,7 @@
     ctx.fillText('VENTA · REPARACIÓN · ASISTENCIA TÉCNICA', 188, 108);
     ctx.fillStyle = '#94a3b8';
     ctx.font = '400 13px "Segoe UI", Arial, sans-serif';
-    ctx.fillText('Lima, Perú · WhatsApp +51 986 260 738', 188, 130);
+    ctx.fillText('Lima, Perú · WhatsApp GALAX PC REPAIR', 188, 130);
 
     ctx.fillStyle = '#e2e8f0';
     ctx.font = '600 12px "Segoe UI", Arial, sans-serif';

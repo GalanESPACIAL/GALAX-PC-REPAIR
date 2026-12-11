@@ -3,7 +3,7 @@
   'use strict';
   const $ = (s) => document.querySelector(s);
   GALAX.ready().then(() => {
-    const display = (GALAX.content.brand && GALAX.content.brand.whatsappDisplay) || '+51 986 260 738';
+    const display = (GALAX.content.brand && GALAX.content.brand.whatsappDisplay) || 'Grupo oficial de WhatsApp';
     const waUrl = GALAX.whatsappUrl('Hola GALAX PC REPAIR, quiero hacer una consulta.');
     $('#cc-wa').innerHTML = GALAX.icon('whatsapp');
     $('#cc-loc').innerHTML = GALAX.icon('mapPin');
