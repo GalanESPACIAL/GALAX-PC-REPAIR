@@ -8,6 +8,7 @@ returns table (
   code text,
   status text,
   payment_method text,
+  payment_status text,
   total numeric,
   created_at timestamptz,
   items jsonb
@@ -20,6 +21,7 @@ as $$
     o.code,
     o.status,
     o.payment_method,
+    o.payment_status,
     o.total,
     o.created_at,
     coalesce((

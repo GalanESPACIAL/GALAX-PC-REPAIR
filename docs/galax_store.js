@@ -281,7 +281,7 @@
       ],
       image: 'assets/img/store/galax-store.jpg'
     },
-    payments: { methods: ['Yape', 'Plin', 'Transferencia bancaria', 'Tarjeta cuando esté disponible'], note: 'Los pagos con tarjeta se procesan con un proveedor seguro cuando están disponibles. GALAX PC REPAIR nunca solicita el número completo de tarjeta ni el CVV por chat.', yapePlinNote: 'Para Yape o Plin, el pedido queda pendiente hasta que el equipo confirme la transferencia. No se marca como pagado por presionar un botón.' },
+    payments: { methods: ['Yape', 'Plin', 'Transferencia bancaria', 'Tarjeta cuando esté disponible'], note: 'Los pagos con tarjeta se procesan con un proveedor seguro cuando están disponibles. GALAX PC REPAIR nunca solicita el número completo de tarjeta ni el CVV por chat.', yapePlinNote: 'Para Yape o Plin, el pedido queda como «Pago pendiente» hasta que el equipo verifique el abono real. No se marca como pagado por una captura de pantalla.', yapeNumber: '986260738', yapeName: 'GALAX PC REPAIR', yapeQrUrl: '' },
     shipping: { note: 'Envíos coordinados a todo el Perú. En Lima, el costo de envío a domicilio es S/ 12. Para otras regiones se cotiza según destino y courier.', pickup: 'Recojo coordinado en el taller (sin costo de envío).', time: 'El plazo se confirma al validar stock y destino.' },
     policies: {
       terms: 'El uso de esta tienda implica aceptar las condiciones comerciales de GALAX PC REPAIR. Los precios están expresados en soles peruanos (PEN) e incluyen IGV cuando corresponde. La disponibilidad se valida al confirmar el pedido. Las imágenes referenciales no sustituyen una verificación del producto.',
@@ -2220,9 +2220,17 @@
   /* ------------------------------------------------------------------ */
   /* Checkout                                                           */
   /* ------------------------------------------------------------------ */
+  function yapeInfo() {
+    const p = (state.content && state.content.payments) || {};
+    return {
+      number: String(p.yapeNumber || '986260738').trim(),
+      name: String(p.yapeName || 'GALAX PC REPAIR').trim(),
+      qrUrl: String(p.yapeQrUrl || '').trim()
+    };
+  }
   function paymentOptions() {
     return [
-      { id: 'yape', name: 'Yape', desc: 'Pago móvil. El pedido queda pendiente hasta confirmar la transferencia.', disabled: false },
+      { id: 'yape', name: 'Yape', desc: 'Yape al ' + yapeInfo().number + ' por el monto exacto. Queda en «Pago pendiente» hasta verificar el abono.', disabled: false },
       { id: 'plin', name: 'Plin', desc: 'Pago móvil. El pedido queda pendiente hasta confirmar la transferencia.', disabled: false },
       { id: 'transferencia', name: 'Transferencia bancaria', desc: 'Se comparten los datos por el canal oficial. Sin confirmación automática.', disabled: false }
     ];
@@ -2266,6 +2274,12 @@
           '<h2 class="gx-mt-lg">Entrega</h2><div class="gx-radio-list">' + shippingOptions().map((s) => '<label class="gx-radio-card"><input type="radio" name="shipping" value="' + attr(s.id) + '"' + (state.shipping === s.id ? ' checked' : '') + '><div><strong>' + esc(s.name) + '</strong><small>' + esc(s.desc) + '</small></div><span class="badge ' + (s.cost == null ? 'badge-amber' : 'badge-cyan') + '">' + (s.cost == null ? 'Por cotizar' : s.cost === 0 ? 'Gratis' : money(s.cost)) + '</span></label>').join('') + '</div>' +
           '<div class="gx-form-grid gx-mt"><div class="field gx-span-2"><label for="coAddress">Dirección de entrega</label><input class="input" id="coAddress" name="address" autocomplete="street-address" placeholder="Calle, número, referencia"></div><div class="field"><label for="coCity">Ciudad / distrito</label><input class="input" id="coCity" name="city" autocomplete="address-level2" placeholder="Lima, ..."></div><div class="field"><label for="coNotes">Nota para el pedido</label><input class="input" id="coNotes" name="notes" placeholder="Horario, referencia, etc."></div></div>' +
           '<h2 class="gx-mt-lg">Método de pago</h2><div class="gx-radio-list">' + methods.map((m, i) => '<label class="gx-radio-card ' + (m.disabled ? 'is-disabled' : '') + '"><input type="radio" name="payment" value="' + attr(m.id) + '"' + (m.disabled ? ' disabled' : i === 0 ? ' checked' : '') + '><div><strong>' + esc(m.name) + '</strong><small>' + esc(m.desc) + '</small></div>' + (m.disabled ? '<span class="badge badge-red">No disponible</span>' : '') + '</label>').join('') + '</div>' +
+          '<div class="gx-legal-box" style="margin-top:12px"><h3 style="margin-top:0">Pagar con Yape</h3>' +
+            '<p>Yapea <strong>' + money(totals.total == null ? 0 : totals.total) + '</strong> exactos al <strong>' + esc(yapeInfo().number) + '</strong>' + (yapeInfo().name ? ' (' + esc(yapeInfo().name) + ')' : '') + '.</p>' +
+            '<div class="gx-flex gx-wrap"><button type="button" class="btn btn-soft btn-sm" data-copy-yape="' + attr(yapeInfo().number) + '">' + icon('copy', 'icon-sm') + ' Copiar número de Yape</button></div>' +
+            (yapeInfo().qrUrl ? '<img src="' + attr(yapeInfo().qrUrl) + '" alt="QR de Yape de GALAX PC REPAIR" style="width:180px;max-width:100%;margin-top:10px;border-radius:12px">' : '') +
+            '<div class="field" style="margin-top:10px"><label for="coYapeOp">N° de operación Yape (opcional)</label><input class="input" id="coYapeOp" name="yapeOp" inputmode="numeric" placeholder="Ej. 123456789"></div>' +
+            '<p class="gx-tiny gx-muted">Tu pedido se registra como <strong>Pago pendiente (pending_payment)</strong>. Nunca lo marcamos pagado por una captura: el equipo verifica el abono real en Yape antes de confirmar.</p></div>' +
           '<p class="gx-tiny gx-muted" style="margin-top:8px">No se almacenan números de tarjeta ni CVV. Con Yape, Plin o transferencia, el pedido queda pendiente hasta que el equipo confirme el abono. El pago con tarjeta estará disponible próximamente.</p>' +
           '<div class="field" style="margin-top:12px"><label for="coVoucher">Comprobante Yape / Plin / transferencia (opcional)</label><input class="input" id="coVoucher" name="voucher" type="file" accept="image/*,application/pdf"><span class="gx-tiny gx-muted">Foto o PDF de tu pago. Si no lo adjuntas aquí, envíalo por WhatsApp al confirmar.</span></div>' +
           '<label class="gx-filter-check" style="margin-top:12px"><input type="checkbox" id="coTerms" required> Acepto los <a href="#/terminos" target="_blank">términos</a>, la <a href="#/privacidad" target="_blank">política de privacidad</a> y el tratamiento de mis datos para gestionar el pedido. *</label>' +
@@ -2278,6 +2292,10 @@
         $$('input[name="shipping"]').forEach((input) => input.addEventListener('change', function () {
           state.shipping = input.value;
           renderRoute();
+        }));
+        $$('[data-copy-yape]').forEach((btn) => btn.addEventListener('click', async function () {
+          const ok = await copyText(btn.getAttribute('data-copy-yape'));
+          toast(ok ? 'Número de Yape copiado ✓' : 'No se pudo copiar automáticamente.', ok ? 'success' : 'error');
         }));
         const form = $('#checkoutForm');
         if (form) form.addEventListener('submit', function (event) {
@@ -2307,6 +2325,8 @@
     const address = String(data.get('address') || '').trim();
     const city = String(data.get('city') || '').trim();
     let notes = String(data.get('notes') || '').trim();
+    const yapeOp = String(data.get('yapeOp') || '').trim();
+    if (String(data.get('payment') || '') === 'yape' && yapeOp) notes = [notes, 'Operación Yape: ' + yapeOp].filter(Boolean).join(' ');
     const payment = String(data.get('payment') || '');
     const shipping = state.shipping;
     const terms = $('#coTerms');
@@ -2378,6 +2398,7 @@
       code,
       source: 'cloud',
       status: row.status || 'pending',
+      paymentStatus: row.payment_status || 'pending',
       date: row.created_at || new Date().toISOString(),
       payment: context.payment,
       shipping: context.shipping,
@@ -2416,7 +2437,7 @@
       'solicitud-local': 'Solicitud local pendiente', pending: 'Pendiente de confirmación',
       confirmed: 'Confirmado', preparing: 'En preparación', shipped: 'Enviado',
       delivered: 'Entregado', paid: 'Pagado (confirmado por el proveedor)', cancelled: 'Cancelado',
-      refunded: 'Reembolsado', failed: 'Pago fallido'
+      refunded: 'Reembolsado', failed: 'Pago fallido', pending_payment: 'Pago pendiente', rejected: 'Pago rechazado'
     };
     return map[status] || status || 'Pendiente';
   }
@@ -2424,6 +2445,25 @@
     if (['paid', 'delivered', 'confirmed'].includes(status)) return 'badge-green';
     if (['cancelled', 'failed', 'refunded'].includes(status)) return 'badge-red';
     if (['shipped', 'preparing'].includes(status)) return 'badge-cyan';
+    return 'badge-amber';
+  }
+
+  function paymentStateOf(order) {
+    const st = String((order && order.status) || '').toLowerCase();
+    const ps = String((order && (order.paymentStatus || order.payment_status)) || '').toLowerCase();
+    if (st === 'cancelado' || st === 'cancelled') return 'cancelled';
+    if (ps === 'paid' || st === 'paid' || st === 'pagado') return 'paid';
+    if (ps === 'failed' || st === 'failed' || st === 'rechazado' || st === 'rejected') return 'rejected';
+    if (ps === 'pending' || st === 'pendiente' || st === 'pending') return 'pending_payment';
+    return st || 'pending_payment';
+  }
+  function paymentStateLabel(order) {
+    return { pending_payment: 'Pago pendiente — esperando verificación', paid: 'Pagado ✓', rejected: 'Pago rechazado', cancelled: 'Cancelado' }[paymentStateOf(order)] || statusLabel(order && order.status);
+  }
+  function paymentStateClass(order) {
+    const k = paymentStateOf(order);
+    if (k === 'paid') return 'badge-green';
+    if (k === 'rejected' || k === 'cancelled') return 'badge-red';
     return 'badge-amber';
   }
 
@@ -2436,7 +2476,7 @@
     const isLocal = order.source === 'local';
     renderView(
       '<div class="container"><div class="gx-order-success"><div class="gx-success-icon">' + icon('checkCircle') + '</div><span class="eyebrow">' + (isLocal ? 'Solicitud registrada' : 'Pedido registrado') + '</span><h1>' + esc(order.code) + '</h1><p>' + (isLocal ? 'Tu solicitud quedó guardada en este dispositivo. <strong>No es un pedido confirmado ni un pago realizado</strong>: envíala por el grupo oficial para que el equipo valide stock y coordine el pago.' : 'El pedido quedó registrado y pendiente de confirmación. El pago no se marca como realizado hasta que el equipo lo confirme.') + '</p>' +
-        '<div class="gx-summary-list"><div class="gx-summary-line"><span>Estado</span><strong><span class="badge ' + statusClass(order.status) + '">' + esc(statusLabel(order.status)) + '</span></strong></div><div class="gx-summary-line"><span>Método de pago</span><strong>' + esc(order.payment) + '</strong></div><div class="gx-summary-line"><span>Entrega</span><strong>' + esc(order.shipping === 'pickup' ? 'Recojo coordinado' : order.shipping === 'lima' ? 'Domicilio Lima' : 'Provincia / cotizar') + '</strong></div><div class="gx-summary-line"><span>Total</span><strong>' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</strong></div></div>' +
+        '<div class="gx-summary-list"><div class="gx-summary-line"><span>Estado</span><strong><span class="badge ' + paymentStateClass(order) + '">' + esc(paymentStateLabel(order)) + '</span></strong></div><div class="gx-summary-line"><span>Método de pago</span><strong>' + esc(order.payment) + '</strong></div><div class="gx-summary-line"><span>Entrega</span><strong>' + esc(order.shipping === 'pickup' ? 'Recojo coordinado' : order.shipping === 'lima' ? 'Domicilio Lima' : 'Provincia / cotizar') + '</strong></div><div class="gx-summary-line"><span>Total</span><strong>' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</strong></div></div>' +
         '<div class="gx-flex gx-wrap gx-center gx-mt"><button type="button" class="btn btn-primary" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Descargar recibo PDF</button><button type="button" class="btn btn-soft" data-copy-order="' + attr(order.code) + '">' + icon('copy', 'icon-sm') + 'Copiar resumen</button><a class="btn btn-ghost" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Abrir grupo oficial</a></div>' +
         '<p class="gx-tiny gx-muted gx-mt">El recibo PDF es un comprobante comercial interno con los datos reales del pedido. No es una factura electrónica SUNAT. ' + (isLocal ? 'La solicitud local no constituye una venta confirmada.' : '') + '</p>' +
         '<div class="gx-flex gx-wrap gx-center gx-mt"><a class="btn btn-ghost btn-sm" href="#/catalogo">Seguir comprando</a><a class="btn btn-ghost btn-sm" href="#/pedidos">Ver mis pedidos</a></div></div></div>',
@@ -2520,7 +2560,7 @@
     renderView(
       '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs"><a href="#/inicio">Inicio</a><span>/</span><a href="#/pedidos">Mis pedidos</a><span>/</span><span>' + esc(order.code) + '</span></nav><h1>Pedido ' + esc(order.code) + '</h1><p>' + dateLong(order.date) + ' · <span class="badge ' + statusClass(order.status) + '">' + esc(statusLabel(order.status)) + '</span></p></div>' +
         '<div class="gx-checkout-grid"><div class="gx-summary-card"><h2>Productos</h2><div class="gx-order-items">' + items.map((it) => '<div class="gx-order-item"><span>' + it.qty + '× ' + esc(it.name) + '<br><small class="gx-muted">' + esc(it.code) + ' · ' + money(it.price) + ' c/u</small></span><strong>' + money(it.subtotal || it.price * it.qty) + '</strong></div>').join('') + '</div>' +
-          '<h2 class="gx-mt-lg">Entrega y pago</h2><div class="gx-summary-list"><div class="gx-summary-line"><span>Cliente</span><strong>' + esc(order.customer && order.customer.name || '') + '</strong></div><div class="gx-summary-line"><span>Teléfono</span><strong>' + esc(order.customer && order.customer.phone || '') + '</strong></div><div class="gx-summary-line"><span>Dirección</span><strong>' + esc(order.customer && order.customer.address || 'Recojo coordinado') + '</strong></div><div class="gx-summary-line"><span>Método de pago</span><strong>' + esc(order.payment) + '</strong></div><div class="gx-summary-line"><span>Estado del pago</span><strong>' + esc(order.status === 'paid' ? 'Confirmado por el proveedor' : 'No confirmado') + '</strong></div></div></div>' +
+          '<h2 class="gx-mt-lg">Entrega y pago</h2><div class="gx-summary-list"><div class="gx-summary-line"><span>Cliente</span><strong>' + esc(order.customer && order.customer.name || '') + '</strong></div><div class="gx-summary-line"><span>Teléfono</span><strong>' + esc(order.customer && order.customer.phone || '') + '</strong></div><div class="gx-summary-line"><span>Dirección</span><strong>' + esc(order.customer && order.customer.address || 'Recojo coordinado') + '</strong></div><div class="gx-summary-line"><span>Método de pago</span><strong>' + esc(order.payment) + '</strong></div><div class="gx-summary-line"><span>Estado del pago</span><strong>' + esc(paymentStateLabel(order)) + '</strong></div></div></div>' +
           '<aside class="gx-summary-card"><h2>Totales</h2><div class="gx-summary-list"><div class="gx-summary-line"><span>Subtotal</span><strong>' + money(order.subtotal) + '</strong></div><div class="gx-summary-line"><span>Envío</span><strong>' + (order.shippingCost == null ? 'Por cotizar' : money(order.shippingCost)) + '</strong></div><div class="gx-summary-line total"><span>Total</span><strong>' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</strong></div></div>' +
             '<div class="gx-summary-actions"><button type="button" class="btn btn-primary btn-block" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Descargar recibo PDF</button><button type="button" class="btn btn-soft btn-block" data-copy-order="' + attr(order.code) + '">' + icon('copy', 'icon-sm') + 'Copiar resumen</button><a class="btn btn-ghost btn-block" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Coordinar por WhatsApp</a></div>' +
             '<p class="gx-tiny gx-muted" style="margin-top:10px">Recibo interno generado con datos reales. No es factura SUNAT. ' + (order.source === 'local' ? 'Solicitud local: no confirmada.' : '') + '</p></aside></div></div>',
@@ -2922,7 +2962,7 @@
     const p = (state.content && state.content.payments) || FALLBACK_CONTENT.payments;
     const cardEnabled = Boolean(CFG.culqiPublicKey);
     const methods = [
-      { name: 'Yape', icon: 'phone', state: 'Disponible para coordinación', detail: 'El pedido queda pendiente hasta que el equipo confirme el abono. No se marca como pagado automáticamente.' },
+      { name: 'Yape', icon: 'phone', state: 'Disponible para coordinación', detail: 'Yapea al ' + yapeInfo().number + ' el monto exacto de tu pedido. Queda en «Pago pendiente» hasta verificar el abono real en Yape; nunca por captura de pantalla.' },
       { name: 'Plin', icon: 'phone', state: 'Disponible para coordinación', detail: 'Mismo flujo que Yape: coordinación por el canal oficial y confirmación manual del abono.' },
       { name: 'Transferencia bancaria', icon: 'creditCard', state: 'Disponible para coordinación', detail: 'Los datos bancarios se comparten por el canal oficial. No se publican números de cuenta en el catálogo.' },
       { name: 'Tarjeta', icon: 'creditCard', state: cardEnabled ? 'Disponible' : 'Próximamente', detail: cardEnabled ? 'El pago se procesa con el proveedor. GALAX no recibe ni almacena el número completo de tarjeta ni el CVV.' : 'El pago con tarjeta no está disponible todavía. No se simula un pago ni se solicita información sensible por chat.' }
@@ -3064,7 +3104,7 @@
         let html = '';
         if (CLOUD && CLOUD.configured && CLOUD.configured() && CLOUD.trackOrder) {
           const ord = await CLOUD.trackOrder(code, contact).catch(() => null);
-          if (ord) html = '<div class="gx-legal-box"><h2>Pedido ' + esc(ord.code) + '</h2><p><span class="badge ' + statusClass(ord.status) + '">' + esc(statusLabel(ord.status)) + '</span> · ' + esc(dateLong(ord.date)) + '</p><p>Total: <strong>' + money(ord.total) + '</strong> · Pago: ' + esc(ord.payment || '—') + '</p>' + (ord.items && ord.items.length ? '<ul>' + ord.items.map((it) => '<li>' + esc(it.qty + '× ' + it.name + ' (' + it.code + ')') + '</li>').join('') + '</ul>' : '') + '<p class="gx-tiny gx-muted">Coordinación y entrega por el canal oficial de WhatsApp.</p></div>';
+          if (ord) html = '<div class="gx-legal-box"><h2>Pedido ' + esc(ord.code) + '</h2><p><span class="badge ' + paymentStateClass(ord) + '">' + esc(paymentStateLabel(ord)) + '</span> · ' + esc(dateLong(ord.date)) + '</p><p>Total: <strong>' + money(ord.total) + '</strong> · Pago: ' + esc(ord.payment || '—') + '</p>' + (ord.items && ord.items.length ? '<ul>' + ord.items.map((it) => '<li>' + esc(it.qty + '× ' + it.name + ' (' + it.code + ')') + '</li>').join('') + '</ul>' : '') + '<p class="gx-tiny gx-muted">Coordinación y entrega por el canal oficial de WhatsApp.</p></div>';
         }
         if (!html && CLOUD && CLOUD.configured && CLOUD.configured() && CLOUD.trackTicket) {
           const tk = await CLOUD.trackTicket(code, contact).catch(() => null);
