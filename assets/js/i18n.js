@@ -467,7 +467,7 @@
     if (!node || node.nodeType !== 3) return;
     if (node.parentElement && /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE|PRE)$/.test(node.parentElement.tagName)) return;
     if (node.parentElement && node.parentElement.closest && node.parentElement.closest('.gx-lang')) return;
-    if (node.parentElement && node.parentElement.closest && node.parentElement.closest('.product-title, .gx-spec-line, .gx-brand-line, .gx-price-row')) return;
+    // Todo el texto visible se traduce (incluidos titulos de producto); mtSkip ya protege numeros y precios.
     if (node.__gxLang === lang && node.__gxMt === mt.version) return;
     if (node.__gxOrig === undefined) node.__gxOrig = node.nodeValue;
     const next = translateValue(node.__gxOrig);
