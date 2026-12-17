@@ -1328,7 +1328,7 @@
         '<button type="button" class="gx-page-btn gx-page-nav" data-page="' + (page + 1) + '" aria-label="Página siguiente"' + (page === totalPages ? ' disabled' : '') + '><span>Siguiente</span>' + icon('chevronRight') + '</button>' +
         '<button type="button" class="gx-page-btn gx-page-edge" data-page="' + totalPages + '" aria-label="Última página"' + (page === totalPages ? ' disabled' : '') + '>' + icon('chevronRight') + icon('chevronRight') + '</button>' +
       '</div>' +
-      '<span class="gx-page-info">Página <strong>' + page + '</strong> de ' + totalPages + '</span></nav>';
+      '<span class="gx-page-info">' + 'Página ' + page + ' de ' + totalPages + '</span></nav>';
   }
 
   function skeletonGrid(count) {

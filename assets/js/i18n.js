@@ -205,6 +205,40 @@
     'Idioma': 'Idioma', 'ES': 'ES', 'EN': 'EN'
   };
 
+  /* Ampliacion: cadenas de la tienda que faltaban (ES -> EN) y patrones con numeros. */
+  Object.assign(DICT, {
+    'Catálogo completo': 'Full catalog',
+    'Precios y stock del inventario real. La disponibilidad se valida antes de confirmar el pedido.': 'Real inventory prices and stock. Availability is validated before confirming the order.',
+    'Búsqueda avanzada': 'Advanced search',
+    'Búsqueda avanzada con filtros': 'Advanced search with filters',
+    'Filtros': 'Filters',
+    'Búsqueda': 'Search',
+    'Relevancia': 'Relevance',
+    'Menor precio': 'Lowest price',
+    'Mayor precio': 'Highest price',
+    'Nombre A–Z': 'Name A–Z',
+    'Novedades': 'Newest',
+    'Mayor stock': 'Highest stock',
+    'Solo con stock': 'In stock only',
+    'Solo con foto real': 'Real photo only',
+    'Marca, modelo o código': 'Brand, model or code',
+    'Todas las categorías': 'All categories',
+    'Buscar productos, marcas, modelos…': 'Search products, brands, models…',
+    'Rango de precio': 'Price range',
+    'Aplicar precio': 'Apply price',
+    'Limpiar filtros': 'Clear filters',
+    'Ordenar por': 'Sort by',
+    'Disponibilidad': 'Availability',
+    'Categorías': 'Categories',
+    'Envíos a domicilio': 'Home delivery',
+    'Stock y precios reales': 'Real stock and prices',
+    'Entrar': 'Sign in',
+    'Página': 'Page',
+    'Cargando catálogo…': 'Loading catalog…',
+    'producto(s) · página # de #': 'product(s) · page # of #',
+    '# producto(s) · página # de #': '# product(s) · page # of #',
+    'página # de #': 'page # of #'
+  });
   function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
   const LOOKUP = {};
   Object.keys(DICT).forEach((k) => { LOOKUP[norm(k)] = DICT[k]; });
@@ -244,10 +278,53 @@
     zh: ['首页', '目录', '服务', '关于我们', '联系我们', '我的账户', '收藏夹', '购物车', '搜索', '登录', '退出登录', '创建账户', '加入购物车', '立即购买', '查看目录', '下一页', '上一页', '取消', '确定', '关闭', '有货', '已售罄', '价格', '总计', '配送', 'WhatsApp', '菜单', '商店', '首选项', '完成订单'],
     ja: ['ホーム', 'カタログ', 'サービス', '会社概要', 'お問い合わせ', 'マイアカウント', 'お気に入り', 'カート', '検索', 'ログイン', 'ログアウト', 'アカウント作成', 'カートに追加', '今すぐ購入', 'カタログを見る', '次へ', '前へ', 'キャンセル', 'OK', '閉じる', '在庫あり', '売り切れ', '価格', '合計', '配送', 'WhatsApp', 'メニュー', 'ストア', '設定', '注文を確定'],
   };
+  /* Paquetes EXTRA por idioma: cadenas de la tienda fuera del nucleo.
+     Se completan por tandas; si falta una cadena se usa el diccionario EN y luego el original. */
+  const EXTRA = {
+    zh: {
+      'Catálogo completo': '完整目录',
+      'Precios y stock del inventario real. La disponibilidad se valida antes de confirmar el pedido.': '真实库存的价格与库存。确认订单前会核实可用性。',
+      'Búsqueda avanzada': '高级搜索',
+      'Búsqueda avanzada con filtros': '带筛选的高级搜索',
+      'Filtros': '筛选',
+      'Búsqueda': '搜索',
+      'Relevancia': '相关性',
+      'Menor precio': '价格从低到高',
+      'Mayor precio': '价格从高到低',
+      'Nombre A–Z': '名称 A–Z',
+      'Novedades': '最新',
+      'Mayor stock': '库存最多',
+      'Solo con stock': '仅显示有货',
+      'Solo con foto real': '仅显示实拍图',
+      'Marca, modelo o código': '品牌、型号或代码',
+      'Todas las categorías': '所有分类',
+      'Buscar productos, marcas, modelos…': '搜索产品、品牌、型号…',
+      'Buscar productos': '搜索产品',
+      'Rango de precio': '价格范围',
+      'Aplicar precio': '应用价格',
+      'Limpiar filtros': '清除筛选',
+      'Ordenar por': '排序方式',
+      'Disponibilidad': '可用性',
+      'Categorías': '分类',
+      'Envíos a domicilio': '送货上门',
+      'Stock y precios reales': '真实库存与价格',
+      'Entrar': '登录',
+      'Página': '页面',
+      'Cargando catálogo…': '正在加载目录…',
+      'Menú': '菜单',
+      'producto(s) · página # de #': '个产品 · 第 # 页，共 # 页',
+      '# producto(s) · página # de #': '# 个产品 · 第 # 页，共 # 页',
+      'página # de #': '第 # 页，共 # 页'
+    }
+  };
   const PACKS = {};
   Object.keys(PACKS_RAW).forEach(function (code) {
     PACKS[code] = {};
     CORE_KEYS.forEach(function (k, i) { const v = PACKS_RAW[code][i]; if (v) PACKS[code][norm(CORE_ES[i])] = v; });
+  });
+  Object.keys(EXTRA).forEach(function (code) {
+    PACKS[code] = PACKS[code] || {};
+    Object.keys(EXTRA[code]).forEach(function (k) { PACKS[code][norm(k)] = EXTRA[code][k]; });
   });
 
   function getLang() {
@@ -257,21 +334,34 @@
   let lang = getLang();
   const listeners = new Set();
 
+  function lookupWithPattern(map, key) {
+    if (!map) return undefined;
+    if (map[key] !== undefined) return map[key];
+    const nums = key.match(/\d+/g);
+    if (!nums) return undefined;
+    const tpl = map[key.replace(/\d+/g, '#')];
+    if (tpl === undefined) return undefined;
+    let i = 0;
+    return String(tpl).replace(/#/g, function () { return i < nums.length ? nums[i++] : '#'; });
+  }
+
   function t(str) {
     const key = norm(str);
     if (!key) return str;
     if (lang === 'es') return str;
-    const pack = PACKS[lang];
-    if (pack && pack[key]) return pack[key];
-    return LOOKUP[key] || str;
+    const fromPack = lookupWithPattern(PACKS[lang], key);
+    if (fromPack !== undefined) return fromPack;
+    const fromDict = lookupWithPattern(LOOKUP, key);
+    return fromDict !== undefined ? fromDict : str;
   }
 
   function translateValue(value) {
     if (lang === 'es') return value;
     const key = norm(value);
-    const pack = PACKS[lang];
-    if (pack && pack[key]) return pack[key];
-    return LOOKUP[key] || value;
+    const fromPack = lookupWithPattern(PACKS[lang], key);
+    if (fromPack !== undefined) return fromPack;
+    const fromDict = lookupWithPattern(LOOKUP, key);
+    return fromDict !== undefined ? fromDict : value;
   }
 
   function applyToNode(node) {
