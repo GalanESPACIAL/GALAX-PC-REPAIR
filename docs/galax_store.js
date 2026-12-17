@@ -1321,12 +1321,14 @@
       return gap + '<button type="button" class="gx-page-btn ' + (n === page ? 'is-active' : '') + '" data-page="' + n + '" aria-label="Página ' + n + '"' + (n === page ? ' aria-current="page"' : '') + '>' + n + '</button>';
     }).join('');
     return '<nav class="gx-pagination" aria-label="Paginación del catálogo">' +
-      '<button type="button" class="gx-page-btn" data-page="1" aria-label="Primera página"' + (page === 1 ? ' disabled' : '') + '>' + icon('chevronLeft') + icon('chevronLeft') + '</button>' +
-      '<button type="button" class="gx-page-btn" data-page="' + (page - 1) + '" aria-label="Página anterior"' + (page === 1 ? ' disabled' : '') + '>Anterior</button>' +
-      buttons +
-      '<button type="button" class="gx-page-btn" data-page="' + (page + 1) + '" aria-label="Página siguiente"' + (page === totalPages ? ' disabled' : '') + '>Siguiente</button>' +
-      '<button type="button" class="gx-page-btn" data-page="' + totalPages + '" aria-label="Última página"' + (page === totalPages ? ' disabled' : '') + '>' + icon('chevronRight') + icon('chevronRight') + '</button>' +
-      '<span class="gx-page-info">Página ' + page + ' de ' + totalPages + '</span></nav>';
+      '<div class="gx-page-controls">' +
+        '<button type="button" class="gx-page-btn gx-page-edge" data-page="1" aria-label="Primera página"' + (page === 1 ? ' disabled' : '') + '>' + icon('chevronLeft') + icon('chevronLeft') + '</button>' +
+        '<button type="button" class="gx-page-btn gx-page-nav" data-page="' + (page - 1) + '" aria-label="Página anterior"' + (page === 1 ? ' disabled' : '') + '>' + icon('chevronLeft') + '<span>Anterior</span></button>' +
+        '<div class="gx-page-numbers">' + buttons + '</div>' +
+        '<button type="button" class="gx-page-btn gx-page-nav" data-page="' + (page + 1) + '" aria-label="Página siguiente"' + (page === totalPages ? ' disabled' : '') + '><span>Siguiente</span>' + icon('chevronRight') + '</button>' +
+        '<button type="button" class="gx-page-btn gx-page-edge" data-page="' + totalPages + '" aria-label="Última página"' + (page === totalPages ? ' disabled' : '') + '>' + icon('chevronRight') + icon('chevronRight') + '</button>' +
+      '</div>' +
+      '<span class="gx-page-info">Página <strong>' + page + '</strong> de ' + totalPages + '</span></nav>';
   }
 
   function skeletonGrid(count) {
