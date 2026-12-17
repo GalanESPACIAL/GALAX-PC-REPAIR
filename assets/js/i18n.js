@@ -334,6 +334,99 @@
   let lang = getLang();
   const listeners = new Set();
 
+  /* ------------------------------------------------------------------
+     Traduccion automatica de respaldo (MT) para textos sin traduccion
+     manual en el idioma elegido. Solo envia texto PUBLICO de la
+     interfaz (nunca datos de formularios ni de usuarios), cachea cada
+     frase en localStorage y actualiza la pagina sin recargar.
+     ------------------------------------------------------------------ */
+  const MT_SEP = '\n\u00a7\u00a7\n';
+  const MT_CODE = { zh: 'zh-CN' };
+  const mt = { cache: {}, queue: new Map(), busy: false, reqs: 0, version: 0, enabled: true };
+  function mtDisabled() {
+    try { if (localStorage.getItem('galax_mt_off') === '1') return true; } catch (e) {}
+    return !mt.enabled || !navigator.onLine || lang === 'es';
+  }
+  function mtLoad(l) {
+    try { return JSON.parse(localStorage.getItem('galax_mt_' + l) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function mtSave() {
+    try {
+      const keys = Object.keys(mt.cache);
+      if (keys.length > 1500) { keys.slice(0, 500).forEach(function (k) { delete mt.cache[k]; }); }
+      localStorage.setItem('galax_mt_' + lang, JSON.stringify(mt.cache));
+    } catch (e) {}
+  }
+  function mtSkip(s) {
+    if (!s || s.length > 240) return true;
+    if (!/[A-Za-z\u00c0-\u024f]/.test(s)) return true;                    // solo numeros/simbolos
+    if (/^(S\/ ?[\d.,]+|PEN ?S\/ ?[\u00b7-]? ?USD ?\$?)$/.test(s.trim())) return true; // precios
+    return false;
+  }
+  function mtQueue(key, value) {
+    if (mtSkip(value)) return;
+    if (mt.cache[key] !== undefined) return;
+    if (!mt.queue.has(key)) mt.queue.set(key, value);
+    if (!mt.busy && !mt.timer) mt.timer = setTimeout(function () { mt.timer = 0; mtFlush(); }, 250);
+  }
+  function mtStore(key, translated) {
+    if (!translated || translated === key) return;
+    mt.cache[key] = translated;
+    mt.version++;
+    mtSave();
+  }
+  async function mtRequest(text) {
+    const tl = MT_CODE[lang] || lang;
+    try {
+      const u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=es&tl=' + encodeURIComponent(tl) + '&dt=t&q=' + encodeURIComponent(text);
+      const r = await fetch(u);
+      if (r.ok) {
+        const j = await r.json();
+        const out = (j && j[0] && j[0].map) ? j[0].map(function (seg) { return seg && seg[0] ? seg[0] : ''; }).join('') : '';
+        if (out && out.trim()) return out.trim();
+      }
+    } catch (e) {}
+    try {
+      const u2 = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=' + encodeURIComponent('es|' + tl);
+      const r2 = await fetch(u2);
+      const j2 = await r2.json();
+      const out2 = j2 && j2.responseData && j2.responseData.translatedText;
+      if (out2 && !/QUERY LENGTH LIMIT|MYMEMORY WARNING|INVALID/i.test(out2)) return out2;
+    } catch (e) {}
+    return null;
+  }
+  function mtFlush() {
+    if (mt.busy || mtDisabled() || mt.reqs >= 90) return;
+    const batch = [];
+    let len = 0;
+    for (const entry of mt.queue) {
+      const add = entry[1].length + MT_SEP.length;
+      if (batch.length && len + add > 460) break;
+      batch.push(entry);
+      len += add;
+      if (batch.length >= 8) break;
+    }
+    if (!batch.length) return;
+    batch.forEach(function (e) { mt.queue.delete(e[0]); });
+    const joined = batch.map(function (e) { return e[1]; }).join(MT_SEP);
+    mt.busy = true;
+    mt.reqs++;
+    mtRequest(joined).then(function (res) {
+      if (!res) return;
+      if (batch.length === 1) { mtStore(batch[0][0], res); return; }
+      const parts = res.split(/\s*\u00a7\u00a7\s*/).map(function (s) { return s.trim(); });
+      if (parts.length === batch.length) {
+        batch.forEach(function (e, i) { mtStore(e[0], parts[i]); });
+      }
+    }).catch(function () {}).finally(function () {
+      mt.busy = false;
+      if (mt.queue.size) setTimeout(mtFlush, 380);
+      else {
+        apply(document.body);
+      }
+    });
+  }
+
   function lookupWithPattern(map, key) {
     if (!map) return undefined;
     if (map[key] !== undefined) return map[key];
@@ -352,7 +445,10 @@
     const fromPack = lookupWithPattern(PACKS[lang], key);
     if (fromPack !== undefined) return fromPack;
     const fromDict = lookupWithPattern(LOOKUP, key);
-    return fromDict !== undefined ? fromDict : str;
+    if (fromDict !== undefined) return fromDict;
+    if (mt.cache[key] !== undefined) return mt.cache[key];
+    if (!mtDisabled()) mtQueue(key, String(str));
+    return str;
   }
 
   function translateValue(value) {
@@ -361,18 +457,23 @@
     const fromPack = lookupWithPattern(PACKS[lang], key);
     if (fromPack !== undefined) return fromPack;
     const fromDict = lookupWithPattern(LOOKUP, key);
-    return fromDict !== undefined ? fromDict : value;
+    if (fromDict !== undefined) return fromDict;
+    if (mt.cache[key] !== undefined) return mt.cache[key];
+    if (!mtDisabled()) mtQueue(key, String(value));
+    return value;
   }
 
   function applyToNode(node) {
     if (!node || node.nodeType !== 3) return;
     if (node.parentElement && /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE|PRE)$/.test(node.parentElement.tagName)) return;
     if (node.parentElement && node.parentElement.closest && node.parentElement.closest('.gx-lang')) return;
-    if (node.__gxLang === lang) return;
+    if (node.parentElement && node.parentElement.closest && node.parentElement.closest('.product-title, .gx-spec-line, .gx-brand-line, .gx-price-row')) return;
+    if (node.__gxLang === lang && node.__gxMt === mt.version) return;
     if (node.__gxOrig === undefined) node.__gxOrig = node.nodeValue;
     const next = translateValue(node.__gxOrig);
     if (node.nodeValue !== next) node.nodeValue = next;
     node.__gxLang = lang;
+    node.__gxMt = mt.version;
   }
 
   const ATTRS = ['placeholder', 'aria-label', 'title', 'value'];
@@ -426,6 +527,9 @@
       if (next === lang) { try { localStorage.setItem(LS_KEY, next); } catch {} return; }
     }
     lang = next;
+    mt.cache = mtLoad(lang);
+    mt.queue.clear();
+    mt.version++;
     try { localStorage.setItem(LS_KEY, lang); } catch {}
     document.documentElement.setAttribute('lang', lang);
     document.documentElement.setAttribute('dir', (lang === 'he' || lang === 'ar') ? 'rtl' : 'ltr');
