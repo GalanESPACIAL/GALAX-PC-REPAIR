@@ -468,6 +468,8 @@
     if (node.parentElement && /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE|PRE)$/.test(node.parentElement.tagName)) return;
     if (node.parentElement && node.parentElement.closest && node.parentElement.closest('.gx-lang')) return;
     // Todo el texto visible se traduce (incluidos titulos de producto); mtSkip ya protege numeros y precios.
+    // Excepcion: los mensajes que escribe el propio usuario en el chat se dejan intactos.
+    if (node.parentElement && node.parentElement.closest && node.parentElement.closest('.airi-msg.user')) return;
     if (node.__gxLang === lang && node.__gxMt === mt.version) return;
     if (node.__gxOrig === undefined) node.__gxOrig = node.nodeValue;
     const next = translateValue(node.__gxOrig);

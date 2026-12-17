@@ -359,17 +359,32 @@ function scoreVoice(v) {
   return s;
 }
 
-function pickVoice() {
+function selectedLangCode() {
+  try { return (window.GALAX_I18N && window.GALAX_I18N.lang && window.GALAX_I18N.lang()) || 'es'; } catch (e) { return 'es'; }
+}
+
+const SPEECH_LANG = { es: 'es-PE', en: 'en-US', pt: 'pt-BR', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', zh: 'zh-CN', ja: 'ja-JP', ru: 'ru-RU', hi: 'hi-IN', ar: 'ar-SA', he: 'he-IL', tr: 'tr-TR', vi: 'vi-VN', nl: 'nl-NL', pl: 'pl-PL', sv: 'sv-SE', da: 'da-DK', no: 'nb-NO', fi: 'fi-FI', cs: 'cs-CZ', sk: 'sk-SK', sl: 'sl-SI', hr: 'hr-HR', hu: 'hu-HU', ro: 'ro-RO', bg: 'bg-BG', el: 'el-GR', et: 'et-EE', lv: 'lv-LV', lt: 'lt-LT', ga: 'ga-IE', mt: 'mt-MT' };
+
+function pickVoice(want) {
   const voices = ('speechSynthesis' in window) ? (speechSynthesis.getVoices() || []) : [];
   if (!voices.length) return null;
+  const base = String(want || 'es').slice(0, 2).toLowerCase();
+  // 1) Voz que coincida con el idioma elegido.
+  const same = voices.filter((v) => String(v.lang || '').toLowerCase().startsWith(base));
+  if (same.length) {
+    const best = same.find((v) => /google|natural|neural/i.test(v.name)) || same[0];
+    try { localStorage.setItem('galax_preview_voice_name_' + base, best.name); } catch (e) {}
+    return best;
+  }
+  // 2) Respaldo: la voz guardada o la mejor en español.
   let saved = null;
-  try { saved = localStorage.getItem('galax_preview_voice_name'); } catch {}
+  try { saved = localStorage.getItem('galax_preview_voice_name_' + base); } catch (e) {}
   let chosen = saved ? voices.find((v) => v.name === saved && scoreVoice(v) > 0) : null;
   if (!chosen) {
     const ranked = voices.map((v) => ({ v, s: scoreVoice(v) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
     chosen = ranked.length ? ranked[0].v : (voices.find((v) => /^es/i.test(v.lang)) || voices[0]);
   }
-  try { localStorage.setItem('galax_preview_voice_name', chosen.name); } catch {}
+  try { localStorage.setItem('galax_preview_voice_name_' + base, chosen.name); } catch (e) {}
   return chosen;
 }
 
@@ -382,11 +397,11 @@ function speak(text) {
   return new Promise((resolve) => {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(clean);
-    u.lang = 'es-PE';
+    u.lang = SPEECH_LANG[selectedLangCode()] || 'es-PE';
     u.rate = 1.09;
     u.pitch = 1.25;
     u.volume = 1;
-    const v = pickVoice();
+    const v = pickVoice(u.lang);
     if (v) u.voice = v;
     u.onstart = () => {
       const ms = Math.min(4200, 900 + clean.length * 32);
@@ -685,7 +700,13 @@ document.addEventListener('click', (e) => {
   const sp = e.target.closest('[data-speak]');
   if (sp) {
     const m = sp.closest('.airi-msg');
-    if (m?.dataset.plain) speak(m.dataset.plain);
+    if (m) {
+      // Leer el texto tal como se muestra (ya traducido al idioma elegido).
+      const clone = m.cloneNode(true);
+      clone.querySelectorAll('.speak-row, button, .airi-links').forEach((n) => n.remove());
+      const shown = (clone.innerText || clone.textContent || '').trim();
+      speak(shown || m.dataset.plain || '');
+    }
     return;
   }
   const pcard = e.target.closest('.airi-product[data-pcode]');
