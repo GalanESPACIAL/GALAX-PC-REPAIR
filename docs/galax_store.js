@@ -2723,7 +2723,8 @@
     return '<div class="gx-notice is-info">' + icon('info') + '<div><strong>' + esc(title || 'Esta función todavía no está disponible') + '</strong><p style="margin-top:4px">' + esc(detail || 'Estamos terminando de habilitar las cuentas y los pedidos en línea. Mientras tanto, el carrito, los favoritos y las solicitudes locales funcionan en este dispositivo.') + '</p><p style="margin-top:6px">No necesitas hacer nada más: el equipo continuará la coordinación por WhatsApp cuando confirmes tu pedido.</p></div></div>';
   }
   function authTabs(active) {
-    return '<div class="gx-auth-tabs"><a href="#/login" class="' + (active === 'login' ? 'is-active' : '') + '">Iniciar sesión</a><a href="#/registro" class="' + (active === 'registro' ? 'is-active' : '') + '">Crear cuenta</a><a href="#/recuperar" class="' + (active === 'recuperar' ? 'is-active' : '') + '">Recuperar</a></div>';
+    // Un solo acceso: sin las 3 pestanas; la navegacion queda en los enlaces de la tarjeta.
+    return '';
   }
   function renderLogin() {
     const configured = state.cloudConfigured;
