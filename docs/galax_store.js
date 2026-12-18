@@ -3189,8 +3189,16 @@
     const tab = params.get('tab') || 'panel';
     const tabs = [
       { id: 'panel', label: 'Panel' },
-      { id: 'productos', label: 'Productos' }, { id: 'pedidos', label: 'Pedidos' },
-      { id: 'contenido', label: 'Contenido' }, { id: 'festivos', label: 'Festivos' }
+      { id: 'productos', label: 'Productos' },
+      { id: 'galeria', label: 'Galería' },
+      { id: 'categorias', label: 'Categorías' },
+      { id: 'anuncios', label: 'Anuncios' },
+      { id: 'pedidos', label: 'Pedidos' },
+      { id: 'clientes', label: 'Clientes' },
+      { id: 'mensajes', label: 'Mensajes' },
+      { id: 'contenido', label: 'Contenido' },
+      { id: 'festivos', label: 'Festivos' },
+      { id: 'vista', label: 'Vista previa' }
     ];
     renderView('<div class="container"><div class="gx-page-head"><h1>Panel administrativo</h1><p>Sesión: ' + esc(state.user.email || '') + ' · Rol: ' + esc((state.profile && state.profile.role) || 'admin') + '</p></div><div class="gx-admin-tabs">' + tabs.map((t) => '<button type="button" class="' + (t.id === tab ? 'is-active' : '') + '" data-admin-tab="' + t.id + '">' + esc(t.label) + '</button>').join('') + '</div><div id="adminBody"><div class="gx-skeleton-grid"><div class="gx-skeleton" style="height:180px"></div><div class="gx-skeleton" style="height:180px"></div></div></div></div>', function afterAdmin() {
       $$('[data-admin-tab]').forEach((btn) => btn.addEventListener('click', function () { navigate('admin?tab=' + btn.getAttribute('data-admin-tab')); }));
@@ -3204,12 +3212,42 @@
     try {
       if (tab === 'panel') await adminPanelTab(host);
       else if (tab === 'productos') await adminProductsTab(host);
+      else if (tab === 'galeria') await adminGalleryTab(host);
+      else if (tab === 'categorias') await adminCategoriesTab(host);
+      else if (tab === 'anuncios') await adminAdsTab(host);
       else if (tab === 'pedidos') await adminOrdersTab(host);
+      else if (tab === 'clientes') await adminClientsTab(host);
+      else if (tab === 'mensajes') await adminMessagesTab(host);
       else if (tab === 'contenido') await adminContentTab(host);
+      else if (tab === 'vista') await adminPreviewTab(host);
       else await adminFestiveTab(host);
     } catch (error) {
       host.innerHTML = '<div class="gx-notice is-error">' + icon('alert') + '<div>No se pudo cargar esta sección en este momento. Intenta de nuevo más tarde.</div></div>';
     }
+  }
+  function chartCard(title, sub, body) {
+    return '<div class="gx-chart-card"><div class="gx-chart-head"><h3>' + esc(title) + '</h3>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' + body + '</div>';
+  }
+  function chartDonut(segments, center, sub) {
+    const total = segments.reduce((a, s) => a + (Number(s.value) || 0), 0);
+    const r = 52; const C = 2 * Math.PI * r;
+    let acc = 0;
+    const rings = segments.map((s) => {
+      const len = total ? ((Number(s.value) || 0) / total) * C : 0;
+      const ring = '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="' + s.color + '" stroke-width="20" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-acc).toFixed(2) + '" transform="rotate(-90 70 70)"></circle>';
+      acc += len;
+      return ring;
+    }).join('');
+    const legend = segments.map((s) => '<li><i style="background:' + s.color + '"></i><span>' + esc(s.label) + '</span><strong>' + esc(String(s.value)) + '</strong></li>').join('');
+    return '<div class="gx-chart-donut"><svg viewBox="0 0 140 140" role="img" aria-label="' + attr(center + ' ' + sub) + '"><circle cx="70" cy="70" r="' + r + '" fill="none" stroke="rgba(148,163,184,.12)" stroke-width="20"></circle>' + rings + '<text x="70" y="66" text-anchor="middle" class="gx-chart-center">' + esc(center) + '</text><text x="70" y="84" text-anchor="middle" class="gx-chart-sub">' + esc(sub) + '</text></svg><ul class="gx-chart-legend">' + legend + '</ul></div>';
+  }
+  function chartBars(items) {
+    if (!items.length) return '<p class="gx-chart-empty">Sin datos todavía.</p>';
+    const max = Math.max(1, ...items.map((i) => Number(i.value) || 0));
+    return '<ul class="gx-chart-bars">' + items.map((i) => {
+      const pct = Math.max(3, Math.round(((Number(i.value) || 0) / max) * 100));
+      return '<li><span class="gx-bar-label">' + esc(i.label) + '</span><span class="gx-bar-track"><span class="gx-bar-fill" style="width:' + pct + '%;background:' + (i.color || '#3B82F6') + '"></span></span><strong>' + esc(i.display != null ? i.display : String(i.value)) + '</strong></li>';
+    }).join('') + '</ul>';
   }
   async function adminPanelTab(host) {
     // Metricas reales desde Supabase usando la consulta admin existente (sin esquema nuevo).
@@ -3220,6 +3258,7 @@
     const units = rows.reduce((a, r) => a + num(r.stock), 0);
     const low = rows.filter((r) => num(r.stock) > 0 && num(r.stock) <= 3).length;
     const out = rows.filter((r) => num(r.stock) <= 0).length;
+    const available = Math.max(0, total - low - out);
     const value = rows.reduce((a, r) => a + priceOf(r) * num(r.stock), 0);
     const kpi = (label, val, cls) => '<div class="gx-admin-kpi ' + (cls || '') + '"><span>' + esc(label) + '</span><strong>' + val + '</strong></div>';
     let stats = {};
@@ -3229,6 +3268,22 @@
       .slice(0, 8)
       .map(([k, v]) => '<div class="gx-admin-kpi"><span>' + esc(String(k).replace(/_/g, ' ')) + '</span><strong>' + esc(String(v)) + '</strong></div>')
       .join('');
+    let orders = [];
+    try { orders = await CLOUD.adminOrders(); } catch (e) { orders = []; }
+    const catMap = new Map();
+    rows.forEach((r) => {
+      const name = (r.categorias && r.categorias.nombre) || 'Sin categoría';
+      const entry = catMap.get(name) || { units: 0, value: 0 };
+      entry.units += num(r.stock);
+      entry.value += priceOf(r) * num(r.stock);
+      catMap.set(name, entry);
+    });
+    const topCats = Array.from(catMap.entries()).sort((a, b) => b[1].value - a[1].value).slice(0, 6)
+      .map(([name, v]) => ({ label: name, value: v.value, display: money(v.value), color: '#3B82F6' }));
+    const stMap = new Map();
+    orders.forEach((o) => { const s = o.status || 'sin estado'; stMap.set(s, (stMap.get(s) || 0) + 1); });
+    const orderBars = Array.from(stMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6)
+      .map(([s, n]) => ({ label: statusLabel(s), value: n, display: String(n), color: '#8B5CF6' }));
     host.innerHTML = '<h2>Panel de inventario</h2>' +
       '<div class="gx-admin-kpis">' +
         kpi('Total de productos', total) +
@@ -3238,6 +3293,16 @@
         kpi('Valor del inventario', money(value)) +
       '</div>' +
       (statCards ? '<h3 style="margin:14px 0 6px">Estadisticas del servidor</h3><div class="gx-admin-kpis">' + statCards + '</div>' : '') +
+      '<h3 style="margin:14px 0 6px">Gráficos</h3>' +
+      '<div class="gx-charts">' +
+        chartCard('Estado del stock', 'Productos por disponibilidad', chartDonut([
+          { label: 'Disponible', value: available, color: '#34D399' },
+          { label: 'Stock bajo', value: low, color: '#FCD34D' },
+          { label: 'Agotado', value: out, color: '#F87171' }
+        ], String(total), 'productos')) +
+        chartCard('Valor por categoría', 'Top categorías · PEN', chartBars(topCats)) +
+        chartCard('Pedidos por estado', orders.length + ' pedidos recientes', chartBars(orderBars)) +
+      '</div>' +
       '<div class="gx-notice is-info">' + icon('info') + '<div>Datos leidos en vivo de Supabase con tu sesion administrativa. El valor usa precio de venta x unidades disponibles.</div></div>' +
       '<div class="gx-flex gx-wrap" style="margin-top:6px">' +
         '<button type="button" class="btn btn-primary" data-admin-goto="productos">Gestionar stock y precios</button>' +
@@ -3374,6 +3439,283 @@
       try { await CLOUD.deleteFestive(btn.getAttribute('data-festive-delete')); toast('Evento eliminado.', 'info'); loadAdminTab('festivos'); }
       catch (error) { toast('No se pudo eliminar. Intenta de nuevo más tarde.', 'error'); }
     }));
+  }
+
+  /* ------------------------- Módulos portados de la APK admin ------------------------- */
+  function adminField(label, id, value, opts) {
+    const o = opts || {};
+    const input = o.type === 'textarea'
+      ? '<textarea class="input" id="' + id + '"' + (o.placeholder ? ' placeholder="' + attr(o.placeholder) + '"' : '') + '>' + esc(value == null ? '' : value) + '</textarea>'
+      : o.type === 'select'
+        ? '<select class="select" id="' + id + '">' + (o.options || []).map((op) => '<option value="' + attr(op.value) + '"' + (String(op.value) === String(value) ? ' selected' : '') + '>' + esc(op.label) + '</option>').join('') + '</select>'
+        : '<input class="input" id="' + id + '" type="' + (o.type || 'text') + '"' + (o.placeholder ? ' placeholder="' + attr(o.placeholder) + '"' : '') + (o.min != null ? ' min="' + attr(o.min) + '"' : '') + ' value="' + attr(value == null ? '' : value) + '">';
+    return '<div class="field' + (o.span ? ' gx-span-2' : '') + '"><label for="' + id + '">' + esc(label) + '</label>' + input + '</div>';
+  }
+  function adminModal(title, bodyHtml) {
+    openModal('<div class="modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle"><div class="backdrop is-open" data-close-modal></div><div class="modal-card"><button type="button" class="icon-btn modal-close" data-close-modal aria-label="Cerrar">' + icon('close') + '</button><h2 id="adminModalTitle">' + esc(title) + '</h2>' + bodyHtml + '</div></div>');
+  }
+  async function adminCategoriesTab(host) {
+    let rows = []; let error = '';
+    try { rows = await CLOUD.adminCategories(); } catch (e) { error = e.message || ''; }
+    host.innerHTML = '<div class="gx-between gx-wrap"><h2>Categorías (' + rows.length + ')</h2><button type="button" class="btn btn-primary btn-sm" id="adminNewCategory">' + icon('plus', 'icon-sm') + 'Nueva categoría</button></div>' +
+      (error ? '<div class="gx-notice is-error">' + icon('alert') + '<div>No se pudieron cargar las categorías: ' + esc(error) + '</div></div>' : '') +
+      (rows.length ? '<div class="gx-admin-table-wrap"><table class="gx-admin-table"><thead><tr><th>Nombre</th><th>Slug</th><th>Estado</th><th>Color</th><th>Acciones</th></tr></thead><tbody>' +
+        rows.map((r) => '<tr data-cat-id="' + attr(r.id) + '"><td><strong>' + esc(r.nombre || '') + '</strong><br><small class="gx-muted">' + esc(r.descripcion || '') + '</small></td><td class="gx-mono">' + esc(r.slug || '') + '</td><td><span class="badge ' + (r.estado === 'activo' ? 'badge-green' : 'badge-red') + '">' + esc(r.estado || 'activo') + '</span></td><td>' + (r.color ? '<span class="gx-color-dot" style="background:' + attr(r.color) + '"></span> ' + esc(r.color) : '—') + '</td><td><div class="gx-flex"><button type="button" class="btn btn-soft btn-sm" data-cat-edit>Editar</button><button type="button" class="btn btn-danger btn-sm" data-cat-del>Eliminar</button></div></td></tr>').join('') +
+        '</tbody></table></div>' : '<p class="gx-muted">No hay categorías registradas.</p>');
+    const form = (initial) => {
+      const c = initial || { nombre: '', slug: '', descripcion: '', icono: '', color: '#2563EB', estado: 'activo' };
+      adminModal(initial ? 'Editar categoría' : 'Nueva categoría',
+        '<div class="gx-form-grid">' +
+          adminField('Nombre *', 'catNombre', c.nombre) +
+          adminField('Slug (URL)', 'catSlug', c.slug, { placeholder: 'se genera del nombre si lo dejas vacío' }) +
+          adminField('Descripción', 'catDesc', c.descripcion, { span: true }) +
+          adminField('Icono', 'catIcon', c.icono, { placeholder: 'ej. laptop' }) +
+          adminField('Color', 'catColor', c.color || '#2563EB', { type: 'color' }) +
+          adminField('Estado', 'catEstado', c.estado || 'activo', { type: 'select', options: [{ value: 'activo', label: 'Activo' }, { value: 'inactivo', label: 'Inactivo' }] }) +
+        '</div><div class="gx-form-message" id="catMsg" hidden></div><div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-primary" id="catSave">Guardar</button><button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button></div>');
+      $('#catSave').addEventListener('click', async function () {
+        const nombre = $('#catNombre').value.trim();
+        if (!nombre) { authMessage($('#catMsg'), 'El nombre es obligatorio.', 'error'); return; }
+        const slug = $('#catSlug').value.trim() || nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        const patch = { nombre, slug, descripcion: $('#catDesc').value.trim() || null, icono: $('#catIcon').value.trim() || null, color: $('#catColor').value || null, estado: $('#catEstado').value };
+        const btn = $('#catSave'); btn.disabled = true; btn.textContent = 'Guardando…';
+        try { await CLOUD.saveCategory(patch, initial ? initial.id : null); closeModal(); toast('Categoría guardada.', 'success'); loadAdminTab('categorias'); }
+        catch (err) { authMessage($('#catMsg'), 'No se pudo guardar: ' + (err.message || 'intenta de nuevo.'), 'error'); btn.disabled = false; btn.textContent = 'Guardar'; }
+      });
+    };
+    $('#adminNewCategory').addEventListener('click', () => form(null));
+    $$('[data-cat-edit]').forEach((btn) => btn.addEventListener('click', function () {
+      const tr = btn.closest('[data-cat-id]');
+      const row = rows.find((r) => String(r.id) === tr.getAttribute('data-cat-id'));
+      if (row) form(row);
+    }));
+    $$('[data-cat-del]').forEach((btn) => btn.addEventListener('click', async function () {
+      const tr = btn.closest('[data-cat-id]');
+      const row = rows.find((r) => String(r.id) === tr.getAttribute('data-cat-id'));
+      if (!row) return;
+      if (!window.confirm('¿Eliminar la categoría “' + (row.nombre || '') + '”? Los productos que la usan podrían quedar sin categoría.')) return;
+      try { await CLOUD.deleteCategory(row.id); toast('Categoría eliminada.', 'info'); loadAdminTab('categorias'); }
+      catch (err) { toast('No se pudo eliminar: ' + (err.message || 'intenta de nuevo.'), 'error'); }
+    }));
+  }
+  async function adminGalleryTab(host) {
+    let products = []; let error = '';
+    try { products = await CLOUD.adminProducts(''); } catch (e) { error = e.message || ''; }
+    if (!products.length) { host.innerHTML = '<h2>Galería y videos</h2>' + (error ? '<div class="gx-notice is-error">' + icon('alert') + '<div>' + esc(error) + '</div></div>' : '<p class="gx-muted">No hay productos para mostrar.</p>'); return; }
+    let selected = sessionStorage.getItem('galax_admin_gallery_product');
+    if (!selected || !products.some((p) => String(p.id) === String(selected))) selected = String(products[0].id);
+    const prod = products.find((p) => String(p.id) === String(selected));
+    let media = [];
+    try { media = await CLOUD.productMedia(Number(selected)); } catch (e) { error = e.message || ''; }
+    host.innerHTML = '<div class="gx-between gx-wrap"><h2>Galería y videos</h2><select class="select" id="galleryProduct" style="min-width:min(340px,100%)">' + products.map((p) => '<option value="' + attr(p.id) + '"' + (String(p.id) === String(selected) ? ' selected' : '') + '>' + esc((p.codigo || '') + ' · ' + (p.nombre || '')) + '</option>').join('') + '</select></div>' +
+      '<div class="gx-notice is-info">' + icon('info') + '<div>Multimedia de <strong>' + esc(prod.nombre || '') + '</strong>. La foto marcada como principal se usa como imagen del producto en el catálogo.</div></div>' +
+      (error ? '<div class="gx-notice is-error">' + icon('alert') + '<div>No se pudo cargar la multimedia: ' + esc(error) + '</div></div>' : '') +
+      '<div class="gx-media-grid">' +
+        media.map((m) => '<div class="gx-media-card" data-media-id="' + attr(m.id) + '"><div class="gx-media-preview">' + (m.tipo === 'video' ? '<video src="' + attr(m.url) + '" muted playsinline controls></video>' : '<img src="' + attr(m.url) + '" alt="" loading="lazy">') + (m.es_principal ? '<span class="gx-media-badge">Principal</span>' : '') + '</div><div class="gx-media-meta"><span class="gx-mono gx-tiny">' + esc(m.tipo) + ' · orden ' + esc(String(m.orden)) + '</span><div class="gx-flex gx-wrap"><button type="button" class="btn btn-ghost btn-sm" data-media-principal>Principal</button><button type="button" class="btn btn-ghost btn-sm" data-media-cover>Usar como imagen</button><button type="button" class="btn btn-danger btn-sm" data-media-del>' + icon('trash', 'icon-sm') + '</button></div></div></div>').join('') +
+        '<div class="gx-media-add"><h3>Agregar multimedia</h3>' +
+          adminField('Tipo', 'mediaTipo', 'foto', { type: 'select', options: [{ value: 'foto', label: 'Foto' }, { value: 'video', label: 'Video' }] }) +
+          adminField('URL', 'mediaUrl', '', { placeholder: 'https://...' }) +
+          '<div class="field"><label for="mediaFile">Archivo (opcional)</label><input class="input" id="mediaFile" type="file" accept="image/*,video/*"></div>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="mediaAddBtn">' + icon('plus', 'icon-sm') + 'Agregar</button>' +
+          '<div class="gx-form-message" id="mediaMsg" hidden></div>' +
+        '</div>' +
+      '</div>';
+    $('#galleryProduct').addEventListener('change', function () { sessionStorage.setItem('galax_admin_gallery_product', this.value); loadAdminTab('galeria'); });
+    $$('[data-media-principal]').forEach((btn) => btn.addEventListener('click', async function () {
+      const id = btn.closest('[data-media-id]').getAttribute('data-media-id');
+      btn.disabled = true;
+      try {
+        await Promise.all(media.filter((m) => m.es_principal && String(m.id) !== String(id)).map((m) => CLOUD.updateMedia(m.id, 'es_principal', false)));
+        await CLOUD.updateMedia(id, 'es_principal', true);
+        toast('Foto principal actualizada.', 'success'); loadAdminTab('galeria');
+      } catch (err) { toast('No se pudo actualizar: ' + (err.message || ''), 'error'); btn.disabled = false; }
+    }));
+    $$('[data-media-cover]').forEach((btn) => btn.addEventListener('click', async function () {
+      const id = btn.closest('[data-media-id]').getAttribute('data-media-id');
+      const item = media.find((m) => String(m.id) === String(id));
+      if (!item) return;
+      try { await CLOUD.setProductoImagen(Number(selected), item.url); toast('Imagen del producto actualizada.', 'success'); }
+      catch (err) { toast('No se pudo actualizar: ' + (err.message || ''), 'error'); }
+    }));
+    $$('[data-media-del]').forEach((btn) => btn.addEventListener('click', async function () {
+      const id = btn.closest('[data-media-id]').getAttribute('data-media-id');
+      if (!window.confirm('¿Eliminar este archivo de la galería del producto?')) return;
+      try { await CLOUD.deleteMedia(id); toast('Archivo eliminado.', 'info'); loadAdminTab('galeria'); }
+      catch (err) { toast('No se pudo eliminar: ' + (err.message || ''), 'error'); }
+    }));
+    $('#mediaAddBtn').addEventListener('click', async function () {
+      const tipo = $('#mediaTipo').value;
+      const file = $('#mediaFile').files[0];
+      let url = $('#mediaUrl').value.trim();
+      const btn = $('#mediaAddBtn'); btn.disabled = true; btn.textContent = 'Agregando…';
+      try {
+        if (file) url = await CLOUD.uploadStoreFile(tipo === 'video' ? 'product-videos' : 'product-images', 'productos', file);
+        if (!url) { authMessage($('#mediaMsg'), 'Escribe una URL o elige un archivo.', 'error'); btn.disabled = false; btn.innerHTML = icon('plus', 'icon-sm') + 'Agregar'; return; }
+        await CLOUD.addMedia({ producto_id: Number(selected), tipo, url, orden: media.length, es_principal: media.length === 0 });
+        toast('Multimedia agregada.', 'success'); loadAdminTab('galeria');
+      } catch (err) { authMessage($('#mediaMsg'), 'No se pudo agregar: ' + (err.message || ''), 'error'); btn.disabled = false; btn.innerHTML = icon('plus', 'icon-sm') + 'Agregar'; }
+    });
+  }
+  async function adminAdsTab(host) {
+    let rows = []; let error = '';
+    try { rows = await CLOUD.adminAds(); } catch (e) { error = e.message || ''; }
+    host.innerHTML = '<div class="gx-between gx-wrap"><h2>Anuncios y promociones (' + rows.length + ')</h2><button type="button" class="btn btn-primary btn-sm" id="adminNewAd">' + icon('plus', 'icon-sm') + 'Nuevo anuncio</button></div>' +
+      (error ? '<div class="gx-notice is-error">' + icon('alert') + '<div>No se pudieron cargar los anuncios: ' + esc(error) + '</div></div>' : '') +
+      (rows.length ? '<div class="gx-admin-table-wrap"><table class="gx-admin-table"><thead><tr><th>Vista</th><th>Título</th><th>Tipo</th><th>Activo</th><th>Orden</th><th>Fechas</th><th>Acciones</th></tr></thead><tbody>' +
+        rows.map((a) => '<tr data-ad-id="' + attr(a.id) + '"><td>' + (a.imagen_url ? '<img src="' + attr(a.imagen_url) + '" alt="" style="width:56px;height:40px;object-fit:cover;border-radius:6px;background:#060911">' : a.video_url ? icon('video') : '—') + '</td><td><strong>' + esc(a.titulo || '') + '</strong><br><small class="gx-muted">' + esc(a.descripcion || '') + '</small></td><td>' + esc(a.tipo || 'banner') + '</td><td><input type="checkbox" data-ad-active ' + (a.activo ? 'checked' : '') + '></td><td>' + esc(String(a.orden == null ? 0 : a.orden)) + '</td><td class="gx-small">' + esc(a.inicio || 'siempre') + '<br>' + esc(a.fin || '') + '</td><td><div class="gx-flex"><button type="button" class="btn btn-soft btn-sm" data-ad-edit>Editar</button><button type="button" class="btn btn-danger btn-sm" data-ad-del>Eliminar</button></div></td></tr>').join('') +
+        '</tbody></table></div>' : '<p class="gx-muted">No hay anuncios registrados.</p>');
+    const form = (initial) => {
+      const a = initial || { titulo: '', descripcion: '', imagen_url: '', video_url: '', enlace_url: '', tipo: 'banner', activo: true, orden: 0, inicio: '', fin: '' };
+      adminModal(initial ? 'Editar anuncio' : 'Nuevo anuncio',
+        '<div class="gx-form-grid">' +
+          adminField('Título *', 'adTitulo', a.titulo) +
+          adminField('Tipo', 'adTipo', a.tipo || 'banner', { type: 'select', options: [{ value: 'banner', label: 'Banner' }, { value: 'popup', label: 'Popup' }, { value: 'hero', label: 'Hero' }, { value: 'video', label: 'Video' }] }) +
+          adminField('Descripción', 'adDesc', a.descripcion, { span: true, type: 'textarea' }) +
+          adminField('Enlace', 'adLink', a.enlace_url, { placeholder: 'https:// o #/catalogo' }) +
+          adminField('Orden', 'adOrden', a.orden == null ? 0 : a.orden, { type: 'number', min: 0 }) +
+          adminField('Imagen (URL)', 'adImg', a.imagen_url, { placeholder: 'https://...' }) +
+          '<div class="field"><label for="adImgFile">Subir imagen</label><input class="input" id="adImgFile" type="file" accept="image/*"></div>' +
+          adminField('Video (URL)', 'adVideo', a.video_url, { placeholder: 'https://...' }) +
+          '<div class="field"><label for="adVideoFile">Subir video</label><input class="input" id="adVideoFile" type="file" accept="video/*"></div>' +
+          adminField('Inicio', 'adInicio', (a.inicio || '').slice(0, 10), { type: 'date' }) +
+          adminField('Fin', 'adFin', (a.fin || '').slice(0, 10), { type: 'date' }) +
+          '<div class="field gx-span-2"><label class="gx-filter-check"><input type="checkbox" id="adActivo" ' + (a.activo ? 'checked' : '') + '> Anuncio activo</label></div>' +
+        '</div><div class="gx-form-message" id="adMsg" hidden></div><div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-primary" id="adSave">Guardar</button><button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button></div>');
+      $('#adSave').addEventListener('click', async function () {
+        const titulo = $('#adTitulo').value.trim();
+        if (!titulo) { authMessage($('#adMsg'), 'El título es obligatorio.', 'error'); return; }
+        const btn = $('#adSave'); btn.disabled = true; btn.textContent = 'Guardando…';
+        try {
+          let img = $('#adImg').value.trim();
+          let vid = $('#adVideo').value.trim();
+          const fImg = $('#adImgFile').files[0];
+          const fVid = $('#adVideoFile').files[0];
+          if (fImg) img = await CLOUD.uploadStoreFile('product-images', 'anuncios', fImg);
+          if (fVid) vid = await CLOUD.uploadStoreFile('product-videos', 'anuncios', fVid);
+          await CLOUD.saveAd({
+            titulo,
+            descripcion: $('#adDesc').value.trim() || null,
+            tipo: $('#adTipo').value,
+            enlace_url: $('#adLink').value.trim() || null,
+            orden: Number($('#adOrden').value) || 0,
+            activo: $('#adActivo').checked,
+            inicio: $('#adInicio').value || null,
+            fin: $('#adFin').value || null,
+            imagen_url: img || null,
+            video_url: vid || null
+          }, initial ? initial.id : null);
+          closeModal(); toast('Anuncio guardado.', 'success'); loadAdminTab('anuncios');
+        } catch (err) { authMessage($('#adMsg'), 'No se pudo guardar: ' + (err.message || ''), 'error'); btn.disabled = false; btn.textContent = 'Guardar'; }
+      });
+    };
+    $('#adminNewAd').addEventListener('click', () => form(null));
+    $$('[data-ad-edit]').forEach((btn) => btn.addEventListener('click', function () {
+      const tr = btn.closest('[data-ad-id]');
+      const row = rows.find((r) => String(r.id) === tr.getAttribute('data-ad-id'));
+      if (row) form(row);
+    }));
+    $$('[data-ad-del]').forEach((btn) => btn.addEventListener('click', async function () {
+      const tr = btn.closest('[data-ad-id]');
+      const row = rows.find((r) => String(r.id) === tr.getAttribute('data-ad-id'));
+      if (!row) return;
+      if (!window.confirm('¿Eliminar el anuncio “' + (row.titulo || '') + '”?')) return;
+      try { await CLOUD.deleteAd(row.id); toast('Anuncio eliminado.', 'info'); loadAdminTab('anuncios'); }
+      catch (err) { toast('No se pudo eliminar: ' + (err.message || ''), 'error'); }
+    }));
+    $$('[data-ad-active]').forEach((chk) => chk.addEventListener('change', async function () {
+      const tr = chk.closest('[data-ad-id]');
+      try { await CLOUD.saveAd({ activo: chk.checked }, tr.getAttribute('data-ad-id')); toast(chk.checked ? 'Anuncio activado.' : 'Anuncio desactivado.', 'success'); }
+      catch (err) { chk.checked = !chk.checked; toast('No se pudo actualizar: ' + (err.message || ''), 'error'); }
+    }));
+  }
+  async function adminClientsTab(host) {
+    let rows = []; let seen = {}; let error = '';
+    try { rows = await CLOUD.adminProfiles(); } catch (e) { error = e.message || ''; }
+    try { seen = await CLOUD.presenceLastSeen(); } catch (e) { seen = {}; }
+    const lastLabel = (id) => {
+      const ms = seen[id];
+      if (!ms) return 'Sin registro';
+      if (Date.now() - ms < 5 * 60 * 1000) return 'En línea';
+      return dateShort(new Date(ms).toISOString());
+    };
+    host.innerHTML = '<h2>Clientes registrados (' + rows.length + ')</h2>' +
+      '<div class="gx-notice is-info">' + icon('info') + '<div>Cuentas de la tienda. “En línea” usa la presencia compartida con la APK; el resto es la última actividad guardada.</div></div>' +
+      (error ? '<div class="gx-notice is-error">' + icon('alert') + '<div>No se pudieron cargar los clientes: ' + esc(error) + '</div></div>' : '') +
+      (rows.length ? '<div class="gx-admin-table-wrap"><table class="gx-admin-table"><thead><tr><th>Cliente</th><th>Teléfono</th><th>Rol</th><th>Registrado</th><th>Última actividad</th><th>Acción</th></tr></thead><tbody>' +
+        rows.map((p) => '<tr data-client-id="' + attr(p.id) + '"><td><strong>' + esc(p.nombre_completo || p.nombre || 'Cliente') + '</strong><br><small class="gx-muted">' + esc(p.email || '') + '</small></td><td>' + esc(p.telefono || '—') + '</td><td><span class="badge ' + (p.role === 'admin' ? 'badge-violet' : p.role === 'editor' ? 'badge-cyan' : 'badge-green') + '">' + esc(p.role || 'customer') + '</span></td><td class="gx-small">' + esc(p.created_at ? dateShort(p.created_at) : '—') + '</td><td class="gx-small">' + esc(lastLabel(p.id)) + '</td><td>' + (state.user && p.id === state.user.id ? '<span class="gx-muted gx-small">Tu cuenta</span>' : '<button type="button" class="btn btn-danger btn-sm" data-client-del>Eliminar cuenta</button>') + '</td></tr>').join('') +
+        '</tbody></table></div>' : '<p class="gx-muted">No hay clientes registrados.</p>');
+    $$('[data-client-del]').forEach((btn) => btn.addEventListener('click', async function () {
+      const tr = btn.closest('[data-client-id]');
+      const id = tr.getAttribute('data-client-id');
+      const p = rows.find((r) => r.id === id);
+      if (!window.confirm('¿Eliminar la cuenta de ' + ((p && (p.email || p.nombre_completo)) || id) + '? Sus pedidos se anonimizan y se borra su acceso. No se puede deshacer.')) return;
+      btn.disabled = true; btn.textContent = 'Eliminando…';
+      try { await CLOUD.deleteUserAccount(id); toast('Cuenta eliminada.', 'success'); loadAdminTab('clientes'); }
+      catch (err) { toast('No se pudo eliminar: ' + (err.message || 'la función admin-delete-user debe estar desplegada.'), 'error'); btn.disabled = false; btn.textContent = 'Eliminar cuenta'; }
+    }));
+  }
+  async function adminMessagesTab(host) {
+    let convs = []; let error = '';
+    try { convs = await CLOUD.aiConversations(); } catch (e) { error = e.message || ''; }
+    let selected = sessionStorage.getItem('galax_admin_ai_conv');
+    if (!selected && convs.length) selected = String(convs[0].id);
+    host.innerHTML = '<h2>Mensajes de Airi (IA)</h2>' +
+      '<div class="gx-notice is-info">' + icon('chat') + '<div>Conversaciones guardadas de Airi con los clientes. Solo lectura; no se envía nada en su nombre.</div></div>' +
+      (error ? '<div class="gx-notice is-error">' + icon('alert') + '<div>No se pudieron cargar los mensajes: ' + esc(error) + '</div></div>' : '') +
+      (convs.length ? '<div class="gx-ai-admin"><div class="gx-ai-convs">' + convs.map((cv) => '<button type="button" data-conv-id="' + attr(cv.id) + '" class="' + (String(cv.id) === String(selected) ? 'is-active' : '') + '">' + esc(cv.titulo || cv.title || 'Conversación #' + cv.id) + '<br><small class="gx-muted">' + esc(cv.created_at ? dateShort(cv.created_at) : '') + '</small></button>').join('') + '</div><div class="gx-ai-thread" id="aiThread"><span class="gx-muted gx-small">Cargando…</span></div></div>'
+        : '<div class="gx-state"><span class="icon-wrap">' + icon('chat') + '</span><h3>Sin conversaciones</h3><p>Cuando un cliente hable con Airi en la web, la conversación aparecerá aquí.</p></div>') +
+      '<div class="gx-summary-card gx-mt"><h3>Pregunta de prueba a Airi IA</h3><div class="gx-flex gx-wrap"><input class="input" id="aiTestInput" placeholder="Escribe una pregunta de prueba" style="flex:1;min-width:220px"><button type="button" class="btn btn-primary btn-sm" id="aiTestBtn">' + icon('send', 'icon-sm') + 'Preguntar</button></div><div id="aiTestReply" class="gx-mt"></div></div>';
+    const loadThread = async (id) => {
+      const box = $('#aiThread');
+      if (!box || !id) return;
+      box.innerHTML = '<span class="gx-muted gx-small">Cargando…</span>';
+      try {
+        const msgs = await CLOUD.aiMessages(id);
+        box.innerHTML = msgs.length ? msgs.map((m) => {
+          const role = String(m.rol || m.role || '').toLowerCase();
+          const isUser = role === 'user' || role === 'cliente' || role === 'human';
+          const text = m.contenido || m.content || m.mensaje || '';
+          return '<div class="gx-ai-msg ' + (isUser ? 'is-user' : 'is-ai') + '"><small>' + (isUser ? 'Cliente' : 'Airi') + ' · ' + esc(m.created_at ? dateShort(m.created_at) : '') + '</small>' + esc(text) + '</div>';
+        }).join('') : '<span class="gx-muted gx-small">Esta conversación no tiene mensajes visibles.</span>';
+      } catch (err) { box.innerHTML = '<span class="gx-muted gx-small">No se pudieron cargar los mensajes: ' + esc(err.message || '') + '</span>'; }
+    };
+    $$('[data-conv-id]').forEach((btn) => btn.addEventListener('click', function () {
+      $$('[data-conv-id]').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      sessionStorage.setItem('galax_admin_ai_conv', btn.getAttribute('data-conv-id'));
+      loadThread(btn.getAttribute('data-conv-id'));
+    }));
+    if (selected) loadThread(selected);
+    $('#aiTestBtn').addEventListener('click', async function () {
+      const input = $('#aiTestInput'); const q = input.value.trim();
+      if (!q) return;
+      const btn = $('#aiTestBtn'); btn.disabled = true; btn.textContent = 'Pensando…';
+      $('#aiTestReply').innerHTML = '<span class="gx-muted gx-small">Airi está pensando…</span>';
+      try {
+        const res = await CLOUD.callFunction('ai-chat', { message: q, history: [] });
+        const reply = (res && (res.reply || res.message)) || 'Sin respuesta.';
+        const products = res && res.products && res.products.length ? '<div class="gx-small gx-muted">Productos sugeridos: ' + res.products.map((p) => esc(String(p))).join(', ') + '</div>' : '';
+        $('#aiTestReply').innerHTML = '<div class="gx-ai-msg is-ai"><small>Airi</small>' + esc(reply) + '</div>' + products;
+        input.value = '';
+      } catch (err) { $('#aiTestReply').innerHTML = '<span class="gx-muted gx-small">La IA no está disponible: ' + esc(err.message || '') + '</span>'; }
+      btn.disabled = false; btn.innerHTML = icon('send', 'icon-sm') + 'Preguntar';
+    });
+  }
+  async function adminPreviewTab(host) {
+    const url = location.href.split('#')[0] + '#/inicio';
+    host.innerHTML = '<div class="gx-between gx-wrap"><h2>Vista previa de la tienda</h2><div class="gx-flex gx-wrap"><button type="button" class="btn btn-soft btn-sm" id="previewRefresh">' + icon('refresh', 'icon-sm') + 'Actualizar</button><a class="btn btn-primary btn-sm" href="' + attr(url) + '" target="_blank" rel="noopener">' + icon('external', 'icon-sm') + 'Abrir en pestaña nueva</a></div></div>' +
+      '<div class="gx-notice is-info">' + icon('info') + '<div>Así ve el cliente la tienda ahora mismo. Los cambios guardados en el panel se ven al actualizar.</div></div>' +
+      '<div class="gx-preview-toolbar"><span class="gx-mono gx-tiny">' + esc(url) + '</span><div class="gx-flex"><button type="button" data-preview-size="desktop" class="is-active">Escritorio</button><button type="button" data-preview-size="mobile">Móvil</button></div></div>' +
+      '<div class="gx-preview-frame is-desktop" id="previewFrame"><iframe src="' + attr(url) + '" title="Vista previa de la tienda" loading="lazy"></iframe></div>';
+    $$('[data-preview-size]').forEach((btn) => btn.addEventListener('click', function () {
+      $$('[data-preview-size]').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      $('#previewFrame').className = 'gx-preview-frame is-' + btn.getAttribute('data-preview-size');
+    }));
+    $('#previewRefresh').addEventListener('click', function () {
+      const frame = $('#previewFrame iframe');
+      if (frame) frame.src = frame.src;
+    });
   }
 
   /* ------------------------------------------------------------------ */

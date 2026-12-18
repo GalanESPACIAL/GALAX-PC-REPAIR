@@ -557,6 +557,145 @@
     if (error) throw error;
   }
 
+  /* ------------------- Módulos del panel admin (paridad con la APK) ------------------- */
+  async function adminCategories() {
+    const c = await init();
+    const { data, error } = await c.from('categorias')
+      .select('id,nombre,slug,descripcion,icono,color,estado')
+      .order('nombre', { ascending: true }).limit(300);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function saveCategory(patch, editId) {
+    const c = await init();
+    const query = editId == null
+      ? c.from('categorias').insert(patch)
+      : c.from('categorias').update(patch).eq('id', editId);
+    const { data, error } = await query.select().maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteCategory(id) {
+    const c = await init();
+    const { error } = await c.from('categorias').delete().eq('id', id);
+    if (error) throw error;
+  }
+
+  async function productMedia(productoId) {
+    const c = await init();
+    const { data, error } = await c.from('producto_media')
+      .select('id,producto_id,tipo,url,orden,es_principal')
+      .eq('producto_id', productoId).order('orden', { ascending: true });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function addMedia(row) {
+    const c = await init();
+    const u = await user();
+    const payload = Object.assign({ creado_por: u ? u.id : null }, row);
+    const { data, error } = await c.from('producto_media').insert(payload).select().maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  async function updateMedia(id, campo, valor) {
+    const c = await init();
+    const patch = {}; patch[campo] = valor;
+    const { error } = await c.from('producto_media').update(patch).eq('id', id);
+    if (error) throw error;
+  }
+
+  async function deleteMedia(id) {
+    const c = await init();
+    const { error } = await c.from('producto_media').delete().eq('id', id);
+    if (error) throw error;
+  }
+
+  async function setProductoImagen(productoId, url) {
+    const c = await init();
+    const { error } = await c.from('productos').update({ imagen: url }).eq('id', productoId);
+    if (error) throw error;
+  }
+
+  async function adminAds() {
+    const c = await init();
+    const { data, error } = await c.from('store_anuncios')
+      .select('id,titulo,descripcion,imagen_url,video_url,enlace_url,tipo,activo,orden,inicio,fin')
+      .order('orden', { ascending: true }).limit(200);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function saveAd(patch, editId) {
+    const c = await init();
+    const query = editId == null
+      ? c.from('store_anuncios').insert(patch)
+      : c.from('store_anuncios').update(patch).eq('id', editId);
+    const { data, error } = await query.select().maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteAd(id) {
+    const c = await init();
+    const { error } = await c.from('store_anuncios').delete().eq('id', id);
+    if (error) throw error;
+  }
+
+  async function adminProfiles() {
+    const c = await init();
+    const { data, error } = await c.from('profiles')
+      .select('id,email,nombre_completo,nombre,apellidos,telefono,role,created_at')
+      .order('created_at', { ascending: false }).limit(200);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function presenceLastSeen() {
+    try {
+      const c = await init();
+      const { data, error } = await c.from('usuario_presencia').select('user_id,last_seen_at').limit(500);
+      if (error) return {};
+      const out = {};
+      (data || []).forEach((r) => { if (r.user_id) out[r.user_id] = new Date(r.last_seen_at).getTime(); });
+      return out;
+    } catch (e) { return {}; }
+  }
+
+  async function deleteUserAccount(userId) {
+    const c = await init();
+    const { data, error } = await c.functions.invoke('admin-delete-user', { body: { user_id: userId } });
+    if (error) throw error;
+    return data;
+  }
+
+  async function aiConversations() {
+    const c = await init();
+    const { data, error } = await c.from('ai_conversaciones').select('*').order('created_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function aiMessages(conversacionId) {
+    const c = await init();
+    const { data, error } = await c.from('ai_mensajes').select('*').eq('conversacion_id', conversacionId).order('created_at', { ascending: true }).limit(500);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function uploadStoreFile(bucket, prefix, file) {
+    const c = await init();
+    const ext = (String(file.name || 'archivo').split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+    const path = String(prefix || 'admin').replace(/^\/+|\/+$/g, '') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+    const { error } = await c.storage.from(bucket).upload(path, file, { cacheControl: '3600', upsert: false });
+    if (error) throw error;
+    const { data } = c.storage.from(bucket).getPublicUrl(path);
+    return data.publicUrl;
+  }
+
   async function callFunction(name, body) {
     const c = await init();
     const { data, error } = await c.functions.invoke(name, { body });
@@ -682,6 +821,11 @@
     createOrder, listOrders, getOrderByCode, mapOrder, createTicket, trackOrder, trackTicket, uploadVoucher,
     isAdmin, adminStats, adminProducts, updateProduct, adminOrders, updateOrderStatus,
     loadContent, loadDraft, saveDraft, publishContent, contentVersions,
-    listFestive, saveFestive, deleteFestive, callFunction
+    listFestive, saveFestive, deleteFestive,
+    adminCategories, saveCategory, deleteCategory,
+    productMedia, addMedia, updateMedia, deleteMedia, setProductoImagen,
+    adminAds, saveAd, deleteAd,
+    adminProfiles, presenceLastSeen, deleteUserAccount,
+    aiConversations, aiMessages, uploadStoreFile, callFunction
   };
 })();
