@@ -560,6 +560,9 @@
   }
 
   function bgUrlFor(cfgObj, target, cel) {
+    /* Fondos festivos desactivados por pedido del usuario: la web usa su fondo normal.
+       La libreria y la configuracion se conservan para poder reactivarlos si se desea. */
+    return '';
     var act = cfgObj.backgroundsActive || {};
     var chosen = (act[target] && act[target].bgId) || (act.all && act.all.bgId) || null;
     if (chosen) {
