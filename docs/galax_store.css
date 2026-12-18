@@ -1561,3 +1561,146 @@ a, button, .btn, .gx-page-btn, .gx-icon-btn, .gx-product-card, .gx-contact-card,
 /* Moderar neon: sombras suaves en badges/chips */
 .badge, .gx-payment-chips span, .payment-chip { box-shadow: none !important; }
 .gx-hero h1, .hero h1 { text-wrap: balance; }
+
+/* =====================================================================
+   AIRI CHAT · CORPORATE REFINEMENT (solo estilos)
+   No cambia IDs, clases funcionales, eventos ni logica del chatbot.
+   ===================================================================== */
+.airi-panel {
+  border-radius: 18px !important;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  background: #0B1120 !important;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+  font-family: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+.airi-head {
+  background: rgba(17, 24, 39, .72) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(14px) saturate(130%);
+  border-bottom: 1px solid rgba(255, 255, 255, .08) !important;
+  box-shadow: none !important;
+}
+.airi-head-actions button,
+.airi-head-actions .airi-chip-btn {
+  width: 34px; height: 34px;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, .05) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  color: #CBD5E1 !important;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .18s cubic-bezier(.4,0,.2,1), color .18s, border-color .18s, transform .18s;
+}
+.airi-head-actions button:hover,
+.airi-head-actions .airi-chip-btn:hover {
+  background: rgba(59, 130, 246, .14) !important;
+  border-color: rgba(59, 130, 246, .45) !important;
+  color: #F1F5F9 !important;
+  transform: translateY(-1px);
+}
+
+/* Escenario izquierdo: obsidiana minimalista, sin circuitos de colores */
+.airi-stage {
+  background: linear-gradient(180deg, #070B14 0%, #0F172A 100%) !important;
+}
+.airi-circuit { display: none !important; }
+.airi-stage-grid {
+  opacity: .16 !important;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, .10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, .10) 1px, transparent 1px) !important;
+  background-size: 28px 28px !important;
+}
+.airi-stage-vignette {
+  background: radial-gradient(60% 55% at 50% 42%, rgba(59, 130, 246, .20) 0%, rgba(6, 182, 212, .10) 40%, rgba(7, 11, 20, 0) 72%) !important;
+}
+.airi-canvas {
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+}
+
+/* Chat derecho */
+.airi-body { background: #0B1120 !important; }
+.airi-msg {
+  background: #111827 !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+.airi-panel h1, .airi-panel h2, .airi-panel h3, .airi-panel .airi-welcome * { text-shadow: none !important; }
+
+/* Chips sugeridos */
+.airi-quick .airi-chip-btn,
+.airi-prompts button,
+.airi-suggest button {
+  background: #1E293B !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  border-radius: 999px !important;
+  color: #CBD5E1 !important;
+  font-weight: 600;
+  transition: background .18s cubic-bezier(.4,0,.2,1), border-color .18s, color .18s, transform .18s;
+}
+.airi-quick .airi-chip-btn:hover,
+.airi-prompts button:hover,
+.airi-suggest button:hover {
+  background: #263449 !important;
+  border-color: rgba(59, 130, 246, .5) !important;
+  color: #F1F5F9 !important;
+  transform: translateY(-1px);
+}
+
+/* Tarjetas de producto y enlaces dentro del chat */
+.airi-product {
+  background: #111827 !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  border-radius: 14px !important;
+}
+.airi-links .chip {
+  background: #1E293B !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  border-radius: 999px !important;
+  color: #CBD5E1 !important;
+}
+
+/* Barra de entrada unificada */
+.airi-compose {
+  background: #0F172A !important;
+  border-top: 1px solid rgba(255, 255, 255, .08) !important;
+}
+.airi-form input, .airi-form textarea {
+  background: rgba(15, 23, 42, .65) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  border-radius: 10px !important;
+  color: #F1F5F9 !important;
+}
+.airi-form input:focus, .airi-form textarea:focus {
+  border-color: rgba(59, 130, 246, .6) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .15) !important;
+  outline: none !important;
+}
+.airi-send, .airi-send-hex {
+  border-radius: 10px !important;
+  background: linear-gradient(135deg, #2563EB 0%, #0284C7 100%) !important;
+  clip-path: none !important;
+  -webkit-clip-path: none !important;
+  border: 1px solid rgba(255, 255, 255, .10) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  letter-spacing: .02em;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, .25) !important;
+  transition: box-shadow .18s, transform .18s, filter .18s !important;
+}
+.airi-send:hover, .airi-send-hex:hover {
+  box-shadow: 0 12px 26px rgba(37, 99, 235, .38) !important;
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+/* Aviso legal inferior */
+.airi-footnote { color: #64748B !important; font-size: .68rem !important; }
+.airi-footnote a { color: #94A3B8 !important; text-decoration: underline; text-underline-offset: 2px; }
+.airi-footnote a:hover { color: #CBD5E1 !important; }
+
+/* Boton flotante y puntos de escritura */
+.airi-fab { box-shadow: 0 12px 30px rgba(2, 8, 20, .6) !important; border: 1px solid rgba(255, 255, 255, .12) !important; }
+.airi-typing i { background: #3B82F6 !important; }
