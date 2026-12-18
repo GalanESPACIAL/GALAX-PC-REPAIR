@@ -1874,3 +1874,128 @@ footer, .gx-footer { border-top: 1px solid var(--ent-border) !important; }
 
 /* Estados vacíos */
 .gx-state { border: 1px dashed var(--ent-border-strong) !important; border-radius: var(--ent-radius-lg) !important; background: rgba(13, 19, 34, .5) !important; }
+
+/* =====================================================================
+   SINGLE DESIGN SYSTEM · Autenticacion + Panel Admin (solo CSS)
+   Misma paleta obsidiana de la tienda: #060911 / #0D1322 / #131C31.
+   No toca logica, roles, RLS ni Supabase.
+   ===================================================================== */
+.gx-auth-wrap {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  padding: 28px 0 40px;
+  background:
+    radial-gradient(700px 340px at 50% 0%, rgba(15, 23, 42, .9) 0%, rgba(6, 9, 17, 0) 70%),
+    transparent;
+}
+.gx-auth-card {
+  width: min(460px, 100%);
+  background: #0D1322 !important;
+  border: 1px solid rgba(148, 163, 184, .12) !important;
+  border-radius: 18px !important;
+  padding: clamp(18px, 3vw, 30px) !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.gx-auth-card:hover { border-color: rgba(148, 163, 184, .2) !important; }
+.gx-auth-card h1 { font-size: 1.5rem !important; margin: 14px 0 6px !important; }
+.gx-auth-card > p { color: #94A3B8 !important; font-size: .82rem !important; margin-bottom: 16px !important; }
+.gx-auth-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: #080C16;
+  border: 1px solid rgba(148, 163, 184, .12);
+  border-radius: 12px;
+}
+.gx-auth-tabs a {
+  flex: 1;
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: .8rem;
+  color: #94A3B8;
+  transition: background-color .16s ease, color .16s ease;
+}
+.gx-auth-tabs a:hover { color: #E2E8F0; background: #131C31; }
+.gx-auth-tabs a.is-active { background: linear-gradient(135deg, #2563EB, #3B82F6); color: #fff; box-shadow: 0 6px 16px rgba(37, 99, 235, .25); }
+.gx-auth-form .field + .field { margin-top: 12px; }
+.gx-auth-form .input {
+  background: #080C16 !important;
+  border: 1px solid rgba(148, 163, 184, .12) !important;
+  border-radius: 10px !important;
+  color: #E6EDF7 !important;
+  font-variant-numeric: tabular-nums;
+}
+.gx-auth-form .input:focus {
+  border-color: rgba(59, 130, 246, .65) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .15) !important;
+  outline: none !important;
+}
+.gx-auth-form button[type="submit"] {
+  width: 100%;
+  margin-top: 16px;
+  min-height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563EB, #3B82F6);
+  border: 1px solid rgba(255, 255, 255, .08);
+  color: #fff; font-weight: 700; letter-spacing: .01em;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, .22);
+  transition: filter .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.gx-auth-form button[type="submit"]:hover { filter: brightness(1.06); box-shadow: 0 12px 26px rgba(37, 99, 235, .32); transform: translateY(-1px); }
+.gx-auth-form button[type="submit"]:disabled { opacity: .6; transform: none; }
+.gx-auth-links { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.gx-auth-links a { color: #94A3B8; font-size: .76rem; font-weight: 600; transition: color .16s ease; }
+.gx-auth-links a:hover { color: #93C5FD; }
+.gx-auth-card .gx-filter-check { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; line-height: 1.5; color: #94A3B8; font-size: .78rem; }
+.gx-auth-card .gx-filter-check a { color: #93C5FD; }
+
+/* ---------------- Panel Admin ---------------- */
+.gx-admin-tabs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 5px;
+  background: #0D1322;
+  border: 1px solid rgba(148, 163, 184, .12);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.gx-admin-tabs button {
+  padding: 8px 14px; border-radius: 9px; font-weight: 700; font-size: .78rem;
+  color: #94A3B8; background: transparent; border: 1px solid transparent;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+.gx-admin-tabs button:hover { background: #131C31; color: #E2E8F0; }
+.gx-admin-tabs button.is-active {
+  background: linear-gradient(135deg, #2563EB, #3B82F6); color: #fff;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, .25);
+}
+.gx-admin-table-wrap {
+  background: #0D1322;
+  border: 1px solid rgba(148, 163, 184, .12);
+  border-radius: 14px;
+  overflow: auto;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .3);
+}
+.gx-admin-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.gx-admin-table thead th {
+  position: sticky; top: 0;
+  background: #131C31; color: #94A3B8;
+  text-transform: uppercase; letter-spacing: .08em; font-size: .62rem; font-weight: 800;
+  padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, .12);
+}
+.gx-admin-table tbody td { padding: 10px 12px; border-bottom: 1px solid rgba(148, 163, 184, .08); color: #CBD5E1; font-variant-numeric: tabular-nums; }
+.gx-admin-table tbody tr { transition: background-color .16s ease; }
+.gx-admin-table tbody tr:hover { background: #131C31; }
+.gx-admin-table tbody tr:last-child td { border-bottom: 0; }
+.gx-admin-table .input { height: 32px; padding: 4px 8px; border-radius: 8px; }
+.gx-admin-table .btn { min-height: 30px; padding: 4px 10px; border-radius: 8px; }
+.gx-admin-table-wrap::-webkit-scrollbar { width: 10px; height: 10px; }
+.gx-admin-table-wrap::-webkit-scrollbar-thumb { background: #263450; border-radius: 999px; border: 2px solid #0D1322; }
+
+@media (max-width: 640px) {
+  .gx-auth-card { padding: 16px !important; border-radius: 14px !important; }
+  .gx-admin-tabs button { padding: 7px 10px; font-size: .72rem; }
+}

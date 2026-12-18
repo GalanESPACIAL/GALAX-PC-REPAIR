@@ -2747,7 +2747,7 @@
             await CLOUD.signIn(email, password);
             await refreshAuthState();
             toast('Sesión iniciada.', 'success');
-            navigate('cuenta');
+            navigate(state.isAdmin ? 'admin' : 'cuenta');
           } catch (error) {
             authMessage(msg, 'No pudimos iniciar sesión. Revisa tus datos e inténtalo de nuevo.', 'error');
           } finally { btn.disabled = false; btn.textContent = 'Entrar'; }
@@ -2798,7 +2798,7 @@
             if (result && result.session) {
               await refreshAuthState();
               toast('Cuenta creada y sesión iniciada.', 'success');
-              navigate('cuenta');
+              navigate(state.isAdmin ? 'admin' : 'cuenta');
             } else {
               authMessage(msg, 'Cuenta creada. Revisa tu correo para confirmarla antes de iniciar sesión.', 'ok');
               form.reset();
