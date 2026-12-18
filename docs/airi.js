@@ -308,6 +308,26 @@ function answerFor(text) {
   }
   if (topic(/whatsapp|contacto|telefono|direccion|horario/)) return { text: 'La atención principal es por el grupo oficial de WhatsApp. Coordinamos compras, recojo y servicio técnico por ese canal. No publicamos una dirección que no esté confirmada.', links: [{ text: 'Abrir grupo de WhatsApp', url: WA_GROUP }] };
   if (topic(/camara|foto|imagen|reconocer/)) return { text: 'Puedes adjuntar una imagen con el botón de imagen o cámara. Si el análisis visual no está disponible, te avisaré claramente y no voy a adivinar qué equipo es ni dar un diagnóstico. Puedes enviar la foto por WhatsApp para revisión humana.', links: [{ text: 'Enviar foto por WhatsApp', url: waUrl('Hola, les envío una foto para consultar.') }] };
+  if (topic(/quien eres|que eres|que haces|que puedes|para que sirves|como funcionas|ayudame/)) return { text: 'Soy Airi, la asistente de GALAX PC REPAIR. Te ayudo a elegir equipos del catálogo real, consultar precios y stock, y resolver dudas de compra, envío, pagos, garantía, reparaciones y seguimiento de pedidos. También puedo revisar una foto si el análisis visual está disponible. ¿Qué necesitas?' };
+  if (topic(/gracias|genial|perfecto|excelente|buenisimo|muy bien/)) return { text: '¡Con gusto! Si quieres, dime tu presupuesto o el uso que le darás al equipo y te muestro opciones del catálogo real.' };
+  if (topic(/adios|hasta luego|chau|nos vemos|bye/)) return { text: '¡Hasta luego! Quedo por aquí si necesitas consultar otro equipo o servicio.' };
+  if (topic(/horario|a que hora|atienden|abren|cierran/)) return { text: 'La atención es online y la coordinación de servicio técnico se hace por el grupo oficial de WhatsApp. No publico horarios que no estén confirmados.' };
+  if (topic(/donde estan|ubicacion|direccion|local|tienda fisica/)) return { text: 'GALAX PC REPAIR está en Lima, Perú. La atención y coordinación de recojo o servicio es por WhatsApp; el recojo en taller se coordina sin costo de envío.', links: [{ text: 'Abrir grupo de WhatsApp', url: WA_GROUP }] };
+  if (topic(/como compro|como comprar|hacer un pedido|carrito|checkout|pasos para comprar/)) return { text: 'Para comprar: 1) busca el equipo en el catálogo y agrégalo al carrito, 2) completa tus datos y elige envío o recojo, 3) elige el pago (Yape, Plin o transferencia) y confirma. El pedido queda pendiente hasta que el equipo verifique el abono. Puedo ayudarte a encontrar el equipo que buscas.' };
+  if (topic(/mi pedido|estado de mi pedido|seguimiento|rastrear|tracking|codigo de pedido/)) return { text: 'Puedes revisar el estado de un pedido en «Mis pedidos» de tu cuenta, o en «Seguimiento» con tu código de pedido y correo. Si me das el código (por ejemplo PC-00X) te indico dónde consultarlo.', links: [{ text: 'Ver mis pedidos', url: '#/pedidos' }] };
+  if (topic(/categorias|que venden|tipos de productos/)) {
+    const cats = (catalog?.categories || []).map((c) => c.name).filter(Boolean);
+    return { text: 'En el catálogo encuentro: ' + (cats.length ? cats.join(', ') : 'laptops, computadoras, monitores, periféricos, componentes y redes') + '. Dime qué tipo de equipo buscas y te muestro opciones reales con precio y stock registrados.' };
+  }
+  if (topic(/marcas|que marcas/)) {
+    const brands = (catalog?.brands || []).map((b) => b.name).filter(Boolean);
+    return { text: brands.length ? 'Trabajo con marcas como ' + brands.slice(0, 10).join(', ') + '. Dime la marca y el uso que le darás y te muestro opciones.' : 'Dime la marca que buscas y la encuentro en el catálogo.' };
+  }
+  if (topic(/recomiend|mejor para|comparar|diferencia|vale la pena/)) {
+    const list = findProducts(parseQ(text), 3);
+    if (list.length) return { text: 'Según el catálogo real, estas son buenas opciones para lo que pides. Precios y stock se validan al crear el pedido.', products: list.map((p) => p.code) };
+    return { text: 'Dime para qué lo usarás (gaming, estudio, diseño, programar) y tu presupuesto máximo, y te recomiendo opciones reales del catálogo.' };
+  }
 
   const q = parseQ(text);
   if (!q.category && context.category && /otro|mas|sigue|tambien|otras|distinto|ademas/.test(t)) q.category = context.category;
@@ -324,7 +344,7 @@ function answerFor(text) {
     if (q.min) parts.push('desde ' + money(q.min));
     return { text: 'Encontré ' + list.length + (list.length === 1 ? ' opción' : ' opciones') + ' del catálogo real' + (parts.length ? ' ' + parts.join(', ') : '') + '. Precios y stock son los registrados; se validan al crear el pedido.', products: list.map((p) => p.code) };
   }
-  return { text: 'No encontré una coincidencia exacta en el catálogo publicado. No invento productos, precios ni stock. Puedes pedirme otra categoría, marca o presupuesto, o escribir al equipo por WhatsApp.', links: [{ text: 'Ver WhatsApp', url: waUrl('Hola, busco un equipo y Airi no encontró coincidencia.') }] };
+  return { text: 'No encontré una coincidencia exacta en el catálogo publicado. No invento productos, precios ni stock. Puedo ayudarte con equipos por categoría, marca o presupuesto, stock, pagos, envíos, garantía, reparaciones y seguimiento de pedidos. También puedes escribir al equipo por WhatsApp.', links: [{ text: 'Ver WhatsApp', url: waUrl('Hola, busco un equipo y Airi no encontró coincidencia.') }] };
 }
 
 /* ------------------------------------------------------------------
@@ -500,6 +520,27 @@ async function imageAnswer(image) {
   };
 }
 
+let aiChatState = { checkedAt: 0, available: true };
+async function aiAnswer(text) {
+  const cloud = window.GalaxCloud;
+  if (!cloud || typeof cloud.callFunction !== 'function') return null;
+  if (!aiChatState.available && Date.now() - aiChatState.checkedAt < 5 * 60 * 1000) return null;
+  try {
+    const langCode = selectedLangCode();
+    const payload = {
+      message: langCode && langCode !== 'es' ? text + '\n\n(Responde en el idioma del usuario: ' + langCode + ')' : text,
+      history: history.slice(0, -1).slice(-6).map((h) => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: h.text }))
+    };
+    const res = await cloud.callFunction('ai-chat', payload);
+    aiChatState = { checkedAt: Date.now(), available: true };
+    if (res && (res.reply || res.message)) return { text: String(res.reply || res.message), products: Array.isArray(res.products) ? res.products : [] };
+    return null;
+  } catch (e) {
+    aiChatState = { checkedAt: Date.now(), available: false };
+    return null;
+  }
+}
+
 async function sendMessage(text, image) {
   if (!text && !image) return;
   hideSuggest();
@@ -514,7 +555,7 @@ async function sendMessage(text, image) {
   if (image) {
     a = await imageAnswer(image);
   } else {
-    a = answerFor(q);
+    a = (await aiAnswer(q)) || answerFor(q);
   }
   typing.remove();
   appendMsg('assistant', renderAnswer(a), a.text);
