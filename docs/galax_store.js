@@ -2724,7 +2724,8 @@
   }
   function authTabs(active) {
     // Un solo acceso: sin las 3 pestanas; la navegacion queda en los enlaces de la tarjeta.
-    return '';
+    // Acceso administrativo visible (el panel valida el rol; sin rol solo muestra aviso).
+    return '<div class="gx-auth-admin"><a href="#/admin">' + icon('lock', 'icon-sm') + 'Acceso administrativo</a></div>';
   }
   function renderLogin() {
     const configured = state.cloudConfigured;

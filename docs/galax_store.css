@@ -2008,3 +2008,15 @@ footer, .gx-footer { border-top: 1px solid var(--ent-border) !important; }
 .gx-admin-kpi strong { display: block; color: #fff; font-size: 1.4rem; margin-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .gx-admin-kpi.is-warn strong { color: #FCD34D; }
 .gx-admin-kpi.is-danger strong { color: #FCA5A5; }
+
+/* Enlace de acceso administrativo en la tarjeta de autenticacion */
+.gx-auth-admin { display: flex; justify-content: center; margin-top: 12px; }
+.gx-auth-admin a {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 999px;
+  background: #131C31; border: 1px solid rgba(148, 163, 184, .14);
+  color: #93C5FD; font-size: .74rem; font-weight: 700; letter-spacing: .02em;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.gx-auth-admin a:hover { background: rgba(37, 99, 235, .14); border-color: rgba(59, 130, 246, .45); color: #DBEAFE; }
+.gx-auth-admin .icon { width: 13px; height: 13px; }
