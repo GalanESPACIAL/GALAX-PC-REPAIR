@@ -3334,14 +3334,14 @@
       try { specs = typeof p.especificaciones === 'string' ? JSON.parse(p.especificaciones || '{}') : (p.especificaciones || {}); } catch (e) { specs = {}; }
       const video = specs && specs._video_url ? specs._video_url : '';
       const specsClean = Object.assign({}, specs); delete specsClean._video_url;
-      const catOptions = [{ value: '', label: 'Sin categoría' }].concat(categories.map((c) => ({ value: c.id, label: c.nombre })));
+      const catOptions = categories.map((c) => ({ value: c.id, label: c.nombre }));
       adminModal(initial ? 'Editar ficha del producto' : 'Nuevo producto',
         '<div class="gx-form-grid">' +
           adminField('Código *', 'prodCodigo', p.codigo || '') +
           adminField('Nombre *', 'prodNombre', p.nombre || '') +
           adminField('Marca', 'prodMarca', p.marca || '') +
           adminField('Modelo', 'prodModelo', p.modelo || '') +
-          adminField('Categoría', 'prodCategoria', p.categoria_id != null ? p.categoria_id : '', { type: 'select', options: catOptions }) +
+          adminField('Categoría *', 'prodCategoria', p.categoria_id != null ? p.categoria_id : (categories[0] ? categories[0].id : ''), { type: 'select', options: catOptions }) +
           adminField('Estado', 'prodEstado', p.estado || 'activo', { type: 'select', options: [{ value: 'activo', label: 'Activo' }, { value: 'inactivo', label: 'Inactivo' }] }) +
           adminField('Precio venta S/ *', 'prodPrecio', p.precio_venta != null ? p.precio_venta : '', { type: 'number', min: 0 }) +
           adminField('Precio oferta S/', 'prodOferta', p.precio_oferta != null ? p.precio_oferta : '', { type: 'number', min: 0 }) +
@@ -3354,7 +3354,7 @@
           adminField('Video (URL)', 'prodVideo', video) +
           adminField('Descripción', 'prodDesc', p.descripcion || '', { span: true, type: 'textarea' }) +
           adminField('Especificaciones (JSON)', 'prodSpecs', JSON.stringify(specsClean, null, 2), { span: true, type: 'textarea' }) +
-          '<div class="field gx-span-2 gx-flex gx-wrap"><label class="gx-filter-check"><input type="checkbox" id="prodPublicado" ' + ((p.publicado === 1 || p.publicado === true) ? 'checked' : '') + '> Publicado</label><label class="gx-filter-check"><input type="checkbox" id="prodDestacado" ' + ((p.destacado === 1 || p.destacado === true) ? 'checked' : '') + '> Destacado</label><label class="gx-filter-check"><input type="checkbox" id="prodNuevo" ' + ((p.es_nuevo === 1 || p.es_nuevo === true) ? 'checked' : '') + '> Nuevo</label></div>' +
+          '<div class="field gx-span-2 gx-flex gx-wrap"><label class="gx-filter-check"><input type="checkbox" id="prodPublicado" ' + ((p.publicado === undefined || p.publicado === 1 || p.publicado === true) ? 'checked' : '') + '> Publicado</label><label class="gx-filter-check"><input type="checkbox" id="prodDestacado" ' + ((p.destacado === 1 || p.destacado === true) ? 'checked' : '') + '> Destacado</label><label class="gx-filter-check"><input type="checkbox" id="prodNuevo" ' + ((p.es_nuevo === 1 || p.es_nuevo === true) ? 'checked' : '') + '> Nuevo</label></div>' +
         '</div><div class="gx-form-message" id="prodMsg" hidden></div><div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-primary" id="prodSave">Guardar producto</button><button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button></div>');
       $('#prodSave').addEventListener('click', async function () {
         const codigo = $('#prodCodigo').value.trim();
@@ -3369,6 +3369,7 @@
         } catch (e) { authMessage($('#prodMsg'), 'Las especificaciones deben ser un objeto JSON válido, por ejemplo {"Procesador": "Intel i5"}.', 'error'); return; }
         const videoUrl = $('#prodVideo').value.trim();
         if (videoUrl) specsObj._video_url = videoUrl; else delete specsObj._video_url;
+        if ($('#prodCategoria').value === '') { authMessage($('#prodMsg'), 'Primero crea una categoría en la pestaña Categorías.', 'error'); return; }
         const btn = $('#prodSave'); btn.disabled = true; btn.textContent = 'Guardando…';
         try {
           let imagen = $('#prodImagen').value.trim();
@@ -3386,7 +3387,7 @@
             garantia: $('#prodGarantia').value.trim() || null,
             precio_venta: pv,
             precio_oferta: $('#prodOferta').value === '' ? null : Number($('#prodOferta').value),
-            precio_compra: $('#prodCompra').value === '' ? null : Number($('#prodCompra').value),
+            precio_compra: $('#prodCompra').value === '' ? 0 : Number($('#prodCompra').value),
             stock: Number($('#prodStock').value) || 0,
             stock_minimo: Number($('#prodStockMin').value) || 3,
             estado: $('#prodEstado').value,
