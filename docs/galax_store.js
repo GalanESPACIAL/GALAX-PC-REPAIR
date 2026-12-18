@@ -2732,7 +2732,7 @@
     renderView(
       '<div class="container"><div class="gx-auth-wrap"><div class="gx-auth-card">' + authTabs('login') + '<h1>Iniciar sesión</h1><p>Acceso administrativo y de clientes. Si tu cuenta es administradora, entrarás directo al Panel Admin.</p>' +
         '<form class="gx-auth-form" id="loginForm" novalidate><div class="field"><label for="loginEmail">Correo</label><input class="input" id="loginEmail" type="email" autocomplete="email" required></div><div class="field"><label for="loginPass">Contraseña</label><input class="input" id="loginPass" type="password" autocomplete="current-password" required></div><div class="gx-form-message" id="loginMessage" role="alert" hidden></div><button type="submit" class="btn btn-primary btn-block">Entrar</button></form>' +
-        '<div class="gx-auth-links"><a href="#/recuperar">Recuperar contraseña</a><a href="#/registro">Crear una cuenta</a></div>' +
+        '<div class="gx-auth-links"><a href="#/recuperar">Recuperar contraseña</a><a href="#/admin" class="gx-auth-admin-link">Administrativo</a><a href="#/registro">Crear una cuenta</a></div>' +
         '<p class="gx-tiny gx-muted gx-mt">Tu cuenta se gestiona de forma segura. Esta tienda no guarda contraseñas en el navegador. El rol administrativo solo lo asigna el personal autorizado.</p></div></div></div>',
       function afterLogin() {
         const form = $('#loginForm');
