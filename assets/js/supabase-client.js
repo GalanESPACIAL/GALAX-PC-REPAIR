@@ -678,6 +678,14 @@
     return data || [];
   }
 
+  async function logAiMessage(sessionToken, role, message, title) {
+    const c = await maybe();
+    if (!c) return null;
+    const { data, error } = await c.rpc('store_ai_log', { p_session: sessionToken, p_role: role, p_message: message, p_title: title || null });
+    if (error) throw error;
+    return data;
+  }
+
   async function adminAds() {
     const c = await init();
     const { data, error } = await c.from('store_anuncios')
@@ -882,7 +890,7 @@
     listFestive, saveFestive, deleteFestive, loadFestiveConfig, saveFestiveConfig,
     adminCategories, saveCategory, deleteCategory,
     productMedia, addMedia, updateMedia, deleteMedia, setProductoImagen,
-    productById, saveProductFull, deleteProduct, adminTickets, recentProducts,
+    productById, saveProductFull, deleteProduct, adminTickets, recentProducts, logAiMessage,
     adminAds, saveAd, deleteAd,
     adminProfiles, presenceLastSeen, deleteUserAccount,
     aiConversations, aiMessages, uploadStoreFile, callFunction

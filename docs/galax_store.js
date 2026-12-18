@@ -3887,7 +3887,7 @@
         const msgs = await CLOUD.aiMessages(id);
         box.innerHTML = msgs.length ? msgs.map((m) => {
           const role = String(m.rol || m.role || '').toLowerCase();
-          const isUser = role === 'user' || role === 'cliente' || role === 'human';
+          const isUser = role === 'user' || role === 'usuario' || role === 'cliente' || role === 'human';
           const text = m.contenido || m.content || m.mensaje || '';
           return '<div class="gx-ai-msg ' + (isUser ? 'is-user' : 'is-ai') + '"><small>' + (isUser ? 'Cliente' : 'Airi') + ' · ' + esc(m.created_at ? dateShort(m.created_at) : '') + '</small>' + esc(text) + '</div>';
         }).join('') : '<span class="gx-muted gx-small">Esta conversación no tiene mensajes visibles.</span>';

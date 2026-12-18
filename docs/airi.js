@@ -39,6 +39,36 @@ try {
 
 const context = { category: null, brand: null, use: null, max: null, min: null, lastList: [], lastQuery: null };
 const history = [];
+const HISTORY_KEY = 'galax_airi_history_v1';
+function loadHistory() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    if (Array.isArray(arr)) arr.filter((h) => h && h.role && typeof h.text === 'string').slice(-20).forEach((h) => history.push(h));
+  } catch {}
+}
+function saveHistory() {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-20))); } catch {}
+}
+const AI_SESSION_KEY = 'galax_airi_session';
+function aiSessionToken() {
+  try {
+    const raw = localStorage.getItem(AI_SESSION_KEY);
+    if (raw) { const obj = JSON.parse(raw); if (obj && obj.token && Date.now() - Number(obj.at || 0) < 24 * 60 * 60 * 1000) return obj.token; }
+  } catch {}
+  const token = 'web-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  try { localStorage.setItem(AI_SESSION_KEY, JSON.stringify({ token, at: Date.now() })); } catch {}
+  return token;
+}
+function logExchange(role, text) {
+  const clean = String(text || '').trim();
+  if (!clean) return;
+  try {
+    if (window.GalaxCloud && typeof window.GalaxCloud.logAiMessage === 'function') {
+      window.GalaxCloud.logAiMessage(aiSessionToken(), role, clean.slice(0, 4000), 'Chat web Airi').catch(() => {});
+    }
+  } catch {}
+}
+loadHistory();
 const WA_GROUP = 'https://chat.whatsapp.com/I7Syor85Jia6lfE6oIJ7tX?s=cl&p=a&iam=2';
 const WELCOME_TEXT = '¡Hola! Soy Airi, tu chatbot asistente oficial de GALAX PC REPAIR.';
 
@@ -580,6 +610,8 @@ async function sendMessage(text, image) {
   appendMsg('user', (image ? '<img class="airi-preview-img" src="' + image + '" alt="Imagen adjunta">' : '') + esc(q || 'Analiza esta imagen'), q);
   history.push({ role: 'user', text: q });
   if (history.length > 20) history.shift();
+  saveHistory();
+  logExchange('user', q || 'Imagen adjunta');
   if (avatar) avatar.setTyping(1400);
   const typing = showTyping();
   await new Promise((r) => setTimeout(r, 280));
@@ -593,6 +625,8 @@ async function sendMessage(text, image) {
   appendMsg('assistant', renderAnswer(a), a.text);
   history.push({ role: 'assistant', text: a.text });
   if (history.length > 20) history.shift();
+  saveHistory();
+  logExchange('assistant', a.text);
   if (voiceOut) speak(a.text);
   clearPendingImage();
 }
@@ -637,7 +671,9 @@ function clearChat() {
   body.innerHTML = '';
   body.classList.remove('has-messages');
   history.length = 0;
-  Object.assign(context, { category: null, brand: null, use: null, max: null, min: null });
+  try { localStorage.removeItem(HISTORY_KEY); } catch {}
+  try { localStorage.removeItem(AI_SESSION_KEY); } catch {}
+  Object.assign(context, { category: null, brand: null, use: null, max: null, min: null, lastList: [], lastQuery: null });
   greeted = false;
 }
 
@@ -873,7 +909,7 @@ if (micBtn) {
   } else {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     recognition = new SR();
-    recognition.lang = 'es-PE';
+    recognition.lang = SPEECH_LANG[selectedLangCode()] || 'es-PE';
     recognition.interimResults = true;
     recognition.continuous = false;
     recognition.onstart = () => { recording = true; micBtn.classList.add('is-recording'); };
