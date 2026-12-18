@@ -3405,7 +3405,17 @@
   }
   async function adminFestiveTab(host) {
     const events = await CLOUD.listFestive();
-    host.innerHTML = '<div class="gx-between gx-wrap"><h2>Eventos festivos (' + (events || []).length + ')</h2><button type="button" class="btn btn-primary btn-sm" id="adminNewFestive">' + icon('plus', 'icon-sm') + 'Nuevo evento</button></div><div class="gx-notice is-info">' + icon('info') + '<div>Los eventos se guardan para la tienda. Respeta el movimiento reducido y no bloquees la navegación. Los efectos son decorativos, no sustituyen campañas reales.</div></div>' +
+    let festiveCfg = null;
+    try { const row = await CLOUD.loadFestiveConfig(); festiveCfg = row && row.config ? row.config : null; } catch (e) { festiveCfg = null; }
+    const fx = (festiveCfg && festiveCfg.effects) || {};
+    const configCard = festiveCfg ? '<div class="gx-summary-card gx-mt" id="festiveConfigCard"><div class="gx-between gx-wrap"><h3>Configuración festiva</h3><span class="badge badge-cyan">Motor de la APK</span></div><div class="gx-form-grid">' +
+      '<label class="gx-filter-check"><input type="checkbox" id="fcDecorations" ' + (fx.decorations !== false ? 'checked' : '') + '> Adornos (banner)</label>' +
+      '<label class="gx-filter-check"><input type="checkbox" id="fcLights" ' + (fx.lights === true ? 'checked' : '') + '> Luces (guirnalda)</label>' +
+      '<label class="gx-filter-check"><input type="checkbox" id="fcSounds" ' + (fx.sounds !== false ? 'checked' : '') + '> Sonidos festivos</label>' +
+      '<label class="gx-filter-check"><input type="checkbox" id="fcMascot" ' + (festiveCfg.mascotEnabled ? 'checked' : '') + '> Mascotas</label>' +
+      '<label class="gx-filter-check"><input type="checkbox" id="fcEffects" ' + (fx.particles === true ? 'checked' : '') + '> Efectos (partículas)</label>' +
+      '</div><button type="button" class="btn btn-primary btn-sm gx-mt" id="fcSave">Guardar configuración</button><div class="gx-form-message" id="fcMsg" hidden></div></div>' : '';
+    host.innerHTML = '<div class="gx-between gx-wrap"><h2>Eventos festivos (' + (events || []).length + ')</h2><button type="button" class="btn btn-primary btn-sm" id="adminNewFestive">' + icon('plus', 'icon-sm') + 'Nuevo evento</button></div><div class="gx-notice is-info">' + icon('info') + '<div>Los eventos se guardan para la tienda. Respeta el movimiento reducido y no bloquees la navegación. Los efectos son decorativos, no sustituyen campañas reales.</div></div>' + configCard +
       '<div class="gx-stack">' + ((events || []).length ? events.map((e) => '<details class="gx-faq-item"><summary>' + esc(e.name || e.id) + ' · ' + esc(e.start_at || '') + ' → ' + esc(e.end_at || '') + ' · ' + (e.enabled ? 'Activo' : 'Inactivo') + '</summary><div class="gx-admin-editor"><div><textarea data-festive-json="' + attr(e.id) + '" spellcheck="false">' + esc(JSON.stringify({
         name: e.name, theme: e.theme, effect: e.effect, message: e.message, cta: { text: e.cta_text, url: e.cta_url },
         colors: e.colors, density: e.density, priority: e.priority, start: e.start_at, end: e.end_at, enabled: e.enabled, id: 'db-' + e.id
@@ -3439,6 +3449,25 @@
       try { await CLOUD.deleteFestive(btn.getAttribute('data-festive-delete')); toast('Evento eliminado.', 'info'); loadAdminTab('festivos'); }
       catch (error) { toast('No se pudo eliminar. Intenta de nuevo más tarde.', 'error'); }
     }));
+    if (festiveCfg) $('#fcSave').addEventListener('click', async function () {
+      const btn = $('#fcSave'); btn.disabled = true; btn.textContent = 'Guardando…';
+      const effects = Object.assign({}, festiveCfg.effects, {
+        decorations: $('#fcDecorations').checked,
+        lights: $('#fcLights').checked,
+        sounds: $('#fcSounds').checked,
+        particles: $('#fcEffects').checked,
+        animations: $('#fcEffects').checked,
+        snow: $('#fcEffects').checked
+      });
+      const next = Object.assign({}, festiveCfg, { mascotEnabled: $('#fcMascot').checked, mostrarMascotaFestiva: $('#fcMascot').checked, effects: effects });
+      try {
+        await CLOUD.saveFestiveConfig(next);
+        festiveCfg = next;
+        if (window.GALAX_FESTIVE && window.GALAX_FESTIVE.refresh) window.GALAX_FESTIVE.refresh();
+        toast('Configuración festiva guardada.', 'success');
+      } catch (err) { authMessage($('#fcMsg'), 'No se pudo guardar: ' + (err.message || ''), 'error'); }
+      btn.disabled = false; btn.textContent = 'Guardar configuración';
+    });
   }
 
   /* ------------------------- Módulos portados de la APK admin ------------------------- */

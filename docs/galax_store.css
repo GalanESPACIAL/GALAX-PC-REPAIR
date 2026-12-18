@@ -1721,8 +1721,8 @@ a, button, .btn, .gx-page-btn, .gx-icon-btn, .gx-product-card, .gx-contact-card,
   --ent-hover: #131C31;
 }
 
-/* 1) Cero adornos infantiles: luces navideñas, partículas y mascota flotante */
-#festiveLights, #galaxitoWidget, #festiveFxCanvas, #festiveBanner { display: none !important; }
+/* Adornos festivos visibles; mascotas y efectos de partículas ocultos por pedido del usuario */
+#galaxitoWidget, #festiveFxCanvas, #festiveCanvas { display: none !important; }
 
 html, body { background: #060911 !important; }
 body {

@@ -557,6 +557,23 @@
     if (error) throw error;
   }
 
+  async function loadFestiveConfig() {
+    const c = await maybe();
+    if (!c) return null;
+    const { data, error } = await c.from('store_festive_config').select('config,updated_at').eq('id', 1).maybeSingle();
+    if (error) throw error;
+    return data || null;
+  }
+
+  async function saveFestiveConfig(config) {
+    const c = await init();
+    const { data, error } = await c.from('store_festive_config')
+      .upsert({ id: 1, config, updated_at: new Date().toISOString() }, { onConflict: 'id' })
+      .select().maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
   /* ------------------- Módulos del panel admin (paridad con la APK) ------------------- */
   async function adminCategories() {
     const c = await init();
@@ -821,7 +838,7 @@
     createOrder, listOrders, getOrderByCode, mapOrder, createTicket, trackOrder, trackTicket, uploadVoucher,
     isAdmin, adminStats, adminProducts, updateProduct, adminOrders, updateOrderStatus,
     loadContent, loadDraft, saveDraft, publishContent, contentVersions,
-    listFestive, saveFestive, deleteFestive,
+    listFestive, saveFestive, deleteFestive, loadFestiveConfig, saveFestiveConfig,
     adminCategories, saveCategory, deleteCategory,
     productMedia, addMedia, updateMedia, deleteMedia, setProductoImagen,
     adminAds, saveAd, deleteAd,

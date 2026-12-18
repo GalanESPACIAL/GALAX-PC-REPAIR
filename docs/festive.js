@@ -14,7 +14,7 @@
   function snd(id, name, celebration, file) { return { id: id, name: name, celebration: celebration, url: GH + 'sounds/' + file }; }
 
   var DEFAULTS = {
-    version: 1, masterEnabled: true, mostrarMascotaFestiva: true, mascotEnabled: true, mascotCelebration: 'auto', mascotLibrary: [],
+    version: 1, masterEnabled: true, mostrarMascotaFestiva: false, mascotEnabled: false, mascotCelebration: 'auto', mascotLibrary: [],
     manualCelebration: 'none', autoSchedule: true, soundVolume: 0.5,
     schedule: [
       { id: 's-navidad', celebration: 'navidad', enabled: true, startMMDD: '12-05', endMMDD: '12-26' },
@@ -42,11 +42,11 @@
       snd('snd-fiestaspatrias', 'Fiestas Patrias: Zamacueca-Cósmica Imperial', 'fiestaspatrias', 'fiestaspatrias.mp3')
     ],
     soundsActive: {
-      navidad: { soundId: 'snd-navidad', enabled: false }, halloween: { soundId: 'snd-halloween', enabled: false },
-      anonuevo: { soundId: 'snd-anonuevo', enabled: false }, sanvalentin: { soundId: 'snd-sanvalentin', enabled: false },
-      pascua: { soundId: 'snd-pascua', enabled: false }, fiestaspatrias: { soundId: 'snd-fiestaspatrias', enabled: false }
+      navidad: { soundId: 'snd-navidad', enabled: true }, halloween: { soundId: 'snd-halloween', enabled: true },
+      anonuevo: { soundId: 'snd-anonuevo', enabled: true }, sanvalentin: { soundId: 'snd-sanvalentin', enabled: true },
+      pascua: { soundId: 'snd-pascua', enabled: true }, fiestaspatrias: { soundId: 'snd-fiestaspatrias', enabled: true }
     },
-    effects: { decorations: true, animations: true, snow: true, lights: true, particles: true, backgrounds: true, sounds: true }
+    effects: { decorations: true, animations: false, snow: false, lights: true, particles: false, backgrounds: true, sounds: true }
   };
 
   var PALETTES = {
