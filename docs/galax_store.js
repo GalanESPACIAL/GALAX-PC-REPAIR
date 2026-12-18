@@ -3187,8 +3187,9 @@
       return;
     }
     const params = state.route.params || new URLSearchParams();
-    const tab = params.get('tab') || 'productos';
+    const tab = params.get('tab') || 'panel';
     const tabs = [
+      { id: 'panel', label: 'Panel' },
       { id: 'productos', label: 'Productos' }, { id: 'pedidos', label: 'Pedidos' },
       { id: 'contenido', label: 'Contenido' }, { id: 'festivos', label: 'Festivos' }
     ];
@@ -3202,7 +3203,8 @@
     if (!host) return;
     host.innerHTML = '<div class="gx-skeleton-grid"><div class="gx-skeleton" style="height:180px"></div></div>';
     try {
-      if (tab === 'productos') await adminProductsTab(host);
+      if (tab === 'panel') await adminPanelTab(host);
+      else if (tab === 'productos') await adminProductsTab(host);
       else if (tab === 'pedidos') await adminOrdersTab(host);
       else if (tab === 'contenido') await adminContentTab(host);
       else await adminFestiveTab(host);
@@ -3210,6 +3212,35 @@
       host.innerHTML = '<div class="gx-notice is-error">' + icon('alert') + '<div>No se pudo cargar esta sección en este momento. Intenta de nuevo más tarde.</div></div>';
     }
   }
+  async function adminPanelTab(host) {
+    // Metricas reales desde Supabase usando la consulta admin existente (sin esquema nuevo).
+    const rows = await CLOUD.adminProducts('');
+    const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+    const priceOf = (r) => num(r.precio_venta != null ? r.precio_venta : r.price);
+    const total = rows.length;
+    const units = rows.reduce((a, r) => a + num(r.stock), 0);
+    const low = rows.filter((r) => num(r.stock) > 0 && num(r.stock) <= 3).length;
+    const out = rows.filter((r) => num(r.stock) <= 0).length;
+    const value = rows.reduce((a, r) => a + priceOf(r) * num(r.stock), 0);
+    const kpi = (label, val, cls) => '<div class="gx-admin-kpi ' + (cls || '') + '"><span>' + esc(label) + '</span><strong>' + val + '</strong></div>';
+    host.innerHTML = '<h2>Panel de inventario</h2>' +
+      '<div class="gx-admin-kpis">' +
+        kpi('Total de productos', total) +
+        kpi('Unidades en stock', units) +
+        kpi('Stock bajo (1-3)', low, 'is-warn') +
+        kpi('Agotados', out, out > 0 ? 'is-danger' : '') +
+        kpi('Valor del inventario', money(value)) +
+      '</div>' +
+      '<div class="gx-notice is-info">' + icon('info') + '<div>Datos leidos en vivo de Supabase con tu sesion administrativa. El valor usa precio de venta x unidades disponibles.</div></div>' +
+      '<div class="gx-flex gx-wrap" style="margin-top:6px">' +
+        '<button type="button" class="btn btn-primary" data-admin-goto="productos">Gestionar stock y precios</button>' +
+        '<button type="button" class="btn btn-soft" data-admin-goto="pedidos">Revisar pedidos</button>' +
+        '<button type="button" class="btn btn-ghost" data-admin-goto="contenido">Editar contenido</button>' +
+        '<button type="button" class="btn btn-ghost" data-admin-goto="festivos">Sistema festivo</button>' +
+      '</div>';
+    $$('[data-admin-goto]').forEach((b) => b.addEventListener('click', () => navigate('admin?tab=' + b.getAttribute('data-admin-goto'))));
+  }
+
   async function adminProductsTab(host) {
     const search = sessionStorage.getItem('galax_admin_product_search') || '';
     const rows = await CLOUD.adminProducts(search);

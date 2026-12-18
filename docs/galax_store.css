@@ -1999,3 +1999,12 @@ footer, .gx-footer { border-top: 1px solid var(--ent-border) !important; }
   .gx-auth-card { padding: 16px !important; border-radius: 14px !important; }
   .gx-admin-tabs button { padding: 7px 10px; font-size: .72rem; }
 }
+
+/* KPI del Panel admin (metricas de inventario) */
+.gx-admin-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 6px 0 14px; }
+.gx-admin-kpi { background: #0D1322; border: 1px solid rgba(148, 163, 184, .12); border-radius: 14px; padding: 14px 16px; transition: background-color .16s ease, border-color .16s ease; }
+.gx-admin-kpi:hover { background: #131C31; border-color: rgba(148, 163, 184, .2); }
+.gx-admin-kpi span { color: #94A3B8; font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; }
+.gx-admin-kpi strong { display: block; color: #fff; font-size: 1.4rem; margin-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.gx-admin-kpi.is-warn strong { color: #FCD34D; }
+.gx-admin-kpi.is-danger strong { color: #FCA5A5; }
