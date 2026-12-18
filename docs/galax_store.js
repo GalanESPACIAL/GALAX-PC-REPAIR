@@ -3530,7 +3530,31 @@
     let festiveCfg = null;
     try { const row = await CLOUD.loadFestiveConfig(); festiveCfg = row && row.config ? row.config : null; } catch (e) { festiveCfg = null; }
     const fx = (festiveCfg && festiveCfg.effects) || {};
-    const configCard = festiveCfg ? '<div class="gx-summary-card gx-mt" id="festiveConfigCard"><div class="gx-between gx-wrap"><h3>Configuración festiva</h3><span class="badge badge-cyan">Motor de la APK</span></div><div class="gx-form-grid">' +
+    const schedule = Array.isArray(festiveCfg && festiveCfg.schedule) ? festiveCfg.schedule : [];
+    const celebrations = [
+      { id: 'navidad', label: 'Navidad' },
+      { id: 'anonuevo', label: 'Año Nuevo' },
+      { id: 'halloween', label: 'Halloween' },
+      { id: 'sanvalentin', label: 'San Valentín' },
+      { id: 'pascua', label: 'Pascua' },
+      { id: 'fiestaspatrias', label: 'Fiestas Patrias' }
+    ];
+    const manual = (festiveCfg && festiveCfg.manualCelebration) || 'none';
+    const mode = manual === 'normal' ? 'normal' : (manual && manual !== 'none' ? 'manual' : 'auto');
+    const activeCel = mode === 'manual' ? manual : 'navidad';
+    const configCard = festiveCfg ? '<div class="gx-summary-card gx-mt" id="festiveConfigCard">' +
+      '<div class="gx-between gx-wrap"><h3>Modo festivo</h3><span class="badge badge-cyan">Motor de la APK</span></div>' +
+      '<label class="gx-filter-check"><input type="checkbox" id="fcMaster" ' + (festiveCfg.masterEnabled !== false ? 'checked' : '') + '> Modo festivo activado</label>' +
+      '<input type="hidden" id="fcMode" value="' + attr(mode) + '"><input type="hidden" id="fcCelebration" value="' + attr(activeCel) + '">' +
+      '<div class="gx-admin-tabs" id="fcModes" style="margin-top:10px">' + [['auto', 'Automático'], ['manual', 'Manual'], ['normal', 'Normal']].map(([v, l]) => '<button type="button" data-fc-mode="' + v + '" class="' + (mode === v ? 'is-active' : '') + '">' + l + '</button>').join('') + '</div>' +
+      '<p class="gx-small gx-muted">Automático: según el calendario. Manual: elige una festividad y se muestra hoy. Normal: página limpia sin adornos ni efectos.</p>' +
+      '<div id="fcManualBox" class="gx-admin-tabs" style="margin-top:6px;' + (mode === 'manual' ? '' : 'display:none') + '">' + celebrations.map((c) => '<button type="button" data-fc-celebration="' + c.id + '" class="' + (activeCel === c.id ? 'is-active' : '') + '">' + esc(c.label) + '</button>').join('') + '</div>' +
+      '<label class="gx-filter-check" style="margin-top:8px"><input type="checkbox" id="fcAutoSchedule" ' + (festiveCfg.autoSchedule !== false ? 'checked' : '') + '> Activación automática por fechas (America/Lima)</label>' +
+      '<h4 style="margin:10px 0 4px">Programación (fechas MM-DD)</h4><div class="gx-stack">' + celebrations.map((c) => {
+        const s = schedule.find((it) => it.celebration === c.id) || {};
+        return '<div class="gx-flex gx-wrap" data-fc-schedule="' + c.id + '" style="align-items:center;gap:8px"><label class="gx-filter-check"><input type="checkbox" data-fc-sch-enabled ' + (s.enabled !== false ? 'checked' : '') + '> ' + esc(c.label) + '</label><input class="input" data-fc-sch-start style="width:86px" maxlength="5" placeholder="MM-DD" value="' + attr(s.startMMDD || '') + '"><input class="input" data-fc-sch-end style="width:86px" maxlength="5" placeholder="MM-DD" value="' + attr(s.endMMDD || '') + '"></div>';
+      }).join('') + '</div>' +
+      '<h4 style="margin:12px 0 4px">Apariencia</h4><div class="gx-form-grid">' +
       '<label class="gx-filter-check"><input type="checkbox" id="fcDecorations" ' + (fx.decorations !== false ? 'checked' : '') + '> Adornos (banner)</label>' +
       '<label class="gx-filter-check"><input type="checkbox" id="fcLights" ' + (fx.lights === true ? 'checked' : '') + '> Luces (guirnalda)</label>' +
       '<label class="gx-filter-check"><input type="checkbox" id="fcSounds" ' + (fx.sounds !== false ? 'checked' : '') + '> Sonidos festivos</label>' +
@@ -3571,25 +3595,63 @@
       try { await CLOUD.deleteFestive(btn.getAttribute('data-festive-delete')); toast('Evento eliminado.', 'info'); loadAdminTab('festivos'); }
       catch (error) { toast('No se pudo eliminar. Intenta de nuevo más tarde.', 'error'); }
     }));
-    if (festiveCfg) $('#fcSave').addEventListener('click', async function () {
-      const btn = $('#fcSave'); btn.disabled = true; btn.textContent = 'Guardando…';
-      const effects = Object.assign({}, festiveCfg.effects, {
-        decorations: $('#fcDecorations').checked,
-        lights: $('#fcLights').checked,
-        sounds: $('#fcSounds').checked,
-        particles: $('#fcEffects').checked,
-        animations: $('#fcEffects').checked,
-        snow: $('#fcEffects').checked
+    if (festiveCfg) {
+      $$('[data-fc-mode]').forEach((btn) => btn.addEventListener('click', function () {
+        $$('[data-fc-mode]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        $('#fcMode').value = btn.getAttribute('data-fc-mode');
+        $('#fcManualBox').style.display = btn.getAttribute('data-fc-mode') === 'manual' ? '' : 'none';
+      }));
+      $$('[data-fc-celebration]').forEach((btn) => btn.addEventListener('click', function () {
+        $$('[data-fc-celebration]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        $('#fcCelebration').value = btn.getAttribute('data-fc-celebration');
+      }));
+      $('#fcSave').addEventListener('click', async function () {
+        const btn = $('#fcSave'); btn.disabled = true; btn.textContent = 'Guardando…';
+        const mode = $('#fcMode').value;
+        const cel = $('#fcCelebration').value || 'navidad';
+        const validDate = (v) => !v || /^\d{2}-\d{2}$/.test(v);
+        const scheduleRows = $$('[data-fc-schedule]').map((row) => {
+          const celebration = row.getAttribute('data-fc-schedule');
+          return {
+            id: 's-' + celebration,
+            celebration,
+            enabled: row.querySelector('[data-fc-sch-enabled]').checked,
+            startMMDD: row.querySelector('[data-fc-sch-start]').value.trim(),
+            endMMDD: row.querySelector('[data-fc-sch-end]').value.trim()
+          };
+        });
+        const invalid = scheduleRows.find((s) => !validDate(s.startMMDD) || !validDate(s.endMMDD));
+        if (invalid) { authMessage($('#fcMsg'), 'Las fechas deben tener el formato MM-DD (por ejemplo 12-05).', 'error'); btn.disabled = false; btn.textContent = 'Guardar configuración'; return; }
+        const known = scheduleRows.map((s) => s.celebration);
+        const preserved = (festiveCfg.schedule || []).filter((s) => known.indexOf(s.celebration) < 0);
+        const effects = Object.assign({}, festiveCfg.effects, {
+          decorations: $('#fcDecorations').checked,
+          lights: $('#fcLights').checked,
+          sounds: $('#fcSounds').checked,
+          particles: $('#fcEffects').checked,
+          animations: $('#fcEffects').checked,
+          snow: $('#fcEffects').checked
+        });
+        const next = Object.assign({}, festiveCfg, {
+          masterEnabled: $('#fcMaster').checked,
+          autoSchedule: mode === 'auto' ? true : (mode === 'manual' ? false : $('#fcAutoSchedule').checked),
+          manualCelebration: mode === 'normal' ? 'normal' : (mode === 'manual' ? cel : 'none'),
+          schedule: scheduleRows.concat(preserved),
+          mascotEnabled: $('#fcMascot').checked,
+          mostrarMascotaFestiva: $('#fcMascot').checked,
+          effects: effects
+        });
+        try {
+          await CLOUD.saveFestiveConfig(next);
+          festiveCfg = next;
+          if (window.GALAX_FESTIVE && window.GALAX_FESTIVE.refresh) window.GALAX_FESTIVE.refresh();
+          toast('Configuración festiva guardada.', 'success');
+        } catch (err) { authMessage($('#fcMsg'), 'No se pudo guardar: ' + (err.message || ''), 'error'); }
+        btn.disabled = false; btn.textContent = 'Guardar configuración';
       });
-      const next = Object.assign({}, festiveCfg, { mascotEnabled: $('#fcMascot').checked, mostrarMascotaFestiva: $('#fcMascot').checked, effects: effects });
-      try {
-        await CLOUD.saveFestiveConfig(next);
-        festiveCfg = next;
-        if (window.GALAX_FESTIVE && window.GALAX_FESTIVE.refresh) window.GALAX_FESTIVE.refresh();
-        toast('Configuración festiva guardada.', 'success');
-      } catch (err) { authMessage($('#fcMsg'), 'No se pudo guardar: ' + (err.message || ''), 'error'); }
-      btn.disabled = false; btn.textContent = 'Guardar configuración';
-    });
+    }
   }
 
   /* ------------------------- Módulos portados de la APK admin ------------------------- */
