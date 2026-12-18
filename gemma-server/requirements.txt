@@ -1,0 +1,10 @@
+# Dependencias del servidor local de Gemma 4
+# Requiere transformers 5.5+ para soportar la arquitectura Gemma4.
+
+transformers @ git+https://github.com/huggingface/transformers.git
+torch
+accelerate
+fastapi
+uvicorn[standard]
+sentencepiece
+pydantic
