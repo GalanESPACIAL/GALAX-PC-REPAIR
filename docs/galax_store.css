@@ -1471,3 +1471,93 @@ h1, h2, h3, .gx-brand-copy strong, .gx-footer-brand strong, .gx-order-head h3 { 
 }
 /* Los avisos breves deben verse también mientras un modal está abierto. */
 .toast-stack { z-index: 300; }
+
+/* =====================================================================
+   ENTERPRISE THEME v3 (refinamiento visual global)
+   Solo estilos: no cambia IDs, clases funcionales, data-* ni estructura.
+   Superficies escalonadas, bordes ultrafinos, acento medido y motion sutil.
+   ===================================================================== */
+:root {
+  --ent-base: #090D16;
+  --ent-base-2: #0B0F19;
+  --ent-surface-1: #111827;
+  --ent-surface-2: #1E293B;
+  --ent-line: rgba(255, 255, 255, .08);
+  --ent-line-strong: rgba(255, 255, 255, .14);
+  --ent-accent: #3B82F6;
+  --ent-accent-2: #06B6D4;
+  --ent-muted: #94A3B8;
+  --ent-ease: cubic-bezier(.4, 0, .2, 1);
+}
+
+html { background: var(--ent-base); color-scheme: dark; }
+
+body {
+  background:
+    radial-gradient(1100px 560px at 12% -8%, rgba(15, 23, 42, .95) 0%, rgba(9, 13, 22, 0) 62%),
+    radial-gradient(900px 480px at 92% -4%, rgba(6, 182, 212, .07) 0%, rgba(9, 13, 22, 0) 58%),
+    radial-gradient(800px 500px at 50% 110%, rgba(37, 99, 235, .05) 0%, rgba(9, 13, 22, 0) 60%),
+    var(--ent-base) !important;
+}
+
+/* Tipografia y jerarquia */
+h1, h2, h3 { letter-spacing: -.02em; }
+h1 { font-weight: 800; }
+.gx-tiny, small, .gx-muted { color: var(--ent-muted); }
+.gx-price-row strong, .price, .gx-order-total, .gx-summary-line strong, .gx-page-info { font-variant-numeric: tabular-nums; }
+
+/* Superficies escalonadas */
+.gx-product-card, .gx-contact-card, .gx-summary-card, .gx-checkout-panel, .gx-account-nav, .gx-order-card {
+  background: linear-gradient(180deg, rgba(17, 24, 39, .94), rgba(15, 23, 42, .9)) !important;
+  border: 1px solid var(--ent-line) !important;
+  box-shadow: 0 10px 30px rgba(2, 8, 20, .35);
+}
+
+/* Barra superior con glassmorphism sutil */
+.gx-topbar, .gx-header, header.gx-header {
+  background: rgba(9, 13, 22, .72) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(14px) saturate(130%);
+  border-bottom: 1px solid rgba(255, 255, 255, .06) !important;
+}
+
+/* Botones e inputs con acabado minimalista */
+.btn { border-radius: 10px; font-weight: 700; letter-spacing: .01em; }
+.btn-primary { background: linear-gradient(135deg, #2563EB, #3B82F6) !important; border-color: transparent !important; box-shadow: 0 8px 20px rgba(37, 99, 235, .2) !important; }
+.btn-primary:hover { box-shadow: 0 12px 26px rgba(37, 99, 235, .3) !important; }
+input, select, textarea {
+  background: rgba(15, 23, 42, .65);
+  border: 1px solid var(--ent-line);
+  border-radius: 10px;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: rgba(59, 130, 246, .6) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .15) !important;
+  outline: none;
+}
+
+/* Modales y capas elevadas */
+.modal-card, .gx-modal-card {
+  background: var(--ent-surface-1) !important;
+  border: 1px solid var(--ent-line) !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .6) !important;
+}
+
+/* Scrollbars delgados */
+* { scrollbar-width: thin; scrollbar-color: #263450 transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #263450; border-radius: 999px; border: 2px solid var(--ent-base); }
+::-webkit-scrollbar-thumb:hover { background: #33486b; }
+
+/* Microinteracciones 150-200ms */
+a, button, .btn, .gx-page-btn, .gx-icon-btn, .gx-product-card, .gx-contact-card, input, select, textarea {
+  transition: background-color .18s var(--ent-ease), border-color .18s var(--ent-ease),
+              color .18s var(--ent-ease), box-shadow .18s var(--ent-ease), transform .18s var(--ent-ease), opacity .18s var(--ent-ease);
+}
+.gx-product-card:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(2, 8, 20, .55) !important; }
+:focus-visible { outline: 2px solid rgba(59, 130, 246, .7); outline-offset: 2px; }
+
+/* Moderar neon: sombras suaves en badges/chips */
+.badge, .gx-payment-chips span, .payment-chip { box-shadow: none !important; }
+.gx-hero h1, .hero h1 { text-wrap: balance; }
