@@ -3224,6 +3224,13 @@
     const out = rows.filter((r) => num(r.stock) <= 0).length;
     const value = rows.reduce((a, r) => a + priceOf(r) * num(r.stock), 0);
     const kpi = (label, val, cls) => '<div class="gx-admin-kpi ' + (cls || '') + '"><span>' + esc(label) + '</span><strong>' + val + '</strong></div>';
+    let stats = {};
+    try { stats = await CLOUD.adminStats(); } catch (e) { stats = {}; }
+    const statCards = Object.entries(stats || {})
+      .filter(([k, v]) => (typeof v === 'number' || typeof v === 'string') && String(k).length < 40)
+      .slice(0, 8)
+      .map(([k, v]) => '<div class="gx-admin-kpi"><span>' + esc(String(k).replace(/_/g, ' ')) + '</span><strong>' + esc(String(v)) + '</strong></div>')
+      .join('');
     host.innerHTML = '<h2>Panel de inventario</h2>' +
       '<div class="gx-admin-kpis">' +
         kpi('Total de productos', total) +
@@ -3232,6 +3239,7 @@
         kpi('Agotados', out, out > 0 ? 'is-danger' : '') +
         kpi('Valor del inventario', money(value)) +
       '</div>' +
+      (statCards ? '<h3 style="margin:14px 0 6px">Estadisticas del servidor</h3><div class="gx-admin-kpis">' + statCards + '</div>' : '') +
       '<div class="gx-notice is-info">' + icon('info') + '<div>Datos leidos en vivo de Supabase con tu sesion administrativa. El valor usa precio de venta x unidades disponibles.</div></div>' +
       '<div class="gx-flex gx-wrap" style="margin-top:6px">' +
         '<button type="button" class="btn btn-primary" data-admin-goto="productos">Gestionar stock y precios</button>' +
