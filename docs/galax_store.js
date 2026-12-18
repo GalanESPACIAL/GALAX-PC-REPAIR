@@ -827,7 +827,7 @@
     const host = $('#menuOverlay');
     if (!host) return;
     const userLine = state.user
-      ? '<button type="button" class="gx-menu-link" data-action="logout">' + icon('logout') + 'Cerrar sesión<span class="gx-menu-badge">' + esc(state.user.email || '') + '</span></button>'
+      ? '<button type="button" class="gx-menu-link" data-logout>' + icon('logout') + 'Cerrar sesión<span class="gx-menu-badge">' + esc(state.user.email || '') + '</span></button>'
       : '<a class="gx-menu-link" href="#/login">' + icon('user') + 'Iniciar sesión</a><a class="gx-menu-link" href="#/registro">' + icon('user') + 'Crear cuenta</a>';
     const adminLink = state.isAdmin ? '<a class="gx-menu-link" href="#/admin">' + icon('lock') + 'Panel administrativo<span class="gx-menu-badge">Admin</span></a>' : '';
     host.innerHTML =
@@ -2921,6 +2921,7 @@
   }
   async function logout() {
     if (!state.cloudConfigured) { toast('No hay una sesión activa que cerrar.', 'info'); return; }
+    closeMenu();
     try {
       await CLOUD.signOut();
       state.user = null; state.profile = null; state.isAdmin = false;
