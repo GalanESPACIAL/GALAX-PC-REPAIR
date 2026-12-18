@@ -637,6 +637,47 @@
     if (error) throw error;
   }
 
+  async function productById(id) {
+    const c = await init();
+    const { data, error } = await c.from('productos').select('*').eq('id', id).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  async function saveProductFull(patch, editId) {
+    const c = await init();
+    const query = editId == null
+      ? c.from('productos').insert(patch)
+      : c.from('productos').update(patch).eq('id', editId);
+    const { data, error } = await query.select().maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteProduct(id) {
+    const c = await init();
+    const { error } = await c.from('productos').delete().eq('id', id);
+    if (error) throw error;
+  }
+
+  async function adminTickets() {
+    const c = await init();
+    const { data, error } = await c.from('tickets')
+      .select('id,codigo,asunto,descripcion,estado,prioridad,categoria,created_at')
+      .order('created_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function recentProducts() {
+    const c = await init();
+    const { data, error } = await c.from('productos')
+      .select('id,nombre,codigo,stock,updated_at')
+      .order('updated_at', { ascending: false }).limit(8);
+    if (error) throw error;
+    return data || [];
+  }
+
   async function adminAds() {
     const c = await init();
     const { data, error } = await c.from('store_anuncios')
@@ -841,6 +882,7 @@
     listFestive, saveFestive, deleteFestive, loadFestiveConfig, saveFestiveConfig,
     adminCategories, saveCategory, deleteCategory,
     productMedia, addMedia, updateMedia, deleteMedia, setProductoImagen,
+    productById, saveProductFull, deleteProduct, adminTickets, recentProducts,
     adminAds, saveAd, deleteAd,
     adminProfiles, presenceLastSeen, deleteUserAccount,
     aiConversations, aiMessages, uploadStoreFile, callFunction

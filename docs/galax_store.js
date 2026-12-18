@@ -97,6 +97,7 @@
     home: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/>',
     package: '<path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
     chat: '<path d="M21 12a8 8 0 0 1-8 8H5l-3 3V12a8 8 0 0 1 8-8h3a8 8 0 0 1 8 8Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
     store: '<path d="M3 9 5 3h14l2 6M3 9v12h18V9M3 9h18"/><path d="M9 21v-7h6v7"/>',
     whatsapp: '<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.15.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.17 1.73 2.64 4.19 3.7.59.25 1.05.4 1.41.51.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29Z"/>'
   };
@@ -3200,7 +3201,8 @@
       { id: 'festivos', label: 'Festivos' },
       { id: 'vista', label: 'Vista previa' }
     ];
-    renderView('<div class="container"><div class="gx-page-head"><h1>Panel administrativo</h1><p>Sesión: ' + esc(state.user.email || '') + ' · Rol: ' + esc((state.profile && state.profile.role) || 'admin') + '</p></div><div class="gx-admin-tabs">' + tabs.map((t) => '<button type="button" class="' + (t.id === tab ? 'is-active' : '') + '" data-admin-tab="' + t.id + '">' + esc(t.label) + '</button>').join('') + '</div><div id="adminBody"><div class="gx-skeleton-grid"><div class="gx-skeleton" style="height:180px"></div><div class="gx-skeleton" style="height:180px"></div></div></div></div>', function afterAdmin() {
+    renderView('<div class="container"><div class="gx-page-head"><div class="gx-between gx-wrap"><div><h1>Panel administrativo</h1><p>Sesión: ' + esc(state.user.email || '') + ' · Rol: ' + esc((state.profile && state.profile.role) || 'admin') + '</p></div><button type="button" class="btn btn-soft btn-sm" id="adminNotifBtn">' + icon('bell', 'icon-sm') + 'Notificaciones</button></div></div><div class="gx-admin-tabs">' + tabs.map((t) => '<button type="button" class="' + (t.id === tab ? 'is-active' : '') + '" data-admin-tab="' + t.id + '">' + esc(t.label) + '</button>').join('') + '</div><div id="adminBody"><div class="gx-skeleton-grid"><div class="gx-skeleton" style="height:180px"></div><div class="gx-skeleton" style="height:180px"></div></div></div></div>', function afterAdmin() {
+      $('#adminNotifBtn').addEventListener('click', () => { adminNotifications(); });
       $$('[data-admin-tab]').forEach((btn) => btn.addEventListener('click', function () { navigate('admin?tab=' + btn.getAttribute('data-admin-tab')); }));
       loadAdminTab(tab);
     });
@@ -3316,14 +3318,112 @@
   async function adminProductsTab(host) {
     const search = sessionStorage.getItem('galax_admin_product_search') || '';
     const rows = await CLOUD.adminProducts(search);
-    host.innerHTML = '<div class="gx-between gx-wrap"><h2>Productos (' + rows.length + ')</h2><div class="gx-flex gx-wrap"><input class="input" id="adminProductSearch" style="width:min(260px,100%)" placeholder="Buscar código, nombre o marca" value="' + attr(search) + '"><button type="button" class="btn btn-soft btn-sm" id="adminProductSearchBtn">' + icon('search', 'icon-sm') + 'Buscar</button></div></div>' +
-      '<div class="gx-notice is-info">' + icon('info') + '<div>Edita precio, stock y publicación. Los cambios se guardan de forma segura y quedan sujetos a permisos. No se editan imágenes desde aquí para no inventar rutas.</div></div>' +
-      '<div class="gx-admin-table-wrap"><table class="gx-admin-table"><thead><tr><th>Código</th><th>Producto</th><th>Precio S/</th><th>Stock</th><th>Publicado</th><th>Acción</th></tr></thead><tbody>' +
-      rows.map((r) => '<tr data-product-id="' + attr(r.id) + '"><td class="gx-mono">' + esc(r.codigo || r.code || '') + '</td><td>' + esc(r.nombre || r.name || '') + '<br><small class="gx-muted">' + esc(r.marca || r.brand || '') + '</small></td><td><input class="input" type="number" min="0" step="0.01" data-admin-price value="' + attr(r.precio_venta != null ? r.precio_venta : r.price) + '"></td><td><input class="input" type="number" min="0" step="1" data-admin-stock value="' + attr(r.stock) + '"></td><td><input type="checkbox" data-admin-published ' + ((r.publicado === 1 || r.publicado === true || r.published) ? 'checked' : '') + '></td><td><button type="button" class="btn btn-primary btn-sm" data-admin-save-product>Guardar</button></td></tr>').join('') +
+    let categories = [];
+    try { categories = await CLOUD.adminCategories(); } catch (e) { categories = []; }
+    host.innerHTML = '<div class="gx-between gx-wrap"><h2>Productos (' + rows.length + ')</h2><div class="gx-flex gx-wrap"><input class="input" id="adminProductSearch" style="width:min(260px,100%)" placeholder="Buscar código, nombre o marca" value="' + attr(search) + '"><button type="button" class="btn btn-soft btn-sm" id="adminProductSearchBtn">' + icon('search', 'icon-sm') + 'Buscar</button><button type="button" class="btn btn-primary btn-sm" id="adminNewProduct">' + icon('plus', 'icon-sm') + 'Nuevo producto</button></div></div>' +
+      '<div class="gx-notice is-info">' + icon('info') + '<div>Edita precio y stock al instante, o abre la <strong>ficha completa</strong> (descripción, especificaciones, categoría, imagen, video, oferta y estado) igual que en la APK.</div></div>' +
+      '<div class="gx-admin-table-wrap"><table class="gx-admin-table"><thead><tr><th>Código</th><th>Producto</th><th>Precio S/</th><th>Stock</th><th>Publicado</th><th>Acciones</th></tr></thead><tbody>' +
+      rows.map((r) => '<tr data-product-id="' + attr(r.id) + '"><td class="gx-mono">' + esc(r.codigo || r.code || '') + '</td><td>' + esc(r.nombre || r.name || '') + '<br><small class="gx-muted">' + esc(r.marca || r.brand || '') + '</small></td><td><input class="input" type="number" min="0" step="0.01" data-admin-price value="' + attr(r.precio_venta != null ? r.precio_venta : r.price) + '"></td><td><input class="input" type="number" min="0" step="1" data-admin-stock value="' + attr(r.stock) + '"></td><td><input type="checkbox" data-admin-published ' + ((r.publicado === 1 || r.publicado === true || r.published) ? 'checked' : '') + '></td><td><div class="gx-flex gx-wrap"><button type="button" class="btn btn-primary btn-sm" data-admin-save-product>Guardar</button><button type="button" class="btn btn-soft btn-sm" data-admin-edit-product>Ficha</button><button type="button" class="btn btn-danger btn-sm" data-admin-del-product>' + icon('trash', 'icon-sm') + '</button></div></td></tr>').join('') +
       '</tbody></table></div><p class="gx-tiny gx-muted" style="margin-top:8px">El catálogo público se recarga al iniciar la página. Los cambios de precio y stock se validan nuevamente al crear un pedido.</p>';
     const doSearch = () => { sessionStorage.setItem('galax_admin_product_search', $('#adminProductSearch').value.trim()); loadAdminTab('productos'); };
     $('#adminProductSearchBtn').addEventListener('click', doSearch);
     $('#adminProductSearch').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); doSearch(); } });
+    const productForm = (initial) => {
+      const p = initial || {};
+      let specs = {};
+      try { specs = typeof p.especificaciones === 'string' ? JSON.parse(p.especificaciones || '{}') : (p.especificaciones || {}); } catch (e) { specs = {}; }
+      const video = specs && specs._video_url ? specs._video_url : '';
+      const specsClean = Object.assign({}, specs); delete specsClean._video_url;
+      const catOptions = [{ value: '', label: 'Sin categoría' }].concat(categories.map((c) => ({ value: c.id, label: c.nombre })));
+      adminModal(initial ? 'Editar ficha del producto' : 'Nuevo producto',
+        '<div class="gx-form-grid">' +
+          adminField('Código *', 'prodCodigo', p.codigo || '') +
+          adminField('Nombre *', 'prodNombre', p.nombre || '') +
+          adminField('Marca', 'prodMarca', p.marca || '') +
+          adminField('Modelo', 'prodModelo', p.modelo || '') +
+          adminField('Categoría', 'prodCategoria', p.categoria_id != null ? p.categoria_id : '', { type: 'select', options: catOptions }) +
+          adminField('Estado', 'prodEstado', p.estado || 'activo', { type: 'select', options: [{ value: 'activo', label: 'Activo' }, { value: 'inactivo', label: 'Inactivo' }] }) +
+          adminField('Precio venta S/ *', 'prodPrecio', p.precio_venta != null ? p.precio_venta : '', { type: 'number', min: 0 }) +
+          adminField('Precio oferta S/', 'prodOferta', p.precio_oferta != null ? p.precio_oferta : '', { type: 'number', min: 0 }) +
+          adminField('Precio compra S/', 'prodCompra', p.precio_compra != null ? p.precio_compra : '', { type: 'number', min: 0 }) +
+          adminField('Stock', 'prodStock', p.stock != null ? p.stock : 0, { type: 'number', min: 0 }) +
+          adminField('Stock mínimo', 'prodStockMin', p.stock_minimo != null ? p.stock_minimo : 3, { type: 'number', min: 0 }) +
+          adminField('Garantía', 'prodGarantia', p.garantia || '') +
+          adminField('Imagen (URL)', 'prodImagen', p.imagen || '') +
+          '<div class="field"><label for="prodImagenFile">Subir imagen</label><input class="input" id="prodImagenFile" type="file" accept="image/*"></div>' +
+          adminField('Video (URL)', 'prodVideo', video) +
+          adminField('Descripción', 'prodDesc', p.descripcion || '', { span: true, type: 'textarea' }) +
+          adminField('Especificaciones (JSON)', 'prodSpecs', JSON.stringify(specsClean, null, 2), { span: true, type: 'textarea' }) +
+          '<div class="field gx-span-2 gx-flex gx-wrap"><label class="gx-filter-check"><input type="checkbox" id="prodPublicado" ' + ((p.publicado === 1 || p.publicado === true) ? 'checked' : '') + '> Publicado</label><label class="gx-filter-check"><input type="checkbox" id="prodDestacado" ' + ((p.destacado === 1 || p.destacado === true) ? 'checked' : '') + '> Destacado</label><label class="gx-filter-check"><input type="checkbox" id="prodNuevo" ' + ((p.es_nuevo === 1 || p.es_nuevo === true) ? 'checked' : '') + '> Nuevo</label></div>' +
+        '</div><div class="gx-form-message" id="prodMsg" hidden></div><div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-primary" id="prodSave">Guardar producto</button><button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button></div>');
+      $('#prodSave').addEventListener('click', async function () {
+        const codigo = $('#prodCodigo').value.trim();
+        const nombre = $('#prodNombre').value.trim();
+        const pv = Number($('#prodPrecio').value);
+        if (!codigo || !nombre || !Number.isFinite(pv) || pv < 0) { authMessage($('#prodMsg'), 'Completa código, nombre y precio de venta válidos.', 'error'); return; }
+        let specsObj = {};
+        try {
+          const raw = $('#prodSpecs').value.trim();
+          specsObj = raw ? JSON.parse(raw) : {};
+          if (!specsObj || typeof specsObj !== 'object' || Array.isArray(specsObj)) throw new Error('formato');
+        } catch (e) { authMessage($('#prodMsg'), 'Las especificaciones deben ser un objeto JSON válido, por ejemplo {"Procesador": "Intel i5"}.', 'error'); return; }
+        const videoUrl = $('#prodVideo').value.trim();
+        if (videoUrl) specsObj._video_url = videoUrl; else delete specsObj._video_url;
+        const btn = $('#prodSave'); btn.disabled = true; btn.textContent = 'Guardando…';
+        try {
+          let imagen = $('#prodImagen').value.trim();
+          const file = $('#prodImagenFile').files[0];
+          if (file) imagen = await CLOUD.uploadStoreFile('product-images', 'productos', file);
+          const slugify = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+          const patch = {
+            codigo, nombre,
+            descripcion: $('#prodDesc').value.trim(),
+            marca: $('#prodMarca').value.trim() || null,
+            modelo: $('#prodModelo').value.trim() || null,
+            slug: slugify(nombre) || slugify(codigo),
+            imagen: imagen || null,
+            especificaciones: JSON.stringify(specsObj),
+            garantia: $('#prodGarantia').value.trim() || null,
+            precio_venta: pv,
+            precio_oferta: $('#prodOferta').value === '' ? null : Number($('#prodOferta').value),
+            precio_compra: $('#prodCompra').value === '' ? null : Number($('#prodCompra').value),
+            stock: Number($('#prodStock').value) || 0,
+            stock_minimo: Number($('#prodStockMin').value) || 3,
+            estado: $('#prodEstado').value,
+            publicado: $('#prodPublicado').checked ? 1 : 0,
+            destacado: $('#prodDestacado').checked ? 1 : 0,
+            es_nuevo: $('#prodNuevo').checked ? 1 : 0,
+            categoria_id: $('#prodCategoria').value === '' ? null : Number($('#prodCategoria').value)
+          };
+          await CLOUD.saveProductFull(patch, initial ? initial.id : null);
+          closeModal(); toast('Producto guardado. La web lo mostrará actualizado.', 'success'); loadAdminTab('productos');
+        } catch (err) {
+          const msg = String(err.message || '');
+          authMessage($('#prodMsg'), /duplicate|409|unique/i.test(msg) ? 'Ya existe un producto con ese código.' : ('No se pudo guardar: ' + msg), 'error');
+          btn.disabled = false; btn.textContent = 'Guardar producto';
+        }
+      });
+    };
+    $('#adminNewProduct').addEventListener('click', () => productForm(null));
+    $$('[data-admin-edit-product]').forEach((btn) => btn.addEventListener('click', async function () {
+      const tr = btn.closest('[data-product-id]');
+      const id = tr.getAttribute('data-product-id');
+      btn.disabled = true; btn.textContent = 'Cargando…';
+      try {
+        const full = await CLOUD.productById(id);
+        productForm(full || rows.find((r) => String(r.id) === String(id)));
+      } catch (err) { toast('No se pudo cargar la ficha: ' + (err.message || ''), 'error'); }
+      btn.disabled = false; btn.textContent = 'Ficha';
+    }));
+    $$('[data-admin-del-product]').forEach((btn) => btn.addEventListener('click', async function () {
+      const tr = btn.closest('[data-product-id]');
+      const row = rows.find((r) => String(r.id) === tr.getAttribute('data-product-id'));
+      if (!row) return;
+      if (!window.confirm('¿Eliminar "' + (row.nombre || row.codigo || '') + '" del catálogo? Esta acción no se puede deshacer.')) return;
+      btn.disabled = true;
+      try { await CLOUD.deleteProduct(row.id); toast('Producto eliminado.', 'info'); loadAdminTab('productos'); }
+      catch (err) { toast('No se pudo eliminar: ' + (err.message || ''), 'error'); btn.disabled = false; }
+    }));
     $$('[data-admin-save-product]').forEach((btn) => btn.addEventListener('click', async function () {
       const tr = btn.closest('[data-product-id]');
       if (!tr) return;
@@ -3339,6 +3439,27 @@
       } catch (error) { toast('No se pudo guardar. Intenta de nuevo más tarde.', 'error'); }
       finally { btn.disabled = false; btn.textContent = 'Guardar'; }
     }));
+  }
+  async function adminNotifications() {
+    let stats = {}; let products = []; let tickets = []; let recent = [];
+    try { stats = await CLOUD.adminStats(); } catch (e) { stats = {}; }
+    try { products = await CLOUD.adminProducts(''); } catch (e) { products = []; }
+    try { tickets = await CLOUD.adminTickets(); } catch (e) { tickets = []; }
+    try { recent = await CLOUD.recentProducts(); } catch (e) { recent = []; }
+    const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+    const pending = num(stats.orders_pending);
+    const low = products.filter((p) => num(p.stock) > 0 && num(p.stock) <= 3);
+    const out = products.filter((p) => num(p.stock) <= 0);
+    const card = (title, text, tone, action) => '<div class="gx-notif-card is-' + tone + '"><strong>' + esc(title) + '</strong><p>' + esc(text) + '</p>' + (action ? '<button type="button" class="btn btn-soft btn-sm" data-notif-go="' + attr(action) + '">Abrir</button>' : '') + '</div>';
+    const items = [];
+    if (pending > 0) items.push(card('Pedidos pendientes', pending + ' pedido(s) esperan confirmación.', 'warn', 'pedidos'));
+    low.slice(0, 6).forEach((p) => items.push(card('Stock bajo: ' + (p.nombre || p.codigo), 'Código ' + (p.codigo || '') + ' · quedan ' + num(p.stock), 'warn', 'productos')));
+    out.slice(0, 4).forEach((p) => items.push(card('Agotado: ' + (p.nombre || p.codigo), 'Código ' + (p.codigo || ''), 'danger', 'productos')));
+    tickets.slice(0, 6).forEach((t) => items.push(card('Ticket ' + (t.codigo || '') + ': ' + (t.asunto || 'Soporte'), (t.estado || '') + ' · ' + (t.prioridad || '') + (t.created_at ? ' · ' + dateShort(t.created_at) : ''), 'info')));
+    if (recent.length) items.push('<h3 class="gx-mt">Actividad reciente de productos</h3>');
+    recent.slice(0, 6).forEach((p) => items.push(card(p.nombre || p.codigo || 'Producto', 'Stock ' + num(p.stock) + (p.updated_at ? ' · ' + dateShort(p.updated_at) : ''), 'info', 'productos')));
+    adminModal('Notificaciones y actividad', items.length ? '<div class="gx-notif-list">' + items.join('') + '</div>' : '<p class="gx-muted">Sin notificaciones ni actividad reciente.</p>');
+    $$('[data-notif-go]').forEach((b) => b.addEventListener('click', () => { closeModal(); navigate('admin?tab=' + b.getAttribute('data-notif-go')); }));
   }
   async function adminOrdersTab(host) {
     const rows = await CLOUD.adminOrders();
