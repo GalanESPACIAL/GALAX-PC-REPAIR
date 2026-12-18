@@ -842,8 +842,6 @@
           '</div>' +
           '<div class="gx-menu-section"><h3>Tu cuenta</h3>' +
             '<a class="gx-menu-link" href="#/cuenta">' + icon('user') + 'Mi cuenta</a>' +
-            '<a class="gx-menu-link" href="#/registro">' + icon('user') + 'Crear cuenta</a>' +
-            '<a class="gx-menu-link" href="#/login">' + icon('lock') + 'Iniciar sesión</a>' +
             '<a class="gx-menu-link" href="#/pedidos">' + icon('receipt') + 'Mis pedidos</a>' +
             userLine + adminLink +
           '</div>' +
