@@ -2774,7 +2774,7 @@
     renderView(
       '<div class="container"><div class="gx-auth-wrap"><div class="gx-auth-card">' + authTabs('registro') + '<h1>Crear cuenta</h1><p>Tu cuenta se crea de forma segura. El rol de cliente es el predeterminado; no existe auto-promoción a administrador.</p>' +
         '<form class="gx-auth-form" id="registerForm" novalidate><div class="gx-form-grid"><div class="field"><label for="regName">Nombre *</label><input class="input" id="regName" autocomplete="given-name" required></div><div class="field"><label for="regSurname">Apellidos</label><input class="input" id="regSurname" autocomplete="family-name"></div><div class="field gx-span-2"><label for="regEmail">Correo *</label><input class="input" id="regEmail" type="email" autocomplete="email" required></div><div class="field"><label for="regPhone">Teléfono / WhatsApp</label><input class="input" id="regPhone" inputmode="tel" autocomplete="tel"></div><div class="field"><label for="regPass">Contraseña *</label><input class="input" id="regPass" type="password" autocomplete="new-password" minlength="8" required></div><div class="field"><label for="regPass2">Repetir contraseña *</label><input class="input" id="regPass2" type="password" autocomplete="new-password" required></div></div><label class="gx-filter-check" style="margin-top:10px"><input type="checkbox" id="regTerms"> Acepto los <a href="#/terminos" target="_blank">términos</a> y la <a href="#/privacidad" target="_blank">política de privacidad</a> *</label><div class="gx-form-message" id="registerMessage" role="alert" hidden></div><button type="submit" class="btn btn-primary btn-block">Crear cuenta</button></form>' +
-        '<div class="gx-auth-links"><a href="#/login">Ya tengo cuenta</a><a href="#/recuperar">Recuperar contraseña</a></div></div></div></div>',
+        '<div class="gx-auth-links"><a href="#/login">Ya tengo cuenta</a><a href="#/admin" class="gx-auth-admin-link">Administrativo</a><a href="#/recuperar">Recuperar contraseña</a></div></div></div></div>',
       function afterRegister() {
         const form = $('#registerForm');
         if (form) form.addEventListener('submit', async function (event) {
@@ -2817,7 +2817,7 @@
     renderView(
       '<div class="container"><div class="gx-auth-wrap"><div class="gx-auth-card">' + authTabs('recuperar') + '<h1>Recuperar contraseña</h1><p>Enviaremos un enlace de recuperación a tu correo. No mostramos contraseñas ni las guardamos.</p>' +
         '<form class="gx-auth-form" id="recoverForm" novalidate><div class="field"><label for="recoverEmail">Correo de tu cuenta</label><input class="input" id="recoverEmail" type="email" autocomplete="email" required></div><div class="gx-form-message" id="recoverMessage" role="alert" hidden></div><button type="submit" class="btn btn-primary btn-block">Enviar enlace</button></form>' +
-        '<div class="gx-auth-links"><a href="#/login">Volver a iniciar sesión</a><a href="#/registro">Crear cuenta</a></div></div></div></div>',
+        '<div class="gx-auth-links"><a href="#/login">Volver a iniciar sesión</a><a href="#/admin" class="gx-auth-admin-link">Administrativo</a><a href="#/registro">Crear cuenta</a></div></div></div></div>',
       function afterRecover() {
         const form = $('#recoverForm');
         if (form) form.addEventListener('submit', async function (event) {
@@ -2838,7 +2838,7 @@
   }
   function renderAccount() {
     if (!state.user) {
-      renderView('<div class="container"><div class="gx-auth-wrap"><div class="gx-auth-card"><h1>Mi cuenta</h1><p>Inicia sesión para ver tu perfil, tus pedidos y tus favoritos sincronizados.</p>' + (state.cloudConfigured ? '' : cloudBlockedMarkup()) + '<div class="gx-flex gx-wrap gx-mt"><a class="btn btn-primary" href="#/login">Iniciar sesión</a><a class="btn btn-ghost" href="#/registro">Crear cuenta</a></div><div class="gx-auth-links"><a href="#/favoritos">Ver favoritos locales</a><a href="#/pedidos">Ver solicitudes locales</a></div></div></div></div>');
+      renderView('<div class="container"><div class="gx-auth-wrap"><div class="gx-auth-card"><h1>Mi cuenta</h1><p>Inicia sesión para ver tu perfil, tus pedidos y tus favoritos sincronizados.</p>' + (state.cloudConfigured ? '' : cloudBlockedMarkup()) + '<div class="gx-flex gx-wrap gx-mt"><a class="btn btn-primary" href="#/login">Iniciar sesión</a><a class="btn btn-ghost" href="#/registro">Crear cuenta</a></div><div class="gx-auth-links"><a href="#/favoritos">Ver favoritos locales</a><a href="#/admin" class="gx-auth-admin-link">Administrativo</a><a href="#/pedidos">Ver solicitudes locales</a></div></div></div></div>');
       return;
     }
     const profile = state.profile || {};
