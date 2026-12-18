@@ -1874,3 +1874,79 @@ footer, .gx-footer { border-top: 1px solid var(--ent-border) !important; }
 
 /* Estados vacíos */
 .gx-state { border: 1px dashed var(--ent-border-strong) !important; border-radius: var(--ent-radius-lg) !important; background: rgba(13, 19, 34, .5) !important; }
+
+/* =====================================================================
+   HERO COMPACTO v6 · banner ejecutivo panorámico (solo CSS)
+   No toca la lógica ni los enlaces del hero. La página usa un hero de
+   rejilla (no un slider con JS), así que se compacta su proporción.
+   ===================================================================== */
+.gx-home-hero {
+  padding-top: 10px !important;
+  padding-bottom: 6px !important;
+}
+.gx-home-hero .gx-hero-grid {
+  height: clamp(320px, 38vh, 400px);
+  max-height: 400px;
+  gap: 16px;
+  align-items: stretch;
+}
+.gx-hero-copy {
+  padding: 16px 8px !important;
+  overflow: hidden;
+  justify-content: center !important;
+}
+.gx-hero-copy h1 {
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem) !important;
+  line-height: 1.06 !important;
+  letter-spacing: -.03em !important;
+  margin: 8px 0 10px !important;
+}
+.gx-hero-copy p {
+  font-size: .84rem !important;
+  line-height: 1.45 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.gx-hero-chips { margin-top: 10px !important; gap: 6px !important; }
+.gx-hero-chip { font-size: .66rem !important; padding: 5px 9px !important; }
+.gx-hero-actions { margin-top: 12px !important; }
+.gx-hero-actions .btn-lg { min-height: 36px; padding: 8px 14px; font-size: .8rem; }
+.gx-hero-stats { margin-top: 12px !important; padding-top: 10px !important; gap: 16px !important; }
+.gx-hero-stat strong { font-size: 1.1rem !important; }
+.gx-hero-stat span { font-size: .58rem !important; }
+
+/* Columna visual dedicada: imagen contenida, sin competir con el texto */
+.gx-hero-media {
+  min-height: 0 !important;
+  height: 100%;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  background: #0B1120 !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .4) !important;
+}
+.gx-hero-media > img {
+  object-fit: cover !important;
+  opacity: .85 !important;
+  transition: none !important;
+}
+.gx-hero-media::after {
+  background: linear-gradient(90deg, rgba(11, 17, 32, .92) 0%, rgba(11, 17, 32, .25) 45%, rgba(11, 17, 32, .55) 100%), linear-gradient(180deg, rgba(11, 17, 32, .15), rgba(11, 17, 32, .85)) !important;
+}
+.gx-hero-media-copy { padding: 16px !important; }
+.gx-hero-media-copy h2 { font-size: 1.05rem !important; }
+.gx-hero-media-copy p {
+  font-size: .72rem !important;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.gx-hero-float { display: none !important; }
+
+/* Beneficios visibles de inmediato bajo el hero */
+.gx-trust-grid { margin-top: 8px !important; }
+
+/* Responsivo: móvil y tablet */
+@media (max-width: 900px) {
+  .gx-home-hero .gx-hero-grid { height: auto; max-height: none; grid-template-columns: 1fr; }
+  .gx-hero-media { min-height: 220px !important; }
+  .gx-hero-copy { padding: 8px 0 !important; }
+}
