@@ -2485,7 +2485,7 @@
     const items = (order.items || []).slice(0, 4);
     return '<article class="gx-order-card"><div class="gx-order-head"><div><span class="gx-order-code">' + esc(order.code) + '</span><h3>' + esc(statusLabel(order.status)) + '</h3><span class="gx-order-date">' + dateLong(order.date) + '</span></div><span class="badge ' + statusClass(order.status) + '">' + (order.source === 'local' ? 'Local' : 'Nube') + '</span></div>' +
       '<div class="gx-order-items">' + items.map((it) => '<div class="gx-order-item"><span>' + it.qty + '× ' + esc(it.name) + '</span><strong>' + money(it.subtotal || it.price * it.qty) + '</strong></div>').join('') + ((order.items || []).length > 4 ? '<div class="gx-order-item"><span>+' + ((order.items || []).length - 4) + ' más</span><span></span></div>' : '') + '</div>' +
-      '<div class="gx-order-foot"><div><span class="gx-tiny gx-muted">Total</span><div class="gx-order-total">' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</div></div><div class="gx-flex gx-wrap"><button type="button" class="btn btn-ghost btn-sm" data-order-detail="' + attr(order.code) + '">Ver detalle</button><button type="button" class="btn btn-soft btn-sm" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Recibo</button></div></div></article>';
+      '<div class="gx-order-foot"><div><span class="gx-tiny gx-muted">Total</span><div class="gx-order-total">' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</div></div><div class="gx-flex gx-wrap"><button type="button" class="btn btn-ghost btn-sm" data-order-detail="' + attr(order.code) + '">Ver detalle</button><button type="button" class="btn btn-soft btn-sm" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Recibo</button>' + (order.source === 'local' ? '<button type="button" class="btn btn-danger btn-sm" data-delete-order="' + attr(order.code) + '">' + icon('trash', 'icon-sm') + 'Borrar</button>' : '') + '</div></div></article>';
   }
   async function renderOrders() {
     renderView('<div class="container"><div class="gx-page-head"><h1>Mis pedidos</h1><p>Cargando pedidos…</p></div><div class="gx-skeleton-grid"><div class="gx-skeleton" style="height:150px"></div><div class="gx-skeleton" style="height:150px"></div></div></div>');
@@ -2500,11 +2500,28 @@
       '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs"><a href="#/inicio">Inicio</a><span>/</span><span>Mis pedidos</span></nav><h1>Mis pedidos</h1><p>' + (state.cloudConfigured ? 'Pedidos de tu cuenta y solicitudes guardadas en este dispositivo.' : 'Solicitudes guardadas en este dispositivo. Al iniciar sesión, aquí verás también los pedidos de tu cuenta.') + '</p></div>' +
         (cloudError ? '<div class="gx-notice is-error">' + icon('alert') + '<div>' + esc(cloudError) + '</div></div>' : '') +
         (!state.cloudConfigured ? '<div class="gx-notice is-info">' + icon('info') + '<div><strong>Modo local.</strong> Las solicitudes de este dispositivo no están confirmadas y no constituyen una venta. Envíalas por el grupo oficial para coordinar stock y pago.</div></div>' : '') +
+        (local.length ? '<div class="gx-flex gx-wrap" style="margin:6px 0 12px"><button type="button" class="btn btn-danger btn-sm" data-clear-history>' + icon('trash', 'icon-sm') + 'Borrar historial de compras (' + local.length + ')</button><span class="gx-tiny gx-muted" style="align-self:center">Solo las solicitudes guardadas en este dispositivo; los pedidos de tu cuenta en la nube se conservan.</span></div>' : '') +
         (all.length ? '<div class="gx-stack">' + all.map(orderCard).join('') + '</div>' : '<div class="gx-state"><span class="icon-wrap">' + icon('receipt') + '</span><h3>No hay pedidos todavía</h3><p>Cuando registres una solicitud o compres con tu cuenta, aparecerá aquí con su estado real.</p><a class="btn btn-primary" href="#/catalogo">Explorar catálogo</a></div>') +
       '</div>',
       function afterOrders() {
         $$('[data-order-detail]').forEach((btn) => btn.addEventListener('click', function () { navigate('pedido/' + encodeURIComponent(btn.getAttribute('data-order-detail'))); }));
         $$('[data-download-receipt]').forEach((btn) => btn.addEventListener('click', function () { downloadReceipt(btn.getAttribute('data-download-receipt')); }));
+        $$('[data-delete-order]').forEach((btn) => btn.addEventListener('click', function () {
+          const code = btn.getAttribute('data-delete-order');
+          if (!window.confirm('¿Borrar la solicitud ' + code + ' del historial de este dispositivo?')) return;
+          state.localOrders = (state.localOrders || []).filter((o) => o.code !== code);
+          writeJSON(LS.localOrders, state.localOrders.slice(0, 60));
+          toast('Solicitud borrada del historial local.', 'success');
+          renderOrders();
+        }));
+        $$('[data-clear-history]').forEach((btn) => btn.addEventListener('click', function () {
+          if (!(state.localOrders || []).length) return;
+          if (!window.confirm('¿Borrar TODO el historial de compras guardado en este dispositivo?\n\nNo afecta a los pedidos de tu cuenta en la nube ni a los registros del administrador.')) return;
+          state.localOrders = [];
+          writeJSON(LS.localOrders, []);
+          toast('Historial de compras borrado.', 'success');
+          renderOrders();
+        }));
       }
     );
   }
