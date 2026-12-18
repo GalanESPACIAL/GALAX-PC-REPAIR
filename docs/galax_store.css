@@ -1787,3 +1787,90 @@ a, button, .btn { transition: background-color .16s ease, border-color .16s ease
 
 /* Texto legal y secundario */
 .gx-tiny, .gx-muted, small { color: #94A3B8; }
+
+/* =====================================================================
+   ENTERPRISE POLISH v5 · acabado premium (solo CSS)
+   Jerarquía tipográfica fluida, ritmo vertical 8pt, componentes unificados.
+   ===================================================================== */
+:root {
+  --ent-1: #060911;
+  --ent-2: #0D1322;
+  --ent-3: #131C31;
+  --ent-border: rgba(148, 163, 184, .12);
+  --ent-border-strong: rgba(148, 163, 184, .22);
+  --ent-ink: #E6EDF7;
+  --ent-ink-2: #A9B6C9;
+  --ent-ink-3: #6F7F96;
+  --ent-accent: #2563EB;
+  --ent-accent-2: #3B82F6;
+  --ent-radius: 14px;
+  --ent-radius-lg: 18px;
+  --ent-ease: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* Tipografía fluida y ritmo */
+body { color: var(--ent-ink); line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1 { font-size: clamp(1.7rem, 1.1rem + 2vw, 2.5rem) !important; line-height: 1.1 !important; letter-spacing: -.03em !important; font-weight: 800 !important; }
+h2 { font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem) !important; letter-spacing: -.02em !important; font-weight: 750 !important; }
+h3 { font-size: 1.02rem !important; letter-spacing: -.01em !important; font-weight: 700 !important; }
+p { color: var(--ent-ink-2); }
+.eyebrow { letter-spacing: .18em !important; font-size: .64rem !important; font-weight: 800 !important; color: #7FA6D9 !important; text-transform: uppercase; }
+
+/* Contenedores con aire */
+.container { padding-left: 20px; padding-right: 20px; }
+.gx-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+.gx-page-head { margin-bottom: 18px !important; }
+
+/* Header: compacto, una línea, foco nítido */
+.gx-topbar { min-height: 64px; }
+.gx-header-search { border-radius: 999px !important; background: rgba(13, 19, 34, .8) !important; border: 1px solid var(--ent-border) !important; transition: border-color .16s var(--ent-ease), box-shadow .16s var(--ent-ease); }
+.gx-header-search:focus-within { border-color: rgba(59, 130, 246, .55) !important; box-shadow: 0 0 0 3px rgba(59, 130, 246, .12); }
+.gx-icon-btn { border-radius: 10px !important; border: 1px solid transparent !important; }
+.gx-icon-btn:hover { background: var(--ent-3) !important; border-color: var(--ent-border) !important; }
+
+/* Botones unificados */
+.btn { border-radius: 10px !important; font-weight: 700 !important; letter-spacing: .01em !important; min-height: 38px; padding-left: 16px; padding-right: 16px; }
+.btn-sm { min-height: 32px; padding-left: 12px; padding-right: 12px; }
+.btn-primary { background: linear-gradient(135deg, #2563EB, #3B82F6) !important; border: 1px solid rgba(255, 255, 255, .08) !important; box-shadow: 0 6px 16px rgba(37, 99, 235, .22) !important; }
+.btn-primary:hover { filter: brightness(1.06); box-shadow: 0 10px 24px rgba(37, 99, 235, .32) !important; }
+.btn-soft { background: #1E293B !important; border: 1px solid var(--ent-border) !important; color: var(--ent-ink) !important; }
+.btn-soft:hover { background: #243347 !important; border-color: var(--ent-border-strong) !important; }
+.btn-ghost { border: 1px solid var(--ent-border) !important; color: var(--ent-ink-2) !important; }
+.btn-ghost:hover { background: var(--ent-3) !important; color: var(--ent-ink) !important; }
+.btn-danger { background: rgba(220, 38, 38, .14) !important; border: 1px solid rgba(248, 113, 113, .3) !important; color: #FCA5A5 !important; }
+.btn-danger:hover { background: rgba(220, 38, 38, .24) !important; }
+
+/* Tarjetas premium */
+.gx-product-card { border-radius: var(--ent-radius-lg) !important; overflow: hidden; }
+.gx-product-card img { transition: transform .25s var(--ent-ease); }
+.gx-product-card:hover img { transform: scale(1.02); }
+.gx-product-card .price strong, .gx-price-row strong { color: #fff !important; letter-spacing: -.01em; }
+.badge { border-radius: 999px !important; border: 1px solid var(--ent-border) !important; font-weight: 700 !important; letter-spacing: .02em; }
+.badge-green { background: rgba(16, 185, 129, .12) !important; color: #6EE7B7 !important; border-color: rgba(16, 185, 129, .25) !important; }
+.badge-cyan { background: rgba(59, 130, 246, .12) !important; color: #93C5FD !important; border-color: rgba(59, 130, 246, .25) !important; }
+.badge-amber { background: rgba(245, 158, 11, .12) !important; color: #FCD34D !important; border-color: rgba(245, 158, 11, .25) !important; }
+.badge-red { background: rgba(239, 68, 68, .12) !important; color: #FCA5A5 !important; border-color: rgba(239, 68, 68, .25) !important; }
+
+/* Formularios */
+.field label { color: var(--ent-ink-2) !important; font-size: .74rem !important; font-weight: 700 !important; letter-spacing: .02em; }
+.input, input.input, select.input, textarea.input { background: rgba(6, 9, 17, .7) !important; border: 1px solid var(--ent-border) !important; border-radius: 10px !important; color: var(--ent-ink) !important; }
+.input:focus { border-color: rgba(59, 130, 246, .6) !important; box-shadow: 0 0 0 3px rgba(59, 130, 246, .14) !important; }
+
+/* Menú modal */
+.gx-menu-card { border-radius: var(--ent-radius-lg) !important; }
+.gx-menu-head { border-bottom: 1px solid var(--ent-border) !important; }
+.gx-menu-section h3 { color: var(--ent-ink-3) !important; letter-spacing: .16em !important; font-size: .6rem !important; }
+.gx-menu-link { border-radius: 10px !important; padding: 9px 10px !important; color: var(--ent-ink-2) !important; }
+.gx-menu-link:hover { background: var(--ent-3) !important; color: var(--ent-ink) !important; }
+.gx-menu-badge { margin-left: auto; min-width: 22px; text-align: center; border-radius: 999px !important; background: rgba(59, 130, 246, .14) !important; color: #93C5FD !important; font-weight: 800 !important; font-variant-numeric: tabular-nums; }
+
+/* Footer */
+footer, .gx-footer { border-top: 1px solid var(--ent-border) !important; }
+.footer-col h3, .gx-footer-col h3, footer h3 { color: var(--ent-ink-3) !important; font-size: .62rem !important; letter-spacing: .16em !important; text-transform: uppercase; margin-bottom: 10px !important; }
+
+/* Selección y scroll */
+::selection { background: rgba(37, 99, 235, .35); color: #fff; }
+.gx-stack { gap: 14px !important; }
+
+/* Estados vacíos */
+.gx-state { border: 1px dashed var(--ent-border-strong) !important; border-radius: var(--ent-radius-lg) !important; background: rgba(13, 19, 34, .5) !important; }
