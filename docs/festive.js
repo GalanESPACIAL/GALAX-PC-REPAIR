@@ -15,7 +15,7 @@
 
   var DEFAULTS = {
     version: 1, masterEnabled: true, mostrarMascotaFestiva: false, mascotEnabled: false, mascotCelebration: 'auto', mascotLibrary: [],
-    manualCelebration: 'none', autoSchedule: true, soundVolume: 0.5,
+    manualCelebration: 'none', festiveMode: 'auto', manualCelebrations: [], autoSchedule: true, soundVolume: 0.5,
     schedule: [
       { id: 's-navidad', celebration: 'navidad', enabled: true, startMMDD: '12-05', endMMDD: '12-26' },
       { id: 's-anonuevo', celebration: 'anonuevo', enabled: true, startMMDD: '12-27', endMMDD: '01-02' },
@@ -46,7 +46,7 @@
       anonuevo: { soundId: 'snd-anonuevo', enabled: true }, sanvalentin: { soundId: 'snd-sanvalentin', enabled: true },
       pascua: { soundId: 'snd-pascua', enabled: true }, fiestaspatrias: { soundId: 'snd-fiestaspatrias', enabled: true }
     },
-    effects: { decorations: true, animations: false, snow: false, lights: true, particles: false, backgrounds: true, sounds: true }
+    effects: { visual: true, decorations: false, animations: false, snow: false, lights: false, particles: false, backgrounds: true, sounds: true }
   };
 
   var PALETTES = {
@@ -85,14 +85,51 @@
     return today >= start || today <= end;
   }
 
-  function resolveCelebration(c) {
-    if (!c || c.masterEnabled === false) return null;
-    if (c.manualCelebration === 'normal') return null;
-    if (c.manualCelebration && c.manualCelebration !== 'none') return c.manualCelebration;
-    if (c.autoSchedule === false) return null;
+  var CELEBRATIONS = ['navidad', 'anonuevo', 'halloween', 'sanvalentin', 'pascua', 'fiestaspatrias', 'personalizado'];
+
+  function isCelebration(value) {
+    return CELEBRATIONS.indexOf(String(value || '')) >= 0;
+  }
+
+  function uniqueCelebrations(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (value) {
+      var cel = String(value || '');
+      if (isCelebration(cel) && out.indexOf(cel) < 0) out.push(cel);
+    });
+    return out;
+  }
+
+  function legacyManualCelebrations(c) {
+    return isCelebration(c && c.manualCelebration) ? [String(c.manualCelebration)] : [];
+  }
+
+  function resolveCelebrations(c) {
+    if (!c || c.masterEnabled === false) return [];
+    if (c.festiveMode === 'normal' || c.manualCelebration === 'normal') return [];
+    if (c.festiveMode === 'manual') {
+      return uniqueCelebrations(Array.isArray(c.manualCelebrations) ? c.manualCelebrations : legacyManualCelebrations(c));
+    }
+    if (c.festiveMode === 'auto') {
+      if (c.autoSchedule === false) return [];
+    } else {
+      /* Configuraciones anteriores a festiveMode: compatibilidad total. */
+      if (Array.isArray(c.manualCelebrations)) {
+        var manual = uniqueCelebrations(c.manualCelebrations);
+        if (manual.length) return manual;
+      }
+      var legacy = legacyManualCelebrations(c);
+      if (legacy.length) return legacy;
+      if (c.autoSchedule === false) return [];
+    }
     var today = limaMMDD();
-    var hit = (c.schedule || []).filter(function (s) { return s.enabled !== false && inRange(today, s.startMMDD, s.endMMDD); })[0];
-    return hit ? hit.celebration : null;
+    var hit = (c.schedule || []).filter(function (s) { return s.enabled !== false && isCelebration(s.celebration) && inRange(today, s.startMMDD, s.endMMDD); })[0];
+    return hit ? [String(hit.celebration)] : [];
+  }
+
+  function resolveCelebration(c) {
+    var list = resolveCelebrations(c);
+    return list[0] || null;
   }
 
   function findById(list, id) {
@@ -555,6 +592,7 @@
       var icon = btn.querySelector('i');
       if (icon) icon.className = iconClass;
       btn.setAttribute('aria-label', label);
+      btn.setAttribute('aria-pressed', String(!audioEl.paused));
       btn.classList.toggle('is-active', !audioEl.paused);
     });
   }
@@ -649,9 +687,16 @@
     ]
   };
 
-  var fall = { canvas: null, ctx: null, items: [], raf: 0, cel: null, speed: 5, intensity: 5, currentIds: null, key: '', last: 0, w: 0, h: 0 };
+  var fall = { canvas: null, ctx: null, items: [], raf: 0, cel: null, celebrations: [], list: [], speed: 5, intensity: 5, currentIds: null, key: '', last: 0, w: 0, h: 0, reduced: false };
 
   function ensureFallCanvas() {
+    var existing = document.querySelectorAll('#festiveFall');
+    for (var i = 1; i < existing.length; i++) existing[i].remove();
+    if (existing.length && document.body.contains(existing[0])) {
+      fall.canvas = existing[0];
+      fall.ctx = fall.canvas.getContext('2d');
+      return fall.canvas;
+    }
     if (fall.canvas && document.body.contains(fall.canvas)) return fall.canvas;
     var cv = document.createElement('canvas');
     cv.id = 'festiveFall';
@@ -681,11 +726,23 @@
     return list[0];
   }
 
+  function buildFallList(celebrations, fallItemsCfg) {
+    var out = [];
+    (celebrations || []).forEach(function (cel) {
+      var preset = FALL_ITEMS[cel] || FALL_ITEMS.personalizado;
+      var saved = fallItemsCfg && Array.isArray(fallItemsCfg[cel]) ? fallItemsCfg[cel] : null;
+      preset.forEach(function (it) {
+        if (!saved || saved.indexOf(it.id) >= 0) out.push(Object.assign({}, it, { cel: cel }));
+      });
+    });
+    return out;
+  }
+
   function enabledPreset(cel, ids) {
     var preset = FALL_ITEMS[cel] || FALL_ITEMS.navidad;
-    if (!ids || !ids.length) return preset;
+    if (!ids) return preset;
     var out = preset.filter(function (it) { return ids.indexOf(it.id) >= 0; });
-    return out.length ? out : preset;
+    return out;
   }
 
   function makeFallItem(list, initial) {
@@ -693,6 +750,7 @@
     var size = it.min + Math.random() * (it.max - it.min);
     var still = !!fall.reduced;
     return {
+      cel: it.cel || null,
       glyph: it.glyph, color: it.color || '#ffffff', size: size,
       x: Math.random() * fall.w,
       y: initial ? Math.random() * fall.h : -size * 2,
@@ -713,16 +771,21 @@
     if (fall.canvas && fall.canvas.clientWidth && Math.abs(fall.canvas.clientWidth - fall.w) > 2) resizeFall();
     var ctx = fall.ctx;
     ctx.clearRect(0, 0, fall.w, fall.h);
-    var list = enabledPreset(fall.cel, fall.currentIds);
+    var list = fall.list || [];
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (var i = 0; i < fall.items.length; i++) {
       var p = fall.items[i];
+      if (!p) continue;
       p.y += p.vy * dt;
       p.phase += dt * 1.1;
       p.x += (p.vx + Math.sin(p.phase) * p.sway) * dt;
       p.rot += p.vr * dt;
-      if (p.y > fall.h + 30 || p.x < -40 || p.x > fall.w + 40) { fall.items[i] = makeFallItem(list, false); continue; }
+      if (p.y > fall.h + 30 || p.x < -40 || p.x > fall.w + 40) {
+        if (list.length) fall.items[i] = makeFallItem(list, false);
+        else fall.items[i] = null;
+        continue;
+      }
       ctx.save();
       ctx.globalAlpha = p.alpha;
       ctx.translate(p.x, p.y);
@@ -740,42 +803,73 @@
     fall.raf = 0;
     fall.items = [];
     fall.cel = null;
+    fall.celebrations = [];
+    fall.list = [];
     fall.key = '';
+    if (fall.canvas) {
+      fall.canvas.dataset.celebrations = '';
+      fall.canvas.dataset.primary = '';
+    }
     if (fall.ctx) fall.ctx.clearRect(0, 0, fall.w, fall.h);
   }
 
-  function startFall(cel, speed, intensity, ids) {
-    var key = cel + '|' + speed + '|' + intensity + '|' + (ids || []).join(',');
-    if (fall.raf && fall.key === key) return;
+  function startFall(celebrations, speed, intensity, fallItemsCfg) {
+    var listCelebrations = uniqueCelebrations(Array.isArray(celebrations) ? celebrations : []);
+    var list = buildFallList(listCelebrations, fallItemsCfg || {});
+    var idsKey = listCelebrations.map(function (cel) {
+      var saved = fallItemsCfg && Array.isArray(fallItemsCfg[cel]) ? fallItemsCfg[cel].join(',') : '*';
+      return cel + ':' + saved;
+    }).join(';');
+    var key = listCelebrations.join(',') + '|' + speed + '|' + intensity + '|' + idsKey + '|' + (fall.reduced ? 'reduced' : 'full');
+    if (fall.raf && fall.key === key && fall.canvas && document.body.contains(fall.canvas)) return;
+
+    /* Detener siempre el ciclo anterior antes de crear uno nuevo (sin duplicados). */
+    if (fall.raf) cancelAnimationFrame(fall.raf);
+    fall.raf = 0;
+    fall.items = [];
+    fall.celebrations = listCelebrations;
+    fall.cel = listCelebrations[0] || null;
+    fall.list = list;
+    fall.speed = speed; fall.intensity = intensity; fall.key = key; fall.currentIds = null;
+
+    if (!list.length) {
+      if (fall.canvas) { fall.canvas.dataset.celebrations = listCelebrations.join(','); fall.canvas.dataset.primary = fall.cel || ''; }
+      if (fall.ctx) fall.ctx.clearRect(0, 0, fall.w, fall.h);
+      return;
+    }
+
     ensureFallCanvas();
     resizeFall();
-    fall.cel = cel; fall.speed = speed; fall.intensity = intensity; fall.currentIds = ids || null; fall.key = key;
-    var list = enabledPreset(cel, ids);
-    var target = Math.round(10 + intensity * 6);
+    fall.canvas.dataset.celebrations = listCelebrations.join(',');
+    fall.canvas.dataset.primary = fall.cel || '';
+    var baseTarget = 10 + intensity * 6;
+    var target = Math.round(baseTarget * (1 + Math.max(0, listCelebrations.length - 1) * 0.2));
+    target = Math.max(6, Math.min(90, target));
     fall.items = [];
     for (var i = 0; i < target; i++) fall.items.push(makeFallItem(list, true));
-    if (!fall.raf) { fall.last = 0; fall.raf = requestAnimationFrame(fallFrame); }
+    fall.last = 0;
+    fall.raf = requestAnimationFrame(fallFrame);
   }
 
-  function applyFall(c, cel) {
+  function applyFall(c, celebrations) {
     var fx = c.effects || {};
     var isAdminRoute = /^#\/admin/i.test(location.hash || '');
-    var on = !!cel && fx.visual !== false && !isAdminRoute;
+    var list = uniqueCelebrations(Array.isArray(celebrations) ? celebrations : (celebrations ? [celebrations] : []));
+    var on = list.length > 0 && fx.visual !== false && !isAdminRoute;
     if (!on) { stopFall(); return; }
     var speed = Math.min(10, Math.max(1, Number(c.fallSpeed) || 5));
     var intensity = Math.min(10, Math.max(1, Number(c.fallIntensity) || 5));
-    var reduced = reducedMotion();
-    fall.reduced = reduced;
-    var ids = (c.fallItems && c.fallItems[cel]) || null;
-    startFall(cel, speed, intensity, ids);
+    fall.reduced = reducedMotion();
+    startFall(list, speed, intensity, c.fallItems || {});
   }
 
   function apply(c) {
     if (!c) return;
-    var cel = resolveCelebration(c);
+    var celebrations = resolveCelebrations(c);
+    var cel = celebrations[0] || null;
     var fxOn = c.effects || {};
-    var master = !!cel;
-    var normalMode = c.manualCelebration === 'normal' && c.masterEnabled !== false;
+    var master = celebrations.length > 0;
+    var normalMode = celebrations.length === 0 && c.masterEnabled !== false;
     var bgMaster = c.masterEnabled !== false;
 
     /* Gorritos festivos eliminados permanentemente. */
@@ -803,14 +897,23 @@
     stopParticles();
     var fxCanvas = document.getElementById('festiveFxCanvas');
     if (fxCanvas) fxCanvas.style.display = 'none';
-    applyFall(c, cel);
+    applyFall(c, celebrations);
 
     /* --- Sonido festivo: automatico al ingresar (desde la APK se activa/desactiva) --- */
     wireSoundButton();
     var sndOn = master && fxOn.sounds !== false;
-    var sa = sndOn ? ((c.soundsActive || {})[cel] || {}) : {};
-    var sndItem = sa.soundId ? findById(c.soundsLibrary, sa.soundId) : null;
-    var showBtn = !!(sndOn && sa.enabled === true && sndItem && sndItem.url);
+    var sndSel = null;
+    if (sndOn) {
+      for (var si = 0; si < celebrations.length && !sndSel; si++) {
+        var candCel = celebrations[si];
+        var candSa = (c.soundsActive || {})[candCel] || {};
+        var candItem = candSa.soundId ? findById(c.soundsLibrary, candSa.soundId) : null;
+        if (candSa.enabled === true && candItem && candItem.url) sndSel = { cel: candCel, sa: candSa, item: candItem };
+      }
+    }
+    var sa = sndSel ? sndSel.sa : {};
+    var sndItem = sndSel ? sndSel.item : null;
+    var showBtn = !!sndSel;
     soundButtons().forEach(function (b) {
       b.hidden = !showBtn;
       if (showBtn) b.title = sndItem.name || 'Sonido festivo';
@@ -843,15 +946,16 @@
   function applyCurrent() {
     if (!cfg) return;
     var sig = signature(cfg);
-    var cel = resolveCelebration(cfg);
-    var key = sig + '|' + cel;
+    var celebrations = resolveCelebrations(cfg);
+    var cel = celebrations[0] || null;
+    var key = sig + '|' + celebrations.join(',');
     if (key === lastSig) {
-      // reaplica fondos y luces (la vista puede haber cambiado de ruta) sin tocar el resto
+      // reaplica fondos y efectos (la vista puede haber cambiado de ruta) sin tocar el resto
       var fxOn = cfg.effects || {};
       var lightsEl = ensureLightsEl();
       lightsEl.style.display = 'none';
       stopLightPulse();
-      applyFall(cfg, cel);
+      applyFall(cfg, celebrations);
       if (fxOn.backgrounds !== false && cfg.masterEnabled !== false) {
         setBg(document.querySelector('.airi-stage'), bgUrlFor(cfg, 'airi'));
         setBg(document.querySelector('.gx-auth-wrap'), bgUrlFor(cfg, 'login'));
@@ -896,7 +1000,7 @@
     });
   }
 
-  window.GALAX_FESTIVE = { refresh: loadConfig, applyNow: applyCurrent };
+  window.GALAX_FESTIVE = { refresh: loadConfig, applyNow: applyCurrent, celebrations: function () { return resolveCelebrations(cfg || DEFAULTS); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

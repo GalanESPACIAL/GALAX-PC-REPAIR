@@ -3549,17 +3549,19 @@
       { id: 'fiestaspatrias', label: 'Fiestas Patrias' }
     ];
     const manual = (festiveCfg && festiveCfg.manualCelebration) || 'none';
-    const mode = manual === 'normal' ? 'normal' : (manual && manual !== 'none' ? 'manual' : 'auto');
-    const activeCel = mode === 'manual' ? manual : 'navidad';
+    const savedManualRaw = festiveCfg && Array.isArray(festiveCfg.manualCelebrations) ? festiveCfg.manualCelebrations : null;
+    const selectedManual = celebrations.map((c) => c.id).filter((id) => savedManualRaw ? savedManualRaw.indexOf(id) >= 0 : manual === id);
+    const storedMode = festiveCfg && festiveCfg.festiveMode;
+    const mode = storedMode === 'normal' || manual === 'normal' ? 'normal' : (storedMode === 'manual' || selectedManual.length ? 'manual' : 'auto');
     const speedVal = Math.min(10, Math.max(1, Math.round(Number(festiveCfg && festiveCfg.fallSpeed) || 5)));
     const intVal = Math.min(10, Math.max(1, Math.round(Number(festiveCfg && festiveCfg.fallIntensity) || 5)));
     const configCard = festiveCfg ? '<div class="gx-summary-card gx-mt" id="festiveConfigCard">' +
       '<div class="gx-between gx-wrap"><h3>Modo festivo</h3><span class="badge badge-cyan">Motor de la APK</span></div>' +
       '<label class="gx-filter-check"><input type="checkbox" id="fcMaster" ' + (festiveCfg.masterEnabled !== false ? 'checked' : '') + '> Modo festivo activado</label>' +
-      '<input type="hidden" id="fcMode" value="' + attr(mode) + '"><input type="hidden" id="fcCelebration" value="' + attr(activeCel) + '">' +
+      '<input type="hidden" id="fcMode" value="' + attr(mode) + '">' +
       '<div class="gx-admin-tabs" id="fcModes" style="margin-top:10px">' + [['auto', 'Automático'], ['manual', 'Manual'], ['normal', 'Normal']].map(([v, l]) => '<button type="button" data-fc-mode="' + v + '" class="' + (mode === v ? 'is-active' : '') + '">' + l + '</button>').join('') + '</div>' +
-      '<p class="gx-small gx-muted">Automático: según el calendario. Manual: elige una festividad y se muestra hoy. Normal: página limpia sin adornos ni efectos.</p>' +
-      '<div id="fcManualBox" class="gx-admin-tabs" style="margin-top:6px;' + (mode === 'manual' ? '' : 'display:none') + '">' + celebrations.map((c) => '<button type="button" data-fc-celebration="' + c.id + '" class="' + (activeCel === c.id ? 'is-active' : '') + '">' + esc(c.label) + '</button>').join('') + '</div>' +
+      '<p class="gx-small gx-muted">Automático: según el calendario. Manual: marca una o varias festividades y se muestran hoy. Normal: página limpia sin adornos ni efectos.</p>' +
+      '<div id="fcManualBox" style="margin-top:6px;' + (mode === 'manual' ? '' : 'display:none') + '"><p class="gx-small gx-muted" style="margin:0 0 6px">Festividades activas en modo manual:</p><div class="gx-form-grid">' + celebrations.map((c) => '<label class="gx-filter-check"><input type="checkbox" data-fc-manual-celebration="' + attr(c.id) + '" ' + (selectedManual.indexOf(c.id) >= 0 ? 'checked' : '') + '> ' + esc(c.label) + '</label>').join('') + '</div></div>' +
       '<label class="gx-filter-check" style="margin-top:8px"><input type="checkbox" id="fcAutoSchedule" ' + (festiveCfg.autoSchedule !== false ? 'checked' : '') + '> Activación automática por fechas (America/Lima)</label>' +
       '<h4 style="margin:10px 0 4px">Programación (fechas MM-DD)</h4><div class="gx-stack">' + celebrations.map((c) => {
         const s = schedule.find((it) => it.celebration === c.id) || {};
@@ -3619,15 +3621,10 @@
         $('#fcMode').value = btn.getAttribute('data-fc-mode');
         $('#fcManualBox').style.display = btn.getAttribute('data-fc-mode') === 'manual' ? '' : 'none';
       }));
-      $$('[data-fc-celebration]').forEach((btn) => btn.addEventListener('click', function () {
-        $$('[data-fc-celebration]').forEach((b) => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        $('#fcCelebration').value = btn.getAttribute('data-fc-celebration');
-      }));
       $('#fcSave').addEventListener('click', async function () {
         const btn = $('#fcSave'); btn.disabled = true; btn.textContent = 'Guardando…';
         const mode = $('#fcMode').value;
-        const cel = $('#fcCelebration').value || 'navidad';
+        const selectedManualNext = celebrations.map((c) => document.querySelector('[data-fc-manual-celebration="' + c.id + '"]')).filter((b) => b && b.checked).map((b) => b.getAttribute('data-fc-manual-celebration'));
         const validDate = (v) => !v || /^\d{2}-\d{2}$/.test(v);
         const scheduleRows = $$('[data-fc-schedule]').map((row) => {
           const celebration = row.getAttribute('data-fc-schedule');
@@ -3660,7 +3657,9 @@
         const next = Object.assign({}, festiveCfg, {
           masterEnabled: $('#fcMaster').checked,
           autoSchedule: mode === 'auto' ? true : (mode === 'manual' ? false : $('#fcAutoSchedule').checked),
-          manualCelebration: mode === 'normal' ? 'normal' : (mode === 'manual' ? cel : 'none'),
+          festiveMode: mode,
+          manualCelebrations: selectedManualNext,
+          manualCelebration: mode === 'normal' ? 'normal' : (mode === 'manual' ? (selectedManualNext[0] || 'none') : 'none'),
           schedule: scheduleRows.concat(preserved),
           mascotEnabled: false,
           mostrarMascotaFestiva: false,
