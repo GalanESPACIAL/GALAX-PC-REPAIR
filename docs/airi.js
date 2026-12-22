@@ -549,7 +549,7 @@ function answerFor(text) {
       if (list2.length) { rememberResults(list2, context.lastQuery, wantedCount, 'asc', (context.seen || []).concat(list2.map((p) => p.code))); return { text: 'Esto es lo más económico que tengo registrado para lo que buscas:', products: list2.map((p) => p.code) }; }
     }
   }
-  if (topic(/otro|otra opcion|mas opciones|mostrar mas|ver mas|mas productos|siguiente|diferente|algo mas/) && context.lastQuery) {
+  if (topic(/otr(?:o|a|os|as)|mas opciones|mostrar mas|ver mas|mas productos|siguiente|diferente|algo mas/) && context.lastQuery) {
     const list = searchCatalog(context.lastQuery, wantedCount, sortReq || context.sort, context.seen && context.seen.length ? context.seen : context.lastList);
     if (list.length) { rememberResults(list, context.lastQuery, wantedCount, sortReq || context.sort, (context.seen || []).concat(list.map((p) => p.code).filter((c) => (context.seen || []).indexOf(c) < 0))); return { text: 'Aquí tienes otras opciones que no te había mostrado:', products: list.map((p) => p.code) }; }
   }
@@ -574,7 +574,7 @@ function answerFor(text) {
   const exclude = qtyReq && qtyReq.additional ? (context.seen || []) : [];
   const list = searchCatalog(q, wantedCount, sort, exclude);
   if (list.length) {
-    const seenNext = (followUpOnly && qtyReq && qtyReq.additional)
+    const seenNext = followUpOnly
       ? (context.seen || []).concat(list.map((p) => p.code).filter((c) => (context.seen || []).indexOf(c) < 0))
       : list.map((p) => p.code);
     rememberResults(list, q, wantedCount, sort, seenNext);
