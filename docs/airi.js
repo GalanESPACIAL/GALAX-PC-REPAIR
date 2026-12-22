@@ -353,7 +353,7 @@ function parseSort(t) {
 }
 
 function meaningfulTokens(q) {
-  return (q.tokens || []).filter((w) => NUM_WORDS[w] == null && !/^(caros?|caras?|costosos?|costosas?|economicos?|economicas?|baratos?|baratas?|tienda|mas|menos|solo|solamente|unicamente|ahora|vez|esta|este|opcion|opciones|alternativa|alternativas|producto|productos|resultado|resultados|modelo|modelos|equipo|equipos)$/.test(w));
+  return (q.tokens || []).filter((w) => NUM_WORDS[w] == null && !/^(caros?|caras?|costosos?|costosas?|economicos?|economicas?|baratos?|baratas?|tienda|mas|menos|solo|solamente|unicamente|ahora|vez|esta|este|opcion|opciones|alternativa|alternativas|producto|productos|resultado|resultados|modelo|modelos|equipo|equipos|muestrame|muestra|muestrenme|ensename|dame|presentame|aumenta|incrementa|sube|amplia|reduce|reducir|dejalo|bajalo|llevalo|pasa)$/.test(w));
 }
 
 function searchCatalog(q, count, sort, exclude) {
