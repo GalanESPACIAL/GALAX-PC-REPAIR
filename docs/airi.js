@@ -227,12 +227,19 @@ function parseQ(text) {
   if (/portatil/.test(t)) addTok('laptop');
   if (/tarjeta grafica|placa de video|tarjeta de video/.test(t)) addTok('rtx', 'geforce', 'radeon', 'gpu');
   if (/economic|barat/.test(t)) q.cheap = true;
-  if (/laptop|portatil|notebook/.test(t)) q.category = 'laptops';
-  else if (/desktop|computadora|pc de escritorio|torre|mini pc/.test(t)) q.category = 'computadoras';
-  else if (/monitor|pantalla/.test(t)) q.category = 'monitores';
-  else if (/teclado|mouse|raton|perifer|audifono|auricular|headphones|headset/.test(t)) q.category = 'perifericos';
-  else if (/ssd|ram|memoria|procesador|gpu|componente|tarjeta grafica|placa de video|tarjeta de video/.test(t)) q.category = 'componentes';
-  else if (/router|wifi|red/.test(t)) q.category = 'redes';
+  if (/tecl/.test(t)) addTok('teclado');
+  if (/audif|auricul/.test(t)) addTok('audifono');
+  if (/mous|raton/.test(t)) addTok('mouse');
+  const catCandidates = [
+    [/laptop|portatil|notebook/, 'laptops'],
+    [/desktop|computadora|pc de escritorio|torre|mini pc/, 'computadoras'],
+    [/monitor|pantalla/, 'monitores'],
+    [/teclado|tecldo|mouse|raton|perifer|audifono|auricular|headphones|headset/, 'perifericos'],
+    [/ssd|ram|memoria|procesador|gpu|componente|tarjeta grafica|placa de video|tarjeta de video/, 'componentes'],
+    [/router|wifi/, 'redes']
+  ];
+  let bestIdx = Infinity;
+  catCandidates.forEach(([re, cat]) => { const idx = t.search(re); if (idx >= 0 && idx < bestIdx) { bestIdx = idx; q.category = cat; } });
   for (const c of (catalog?.categories || [])) {
     if (t.includes(norm(c.slug))) { q.category = c.slug; break; }
   }
