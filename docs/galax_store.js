@@ -853,8 +853,11 @@
     const fromSpec = specValue(p, /pantalla|display|panel/);
     let m = String(fromSpec || '').match(/(\d+(?:[.,]\d+)?)/);
     if (m) return parseFloat(m[1].replace(',', '.'));
-    m = specHay(p).match(/(\d{2}(?:[.,]\d)?)\s*(?:"|pulgadas|pulg|inch|fhd|qhd|uhd|ips|oled)/);
-    return m ? parseFloat(m[1].replace(',', '.')) : null;
+    const hay = specHay(p);
+    m = hay.match(/(\d{2}(?:[.,]\d)?)\s*\\?\s*(?:"|pulgadas|pulg|inch|fhd|qhd|uhd|ips|oled)/);
+    if (m) return parseFloat(m[1].replace(',', '.'));
+    m = hay.match(/\b(17|18)(?:[.,]\d)?\s*(?:gaming|strix|omen|legion|nitro|tuf|zephyrus|vivobook|zenbook|envy|alienware|pro|slim|chronos)/);
+    return m ? parseFloat(m[1]) : null;
   }
   function productGpuDedicated(p) {
     return /\b(rtx|gtx|geforce|radeon rx)\b|gpu dedicada|video dedicada|graficos dedicados/.test(specHay(p));
