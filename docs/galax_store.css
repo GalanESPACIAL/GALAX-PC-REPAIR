@@ -2292,3 +2292,34 @@ footer, .gx-footer { border-top: 1px solid var(--ent-border) !important; }
   .gx-promo-media img { height: 170px; }
   .gx-rail-track .gx-product-card { flex-basis: 240px; }
 }
+
+/* Ventana promocional de ofertas (una vez por sesion) */
+.gx-promo-popup-card { max-width: 640px; }
+.gx-promo-popup { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: center; }
+.gx-promo-popup-media { position: relative; }
+.gx-promo-popup-media img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid rgba(96, 165, 250, .35);
+  background: #060911;
+  display: block;
+}
+.gx-promo-popup-pct {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  font-style: italic;
+  font-weight: 900;
+  font-size: .9rem;
+  padding: 6px 10px;
+}
+.gx-promo-popup-copy h2 { font-size: 1.25rem; line-height: 1.25; margin: 6px 0 8px; }
+.gx-promo-popup-prices { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gx-promo-popup-prices del { color: #94A3B8; }
+.gx-promo-popup-prices strong { color: #7DD3FC; font-size: 1.5rem; }
+@media (max-width: 560px) {
+  .gx-promo-popup { grid-template-columns: 1fr; }
+  .gx-promo-popup-media img { height: 160px; }
+}

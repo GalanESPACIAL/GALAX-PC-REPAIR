@@ -454,7 +454,7 @@
   async function adminProducts(search = '') {
     const c = await init();
     let q = c.from('productos')
-      .select('id,codigo,nombre,marca,precio_venta,stock,publicado,estado,destacado,categorias(nombre)')
+      .select('id,codigo,nombre,marca,precio_venta,precio_oferta,stock,publicado,estado,destacado,categorias(nombre)')
       .order('codigo', { ascending: true }).limit(300);
     if (search) q = q.or(`nombre.ilike.%${search}%,codigo.ilike.%${search}%,marca.ilike.%${search}%`);
     const { data, error } = await q;

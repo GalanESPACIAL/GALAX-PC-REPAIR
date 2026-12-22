@@ -1225,6 +1225,8 @@
     const studyList = state.products.filter((p) => p.published && p.stock > 0 && p.category === 'laptops' && p.price != null && p.price <= 3500).sort((a, b) => a.price - b.price);
     const studyHero = studyList[0] || null;
     const bannerImg = (p) => p ? '<img src="' + attr(productImage(p)) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + attr(imageFallback(p)) + '\'">' : '';
+    const offerList = state.products.filter((p) => p.published && p.stock > 0 && p.compareAt != null && p.price != null && p.compareAt > p.price)
+      .sort((a, b) => ((b.compareAt - b.price) / b.compareAt) - ((a.compareAt - a.price) / a.compareAt)).slice(0, 8);
     const realPhotos = state.products.filter((p) => p.imageKind === 'foto').slice(0, 4);
     const showcaseRaw = state.catalog && state.catalog.showcase && state.catalog.showcase[0];
     const services = (state.content.services || []).slice(0, 6);
@@ -1284,6 +1286,7 @@
         '</div></div></section>' : '') +
       '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Selección del catálogo</span><h2>Productos destacados</h2><p>Precios y stock tomados del inventario real. Todas las tarjetas muestran la etiqueta Foto real.</p></div><a class="gx-link-more" href="#/catalogo?sort=relevance">Explorar más ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
         productGrid(featured, '') + '</div></section>' +
+      (offerList.length ? '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Precios de oferta</span><h2 class="gx-display-title">Ofertas especiales</h2><p>Productos con precio promocional registrado en el catálogo real, ordenados por mayor descuento.</p></div></div>' + productGrid(offerList, '') + '</div></section>' : '') +
       (gamingList.length ? '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Carrusel gaming</span><h2 class="gx-display-title">Gaming destacado</h2><p>Equipos con GPU dedicada del catálogo real, de mayor a menor precio.</p></div><div class="gx-rail-nav"><button type="button" data-rail-prev aria-label="Anterior">' + icon('chevronLeft') + '</button><button type="button" data-rail-next aria-label="Siguiente">' + icon('chevronRight') + '</button></div></div><div class="gx-rail-track" data-rail-track tabindex="0" aria-label="Productos gaming destacados">' + gamingList.map(productCard).join('') + '</div></div></section>' : '') +
       (realPhotos.length ? '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Material real</span><h2>Productos con foto real</h2><p>Todos los productos del catálogo muestran la etiqueta <strong>Foto real</strong> en su tarjeta.</p></div></div>' + productGrid(realPhotos, '') + '</div></section>' : '') +
       (showcase ? '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Monitor destacado</span><h2>' + esc(showcase.name) + '</h2><p>' + esc(showcase.description) + '</p></div><button type="button" class="btn btn-soft btn-sm" data-open-product="MON-003">' + icon('camera', 'icon-sm') + 'Ver ficha</button></div>' +
@@ -1294,8 +1297,35 @@
       '<section class="gx-section gx-section-band"><div class="container"><div class="gx-contact-grid"><div><span class="eyebrow">Identidad y taller</span><h2 style="font-size:clamp(1.5rem,2.6vw,2.2rem);margin:6px 0 8px">' + esc((state.content.about && state.content.about.title) || home.aboutTitle) + '</h2><p class="gx-muted" style="font-size:.86rem;line-height:1.7">' + esc(home.aboutText || '') + '</p><div class="gx-flex gx-wrap" style="margin-top:14px"><a class="btn btn-primary btn-sm" href="#/acerca">Acerca de GALAX</a><a class="btn btn-ghost btn-sm" href="#/contacto">Contacto y horarios</a></div></div><div class="gx-showcase-card"><div class="gx-showcase-media"><img src="' + attr(aboutImage) + '" alt="Tienda y taller GALAX PC REPAIR" loading="lazy" width="600" height="400"></div></div></div></div></section>' +
       '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Antes de comprar</span><h2>Preguntas frecuentes</h2><p>Respuestas basadas en la operación real del proyecto y en las políticas publicadas.</p></div><a class="gx-link-more" href="#/soporte">Centro de soporte ' + icon('arrowRight', 'icon-sm') + '</a></div><div class="gx-faq-list">' + faq.map((f) => '<details class="gx-faq-item"><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>').join('') + '</div></div></section>' +
       '<section class="gx-section gx-section-band"><div class="container" style="text-align:center"><span class="eyebrow">Siguiente paso</span><h2 style="font-size:clamp(1.5rem,3vw,2.4rem);margin:8px 0">¿Listo para tu próximo equipo?</h2><p class="gx-muted" style="max-width:640px;margin:0 auto 16px">Explora el catálogo real, guarda tus favoritos y consulta stock. Si necesitas una cotización o servicio técnico, usa el grupo oficial de WhatsApp.</p><div class="gx-flex gx-center gx-wrap"><a class="btn btn-primary btn-lg" href="#/catalogo">' + icon('grid', 'icon-sm') + 'Explorar catálogo</a><a class="btn btn-ghost btn-lg" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Grupo oficial</a></div></div></section>',
-      function () { initAds(); initPromoRails(); }
+      function () { initAds(); initPromoRails(); setTimeout(showPromoPopup, 900); }
     );
+  }
+
+  function showPromoPopup() {
+    try { if (sessionStorage.getItem('galax_promo_seen') === '1') return; } catch {}
+    const cfg = (state.content && state.content.promotions) || {};
+    if (cfg.enabled === false) return;
+    if (cfg.popupUntil && new Date(cfg.popupUntil).getTime() < Date.now()) return;
+    const offers = state.products.filter((p) => p.published && p.stock > 0 && p.compareAt != null && p.price != null && p.compareAt > p.price)
+      .sort((a, b) => ((b.compareAt - b.price) / b.compareAt) - ((a.compareAt - a.price) / a.compareAt));
+    if (!offers.length) return;
+    const product = (cfg.popupCode ? offers.find((p) => p.code === cfg.popupCode) : null) || offers[0];
+    try { sessionStorage.setItem('galax_promo_seen', '1'); } catch {}
+    const pct = Math.round((1 - product.price / product.compareAt) * 100);
+    openModal('<div class="modal" role="dialog" aria-modal="true" aria-labelledby="promoTitle"><div class="backdrop is-open" data-close-modal></div><div class="modal-card gx-promo-popup-card"><button type="button" class="icon-btn modal-close" data-close-modal aria-label="Cerrar oferta">' + icon('close') + '</button>' +
+      '<div class="gx-promo-popup"><div class="gx-promo-popup-media"><img src="' + attr(productImage(product)) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + attr(imageFallback(product)) + '\'"><span class="badge badge-red gx-promo-popup-pct">-' + pct + '%</span></div>' +
+      '<div class="gx-promo-popup-copy"><span class="eyebrow">Oferta especial</span><h2 id="promoTitle">' + esc(product.name) + '</h2>' +
+      '<div class="gx-promo-popup-prices"><del>' + money(product.compareAt) + '</del><strong>' + money(product.price) + '</strong></div>' +
+      '<p class="gx-small gx-muted">' + esc(stockInfo(product).text) + ' · ' + esc(product.code) + (cfg.popupUntil ? ' · Termina el ' + esc(dateLong(cfg.popupUntil)) : '') + '</p>' +
+      '<div class="gx-flex gx-wrap"><button type="button" class="btn btn-primary" data-promo-add="' + attr(product.code) + '">' + icon('cart', 'icon-sm') + 'Aprovechar oferta</button><button type="button" class="btn btn-ghost" data-promo-view="' + attr(product.code) + '">Ver producto</button></div></div></div></div></div>');
+    $$('#modalRoot [data-promo-add]').forEach((btn) => btn.addEventListener('click', function () {
+      if (addToCart(btn.getAttribute('data-promo-add'), 1)) { closeModal(); navigate('carrito'); }
+    }));
+    $$('#modalRoot [data-promo-view]').forEach((btn) => btn.addEventListener('click', function () {
+      const code = btn.getAttribute('data-promo-view');
+      closeModal();
+      openProduct(code);
+    }));
   }
 
   function initPromoRails() {
@@ -3563,11 +3593,21 @@
     const rows = await CLOUD.adminProducts(search);
     let categories = [];
     try { categories = await CLOUD.adminCategories(); } catch (e) { categories = []; }
+    let offerProducts = [];
+    try { offerProducts = (await CLOUD.allProducts()) || []; } catch (e) { offerProducts = []; }
+    const activeOffers = offerProducts.filter((p) => p.compareAt != null && p.price != null && p.compareAt > p.price);
+    const promoCfg = (state.content && state.content.promotions) || {};
+    const promoUntilVal = promoCfg.popupUntil ? new Date(promoCfg.popupUntil).toISOString().slice(0, 16) : '';
     host.innerHTML = '<div class="gx-between gx-wrap"><h2>Productos (' + rows.length + ')</h2><div class="gx-flex gx-wrap"><input class="input" id="adminProductSearch" style="width:min(260px,100%)" placeholder="Buscar código, nombre o marca" value="' + attr(search) + '"><button type="button" class="btn btn-soft btn-sm" id="adminProductSearchBtn">' + icon('search', 'icon-sm') + 'Buscar</button><button type="button" class="btn btn-primary btn-sm" id="adminNewProduct">' + icon('plus', 'icon-sm') + 'Nuevo producto</button></div></div>' +
       '<div class="gx-notice is-info">' + icon('info') + '<div>Edita precio y stock al instante, o abre la <strong>ficha completa</strong> (descripción, especificaciones, categoría, imagen, video, oferta y estado) igual que en la APK.</div></div>' +
       '<div class="gx-admin-table-wrap"><table class="gx-admin-table"><thead><tr><th>Código</th><th>Producto</th><th>Precio S/</th><th>Stock</th><th>Publicado</th><th>Acciones</th></tr></thead><tbody>' +
       rows.map((r) => '<tr data-product-id="' + attr(r.id) + '"><td class="gx-mono">' + esc(r.codigo || r.code || '') + '</td><td>' + esc(r.nombre || r.name || '') + '<br><small class="gx-muted">' + esc(r.marca || r.brand || '') + '</small></td><td><input class="input" type="number" min="0" step="0.01" data-admin-price value="' + attr(r.precio_venta != null ? r.precio_venta : r.price) + '"></td><td><input class="input" type="number" min="0" step="1" data-admin-stock value="' + attr(r.stock) + '"></td><td><input type="checkbox" data-admin-published ' + ((r.publicado === 1 || r.publicado === true || r.published) ? 'checked' : '') + '></td><td><div class="gx-flex gx-wrap"><button type="button" class="btn btn-primary btn-sm" data-admin-save-product>Guardar</button><button type="button" class="btn btn-soft btn-sm" data-admin-edit-product>Ficha</button><button type="button" class="btn btn-danger btn-sm" data-admin-del-product>' + icon('trash', 'icon-sm') + '</button></div></td></tr>').join('') +
-      '</tbody></table></div><p class="gx-tiny gx-muted" style="margin-top:8px">El catálogo público se recarga al iniciar la página. Los cambios de precio y stock se validan nuevamente al crear un pedido.</p>';
+      '</tbody></table></div><p class="gx-tiny gx-muted" style="margin-top:8px">El catálogo público se recarga al iniciar la página. Los cambios de precio y stock se validan nuevamente al crear un pedido.</p>' +
+      '<div class="gx-summary-card gx-mt"><h3>Ventana promocional</h3><p class="gx-small gx-muted">Elige qué oferta se muestra al ingresar (una vez por sesión). Los precios de oferta se editan en la ficha de cada producto (campo “Precio oferta”); al quitarlo, la promoción termina sola.</p><div class="gx-form-grid">' +
+        '<div class="field"><label for="promoCode">Producto de la ventana</label><select class="select-full" id="promoCode"><option value="">Automática: mayor descuento</option>' + activeOffers.map((o) => '<option value="' + attr(o.code) + '"' + (promoCfg.popupCode === o.code ? ' selected' : '') + '>' + esc((o.name || '').split(' — ')[0] + ' · -' + Math.round((1 - o.price / o.compareAt) * 100) + '%') + '</option>').join('') + '</select></div>' +
+        '<div class="field"><label for="promoUntil">Finaliza (opcional)</label><input class="input" id="promoUntil" type="datetime-local" value="' + attr(promoUntilVal) + '"></div>' +
+        '<label class="gx-filter-check"><input type="checkbox" id="promoEnabled" ' + (promoCfg.enabled !== false ? 'checked' : '') + '> Mostrar ventana de ofertas</label>' +
+      '</div><div class="gx-flex gx-wrap gx-mt"><button type="button" class="btn btn-primary btn-sm" id="promoSave">Guardar ventana</button></div><div class="gx-form-message" id="promoMsg" hidden></div><p class="gx-tiny gx-muted">Ofertas activas ahora: ' + (activeOffers.length ? activeOffers.length + ' producto(s) con precio de oferta.' : 'ninguna. Pon un precio de oferta en la ficha de un producto para activarla.') + '</p></div>';
     const doSearch = () => { sessionStorage.setItem('galax_admin_product_search', $('#adminProductSearch').value.trim()); loadAdminTab('productos'); };
     $('#adminProductSearchBtn').addEventListener('click', doSearch);
     $('#adminProductSearch').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); doSearch(); } });
@@ -3683,6 +3723,27 @@
       } catch (error) { toast('No se pudo guardar. Intenta de nuevo más tarde.', 'error'); }
       finally { btn.disabled = false; btn.textContent = 'Guardar'; }
     }));
+    const promoSaveBtn = $('#promoSave');
+    if (promoSaveBtn) promoSaveBtn.addEventListener('click', async function () {
+      promoSaveBtn.disabled = true; promoSaveBtn.textContent = 'Guardando…';
+      try {
+        const draft = await CLOUD.loadDraft();
+        const content = Object.assign({}, (draft && draft.draft) || (draft && draft.published) || state.content || {});
+        const untilVal = $('#promoUntil').value;
+        content.promotions = {
+          enabled: $('#promoEnabled').checked,
+          popupCode: $('#promoCode').value || null,
+          popupUntil: untilVal ? new Date(untilVal).toISOString() : null
+        };
+        await CLOUD.publishContent(content, 'Ventana promocional');
+        state.content = content;
+        authMessage($('#promoMsg'), 'Guardado. La ventana se mostrará en la tienda al recargar (una vez por sesión).', 'ok');
+        toast('Ventana promocional guardada.', 'success');
+      } catch (err) {
+        authMessage($('#promoMsg'), 'No se pudo guardar: ' + (err.message || ''), 'error');
+      }
+      promoSaveBtn.disabled = false; promoSaveBtn.textContent = 'Guardar ventana';
+    });
   }
   async function adminNotifications() {
     let stats = {}; let products = []; let tickets = []; let recent = [];
