@@ -385,7 +385,7 @@
     const c = await perhapsForData();
     if (!c) return [];
     const { data, error } = await c.from('store_orders')
-      .select('id,code,status,payment_method,subtotal,shipping_cost,total,created_at,customer_name,customer_email,customer_phone,shipping_address,notes,store_order_items(product_code,product_name,quantity,unit_price,subtotal)')
+      .select('id,code,status,payment_method,payment_status,subtotal,shipping_cost,total,created_at,customer_name,customer_email,customer_phone,shipping_address,notes,store_order_items(product_code,product_name,quantity,unit_price,subtotal)')
       .order('created_at', { ascending: false }).limit(50);
     if (error) throw error;
     return (data || []).map(mapOrder);
@@ -395,7 +395,7 @@
     const c = await perhapsForData();
     if (!c) return null;
     const { data, error } = await c.from('store_orders')
-      .select('id,code,status,payment_method,subtotal,shipping_cost,total,created_at,customer_name,customer_email,customer_phone,shipping_address,notes,store_order_items(product_code,product_name,quantity,unit_price,subtotal)')
+      .select('id,code,status,payment_method,payment_status,subtotal,shipping_cost,total,created_at,customer_name,customer_email,customer_phone,shipping_address,notes,store_order_items(product_code,product_name,quantity,unit_price,subtotal)')
       .eq('code', code).maybeSingle();
     if (error) throw error;
     return data ? mapOrder(data) : null;
@@ -407,6 +407,7 @@
       code: row.code,
       status: row.status,
       payment: row.payment_method,
+      paymentStatus: row.payment_status || null,
       subtotal: Number(row.subtotal),
       shippingCost: Number(row.shipping_cost),
       total: Number(row.total),

@@ -150,6 +150,31 @@ const Y540 = {
   description: 'Equipo documentado con foto real. Precio y disponibilidad se confirman con el equipo.'
 };
 
+function refreshCatalogFromStore() {
+  try {
+    const api = storeApi();
+    const live = api && api.products ? api.products() : null;
+    if (!live || !live.length) return;
+    const clean = live.filter((p) => p && p.code);
+    if (!clean.length) return;
+    catalog = catalog || { products: [], categories: [], brands: [], meta: {} };
+    const hasY540 = clean.some((p) => String(p.code) === Y540.code);
+    catalog.products = hasY540 ? clean.slice() : clean.concat([Y540]);
+    const prices = clean.map((p) => Number(p.price)).filter((n) => Number.isFinite(n));
+    catalog.meta = Object.assign({}, catalog.meta, {
+      productCount: clean.length,
+      priceMin: prices.length ? Math.min.apply(null, prices) : 0,
+      priceMax: prices.length ? Math.max.apply(null, prices) : 0
+    });
+    try {
+      const cats = api.categories ? api.categories() : null;
+      if (cats && cats.length && cats[0] && cats[0].slug && cats[0].name) catalog.categories = cats;
+      const brandsLive = Array.from(new Set(clean.map((p) => p.brand).filter(Boolean))).map((name) => ({ name }));
+      if (brandsLive.length) catalog.brands = brandsLive;
+    } catch {}
+  } catch {}
+}
+
 async function loadCatalog() {
   const local = (window.GALAX_LOCAL_DATA && window.GALAX_LOCAL_DATA.catalog) || null;
   const useLocal = () => {
@@ -172,6 +197,7 @@ async function loadCatalog() {
       catalog = { products: [Y540], categories: [], brands: [], meta: {} };
     }
   }
+  refreshCatalogFromStore();
 }
 
 const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -192,13 +218,20 @@ function parseQ(text) {
     brand: null,
     use: null,
     max: null,
-    min: null
+    min: null,
+    cheap: false
   };
+  const addTok = (...ws) => ws.forEach((w) => { if (q.tokens.indexOf(w) < 0) q.tokens.push(w); });
+  if (/audifono|auricular|headphones|headphone|headset/.test(t)) addTok('audifono', 'auricular', 'headphone', 'headset');
+  if (/raton/.test(t)) addTok('mouse');
+  if (/portatil/.test(t)) addTok('laptop');
+  if (/tarjeta grafica|placa de video|tarjeta de video/.test(t)) addTok('rtx', 'geforce', 'radeon', 'gpu');
+  if (/economic|barat/.test(t)) q.cheap = true;
   if (/laptop|portatil|notebook/.test(t)) q.category = 'laptops';
   else if (/desktop|computadora|pc de escritorio|torre|mini pc/.test(t)) q.category = 'computadoras';
   else if (/monitor|pantalla/.test(t)) q.category = 'monitores';
-  else if (/teclado|mouse|raton|perifer/.test(t)) q.category = 'perifericos';
-  else if (/ssd|ram|memoria|procesador|gpu|componente|tarjeta de video/.test(t)) q.category = 'componentes';
+  else if (/teclado|mouse|raton|perifer|audifono|auricular|headphones|headset/.test(t)) q.category = 'perifericos';
+  else if (/ssd|ram|memoria|procesador|gpu|componente|tarjeta grafica|placa de video|tarjeta de video/.test(t)) q.category = 'componentes';
   else if (/router|wifi|red/.test(t)) q.category = 'redes';
   for (const c of (catalog?.categories || [])) {
     if (t.includes(norm(c.slug))) { q.category = c.slug; break; }
@@ -220,10 +253,39 @@ function parseQ(text) {
   return q;
 }
 
+function fuzzyHit(token, words) {
+  if (!token || token.length < 5) return false;
+  const maxD = token.length >= 8 ? 2 : 1;
+  return words.some((w) => {
+    if (Math.abs(w.length - token.length) > maxD) return false;
+    if (w === token) return true;
+    let prev = [];
+    for (let j = 0; j <= w.length; j++) prev[j] = j;
+    for (let i = 1; i <= token.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= w.length; j++) {
+        const cost = token[i - 1] === w[j - 1] ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      if (Math.min.apply(null, cur) > maxD) return false;
+      prev = cur;
+    }
+    return prev[w.length] <= maxD;
+  });
+}
+
 function scoreProduct(p, q) {
   const hay = norm([p.name, p.model, p.brand, p.code, p.category, p.categoryName, p.description, p.specText].join(' '));
+  const hayWords = hay.split(/\W+/).filter((w) => w.length > 2);
   let s = 0;
-  for (const t of q.tokens) if (hay.includes(t)) s += t.length >= 5 ? 3 : t.length >= 3 ? 2 : 1;
+  for (const t of q.tokens) {
+    if (hay.includes(t)) s += t.length >= 5 ? 3 : t.length >= 3 ? 2 : 1;
+    else if (fuzzyHit(t, hayWords)) s += t.length >= 8 ? 2 : 1;
+  }
+  if (q.cheap && p.price != null) {
+    if (p.price <= 2000) s += 8;
+    else if (p.price <= 3500) s += 4;
+  }
   if (q.category && p.category === q.category) s += 24;
   if (q.brand && norm(p.brand) === norm(q.brand)) s += 20;
   if (q.use === 'gaming' && /rtx|gtx|radeon|geforce/i.test(hay)) s += 30;
@@ -310,9 +372,9 @@ function waUrl(msg) {
 function greetingText() {
   const m = (catalog && catalog.meta) || {};
   const n = m.productCount || (catalog && catalog.products ? catalog.products.length : 0);
-  return 'Hola, soy Airi, la asistente de Galax PC Repair. Trabajo con el catálogo real' +
-    (n ? ' de ' + n + ' equipos' : '') +
-    '. ¿Buscas una laptop, una computadora, componentes o necesitas servicio técnico?';
+  return '¡Hola! Soy Airi, tu asistente de GALAX PC REPAIR. Con gusto te ayudo a encontrar el equipo ideal con el catálogo real' +
+    (n ? ' de ' + n + ' productos' : '') +
+    ': precios, stock, compatibilidad y recomendaciones según tu presupuesto. Cuéntame qué necesitas —por ejemplo, “una laptop para estudiar hasta S/ 2500” o “un teclado gamer”— y lo buscamos juntos.';
 }
 
 function answerFor(text) {
@@ -325,17 +387,37 @@ function answerFor(text) {
     if (found) return { text: 'Sí, tengo registrado ' + found.name + ' (' + found.code + ') ' + (found.price == null ? 'con precio a confirmar' : 'a ' + money(found.price)) + (found.stock > 0 ? ' y stock registrado (' + found.stock + ')' : ' sin stock por ahora') + '. El stock y el precio se validan otra vez al crear el pedido.', products: [found.code] };
     return { text: 'No encontré el código ' + codeMatch[0] + ' en el catálogo publicado. Revisa que esté bien escrito o dime el nombre del equipo y lo busco por nombre.' };
   }
+  if (topic(/codigo fuente|source code|como (esta|está) construida|como funciona (la pagina|el sistema|por detras|detras)|arquitectura|base de datos|supabase|gemma|modelo (de )?(ia|de lenguaje|llm)|backend|frontend|endpoint|\bapi\b|framework|repositorio|github\.com|\bsql\b/)) return { text: 'Eso ya es parte interna de la tienda y no puedo compartir esa información. Pero con gusto te ayudo con lo importante para ti: productos, precios, stock, compatibilidad, pedidos y servicio técnico. ¿Qué estás buscando?' };
   if (topic(/y540|legion y540/)) return { text: 'Esta es la foto real de la Lenovo Legion Y540 documentada en GALAX PC REPAIR. No publicamos precio ni existencias sin confirmación: consulta disponibilidad con el equipo por WhatsApp.', products: ['PC-Y540'], links: [{ text: 'Consultar por WhatsApp', url: waUrl('Hola, consulto por la Lenovo Legion Y540.') }] };
   if (topic(/pavilion 15/)) return { text: 'Esta es la laptop HP Pavilion 15 con foto real del proyecto. Precio y stock son los registrados en el catálogo; se validan al crear el pedido.', products: ['PC-001'] };
   if (topic(/ideapad 3/)) return { text: 'Esta es la laptop Lenovo IdeaPad 3 con foto real del proyecto. Precio y stock son los registrados en el catálogo; se validan al crear el pedido.', products: ['PC-041'] };
   if (topic(/^(hola|buenas|hey|que tal)/)) return { text: greetingText() };
   if (topic(/como estas|como te va|que tal estas/)) return { text: pick(['¡Muy bien, gracias por preguntar! Lista para ayudarte con equipos, precios, stock o soporte técnico. ¿Qué necesitas?', '¡Todo bien! Aquí atenta al catálogo de GALAX PC REPAIR. Dime qué equipo o servicio te interesa.']) };
   if (topic(/eres (un )?(robot|humana|persona|ia)|inteligencia artificial/)) return { text: 'Soy Airi, la asistente virtual de GALAX PC REPAIR: respondo con el catálogo real y, cuando algo no lo puedo resolver, te derivo al equipo humano por WhatsApp. No soy una persona.' };
-  if (topic(/pago|yape|plin|tarjeta|transferencia|visa|mastercard/)) return { text: 'En GALAX PC REPAIR puedes coordinar Yape, Plin y transferencia; el pedido queda pendiente hasta que el equipo confirme el pago. El pago con tarjeta se habilitará con cobro seguro; por ahora puedes coordinar Yape, Plin o transferencia. Nunca compartas el número completo de tarjeta ni el CVV por chat.' };
-  if (topic(/envio|provincia|lima|recojo|delivery/)) return { text: 'Enviamos a todo el Perú. En Lima, el envío a domicilio configurado es S/ 12 y el recojo coordinado en el taller no tiene costo. Para otras regiones se cotiza según destino y courier. Coordinamos los detalles por WhatsApp.' };
-  if (topic(/recibo|boleta|factura|sunat|comprobante/)) return { text: 'Al confirmar un pedido puedes descargar un recibo PNG con los datos reales de la orden. Es un comprobante comercial interno: no sustituye una factura electrónica SUNAT. Si necesitas documento tributario, coordínalo con el equipo.' };
-  if (topic(/garantia|devolucion|cambio/)) return { text: 'La garantía depende del fabricante y del producto; GALAX canaliza el caso sin prometer una cobertura distinta. Los cambios y devoluciones se evalúan según la normativa peruana y el estado del equipo. Escríbenos con tu código de pedido.' };
-  if (topic(/repar|taller|servicio tecnico|mantenimiento|formateo|diagnostico|microsoldadura/)) return { text: 'GALAX ofrece reparación de PC y laptops, microsoldadura, formateo e instalación, mantenimiento preventivo, redes y diagnóstico. Los servicios se cotizan tras evaluación: no publicamos tarifas no aprobadas. Puedes escribir por WhatsApp para solicitar diagnóstico.' };
+  if (topic(/pago|yape|plin|tarjeta|transferencia|visa|mastercard/)) return { text: '¡Claro! Puedes pagar con Yape, Plin o transferencia, y tu pedido queda pendiente solo hasta que el equipo confirme el abono, para cuidarte. El pago con tarjeta se habilitará con cobro seguro; por ahora coordina Yape, Plin o transferencia con confianza. Un consejo importante: nunca compartas el número completo de una tarjeta ni el CVV por el chat.' };
+  if (topic(/envio|provincia|lima|recojo|delivery/)) return { text: '¡Por supuesto! Enviamos a todo el Perú. En Lima, el envío a domicilio es S/ 12 y el recojo coordinado en el taller no tiene costo; para otras regiones cotizamos según destino y courier. Coordinamos los detalles contigo por WhatsApp.' };
+  if (topic(/recibo|boleta|factura|sunat|comprobante/)) return { text: '¡Claro! En «Mis pedidos» puedes abrir el detalle de cada compra y descargar su recibo PDF con los datos reales del pedido, las veces que lo necesites. Es un comprobante comercial interno: no sustituye una factura electrónica SUNAT. Si necesitas documento tributario, coordínalo con el equipo.', links: [{ text: 'Ver mis pedidos', url: '#/pedidos' }] };
+  if (topic(/garantia|devolucion|cambio/)) return { text: 'Entiendo, es importante estar tranquilo con tu compra. La garantía depende del fabricante y del producto; en GALAX canalizamos tu caso sin prometerte una cobertura distinta. Los cambios y devoluciones se evalúan según la normativa peruana y el estado del equipo. Escríbenos con tu código de pedido y lo revisamos juntos.' };
+  if (topic(/repar|taller|servicio tecnico|mantenimiento|formateo|diagnostico|microsoldadura/)) return { text: '¡Con gusto te ayudamos con eso! En GALAX reparamos PCs y laptops, con microsoldadura, formateo e instalación, mantenimiento preventivo, redes y diagnóstico. Los servicios se cotizan tras la evaluación, para darte un precio justo y sin sorpresas: escríbenos por WhatsApp y coordinamos tu diagnóstico.' };
+  const lastProducts = () => context.lastList.map((code) => (catalog?.products || []).find((p) => p.code === code)).filter(Boolean);
+  if (topic(/^(cuanto|y cuanto|cuesta|vale|precio|y el precio|cuanto sale|cuanto cuesta)/) && context.lastList.length) {
+    const p = lastProducts()[0];
+    if (p) return { text: 'Claro, el precio registrado de ' + p.name.split(' — ')[0] + ' (' + p.code + ') es ' + (p.price == null ? 'a confirmar con el equipo' : money(p.price)) + (p.stock > 0 ? ', con stock registrado (' + p.stock + ')' : ', sin stock por ahora') + '. Se confirma otra vez al crear el pedido.', products: [p.code] };
+  }
+  if (topic(/cual es mejor|mejor opcion|comparar|diferencia/) && context.lastList.length > 1) {
+    const list = lastProducts().slice(0, 3);
+    if (list.length > 1) {
+      context.lastList = list.map((p) => p.code);
+      return { text: 'Te dejo la comparación rápida de lo último que vimos: ' + list.map((p) => p.name.split(' — ')[0] + ' (' + p.code + ') a ' + (p.price == null ? 'precio a confirmar' : money(p.price)) + ', stock ' + p.stock).join('; ') + '. El mejor para ti depende de tu uso y presupuesto: dime para qué lo usarás y te recomiendo uno con criterio.', products: list.map((p) => p.code) };
+    }
+  }
+  if (topic(/compatible|compatibilidad/) && context.lastList.length) {
+    const p = lastProducts()[0];
+    if (p) {
+      const specs = (p.specList || []).slice(0, 3).map((s) => s.label + ': ' + s.value).join(' · ');
+      return { text: 'Sobre la compatibilidad de ' + p.name.split(' — ')[0] + ': ' + (specs ? 'sus datos registrados son ' + specs + '. ' : '') + 'Para asegurarte al 100%, confírmalo con el equipo antes de comprar o compárteme tu modelo actual y lo revisamos. No quiero darte un sí solo por decirlo.', products: [p.code] };
+    }
+  }
   if (topic(/precios y presupuestos|precios|presupuesto|cuanto cuesta|cuanto sale|cuanto vale/)) {
     const qp = parseQ(text);
     const match = findProducts(qp, 3);
@@ -379,7 +461,7 @@ function answerFor(text) {
     const list = context.lastList.map((code) => (catalog?.products || []).find((p) => p.code === code)).filter(Boolean).sort((a, b) => a.price - b.price).slice(0, 3);
     if (list.length) return { text: 'De lo que vimos, esto es lo más económico:', products: list.map((p) => p.code) };
   }
-  if (topic(/otro|otra opcion|mas opciones|siguiente|diferente|algo mas/) && context.lastQuery) {
+  if (topic(/otro|otra opcion|mas opciones|mostrar mas|ver mas|mas productos|siguiente|diferente|algo mas/) && context.lastQuery) {
     const list = findProducts(context.lastQuery, 6).filter((p) => context.lastList.indexOf(p.code) < 0).slice(0, 3);
     if (list.length) { context.lastList = list.map((p) => p.code); return { text: 'Aquí tienes otras opciones que no te había mostrado:', products: list.map((p) => p.code) }; }
   }
@@ -615,6 +697,7 @@ async function sendMessage(text, image) {
   if (avatar) avatar.setTyping(1400);
   const typing = showTyping();
   await new Promise((r) => setTimeout(r, 280));
+  refreshCatalogFromStore();
   let a;
   if (image) {
     a = await imageAnswer(image);

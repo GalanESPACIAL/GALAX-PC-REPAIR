@@ -2478,13 +2478,15 @@
   /* Pedidos                                                            */
   /* ------------------------------------------------------------------ */
   function findOrder(code) {
-    return (state.localOrders || []).find((o) => o.code === code) || (state.lastOrder && state.lastOrder.code === code ? state.lastOrder : null);
+    return (state.localOrders || []).find((o) => o.code === code)
+      || (state.cloudOrders || []).find((o) => o.code === code)
+      || (state.lastOrder && state.lastOrder.code === code ? state.lastOrder : null);
   }
   function orderCard(order) {
     const items = (order.items || []).slice(0, 4);
     return '<article class="gx-order-card"><div class="gx-order-head"><div><span class="gx-order-code">' + esc(order.code) + '</span><h3>' + esc(statusLabel(order.status)) + '</h3><span class="gx-order-date">' + dateLong(order.date) + '</span></div><span class="badge ' + statusClass(order.status) + '">' + (order.source === 'local' ? 'Local' : 'Nube') + '</span></div>' +
       '<div class="gx-order-items">' + items.map((it) => '<div class="gx-order-item"><span>' + it.qty + '× ' + esc(it.name) + '</span><strong>' + money(it.subtotal || it.price * it.qty) + '</strong></div>').join('') + ((order.items || []).length > 4 ? '<div class="gx-order-item"><span>+' + ((order.items || []).length - 4) + ' más</span><span></span></div>' : '') + '</div>' +
-      '<div class="gx-order-foot"><div><span class="gx-tiny gx-muted">Total</span><div class="gx-order-total">' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</div></div><div class="gx-flex gx-wrap"><button type="button" class="btn btn-ghost btn-sm" data-order-detail="' + attr(order.code) + '">Ver detalle</button><button type="button" class="btn btn-soft btn-sm" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Recibo</button>' + (order.source === 'local' ? '<button type="button" class="btn btn-danger btn-sm" data-delete-order="' + attr(order.code) + '">' + icon('trash', 'icon-sm') + 'Borrar</button>' : '') + '</div></div></article>';
+      '<div class="gx-order-foot"><div><span class="gx-tiny gx-muted">Total</span><div class="gx-order-total">' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</div></div><div class="gx-flex gx-wrap"><button type="button" class="btn btn-ghost btn-sm" data-order-detail="' + attr(order.code) + '">Ver detalle</button><button type="button" class="btn btn-soft btn-sm" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Descargar PDF</button>' + (order.source === 'local' ? '<button type="button" class="btn btn-danger btn-sm" data-delete-order="' + attr(order.code) + '">' + icon('trash', 'icon-sm') + 'Borrar</button>' : '') + '</div></div></article>';
   }
   async function renderOrders() {
     renderView('<div class="container"><div class="gx-page-head"><h1>Mis pedidos</h1><p>Cargando pedidos…</p></div><div class="gx-skeleton-grid"><div class="gx-skeleton" style="height:150px"></div><div class="gx-skeleton" style="height:150px"></div></div></div>');
@@ -2493,8 +2495,14 @@
     if (state.cloudConfigured && isLoggedIn() && CLOUD && CLOUD.configured()) {
       try { cloudOrders = await CLOUD.listOrders(); } catch (error) { cloudError = 'No se pudieron cargar tus pedidos en este momento. Se muestran las solicitudes locales.'; }
     }
+    state.cloudOrders = cloudOrders;
     const local = state.localOrders || [];
-    const all = cloudOrders.concat(local);
+    const seenCodes = new Set();
+    const all = cloudOrders.concat(local).filter((o) => {
+      if (!o || !o.code || seenCodes.has(o.code)) return false;
+      seenCodes.add(o.code);
+      return true;
+    }).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
     renderView(
       '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs"><a href="#/inicio">Inicio</a><span>/</span><span>Mis pedidos</span></nav><h1>Mis pedidos</h1><p>' + (state.cloudConfigured ? 'Pedidos de tu cuenta y solicitudes guardadas en este dispositivo.' : 'Solicitudes guardadas en este dispositivo. Al iniciar sesión, aquí verás también los pedidos de tu cuenta.') + '</p></div>' +
         (cloudError ? '<div class="gx-notice is-error">' + icon('alert') + '<div>' + esc(cloudError) + '</div></div>' : '') +
@@ -2528,7 +2536,13 @@
   async function renderOrderDetail(code) {
     let order = findOrder(code);
     if (!order && state.cloudConfigured && isLoggedIn() && CLOUD && CLOUD.configured()) {
-      try { order = await CLOUD.getOrderByCode(code); } catch (error) { console.warn('[GALAX] Pedido:', error.message); }
+      try {
+        order = await CLOUD.getOrderByCode(code);
+        if (order) {
+          state.cloudOrders = (state.cloudOrders || []).filter((o) => o.code !== order.code);
+          state.cloudOrders.unshift(order);
+        }
+      } catch (error) { console.warn('[GALAX] Pedido:', error.message); }
     }
     if (!order) {
       renderView('<div class="container"><div class="gx-state"><span class="icon-wrap">' + icon('receipt') + '</span><h3>Pedido no encontrado</h3><p>No encontramos el pedido ' + esc(code) + ' en este dispositivo' + (state.cloudConfigured ? ' ni en tu cuenta' : '') + '. Verifica el código o revisa “Mis pedidos”.</p><a class="btn btn-primary" href="#/pedidos">Ver mis pedidos</a></div></div>');
@@ -2538,7 +2552,7 @@
     renderView(
       '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs"><a href="#/inicio">Inicio</a><span>/</span><a href="#/pedidos">Mis pedidos</a><span>/</span><span>' + esc(order.code) + '</span></nav><h1>Pedido ' + esc(order.code) + '</h1><p>' + dateLong(order.date) + ' · <span class="badge ' + statusClass(order.status) + '">' + esc(statusLabel(order.status)) + '</span></p></div>' +
         '<div class="gx-checkout-grid"><div class="gx-summary-card"><h2>Productos</h2><div class="gx-order-items">' + items.map((it) => '<div class="gx-order-item"><span>' + it.qty + '× ' + esc(it.name) + '<br><small class="gx-muted">' + esc(it.code) + ' · ' + money(it.price) + ' c/u</small></span><strong>' + money(it.subtotal || it.price * it.qty) + '</strong></div>').join('') + '</div>' +
-          '<h2 class="gx-mt-lg">Entrega y pago</h2><div class="gx-summary-list"><div class="gx-summary-line"><span>Cliente</span><strong>' + esc(order.customer && order.customer.name || '') + '</strong></div><div class="gx-summary-line"><span>Teléfono</span><strong>' + esc(order.customer && order.customer.phone || '') + '</strong></div><div class="gx-summary-line"><span>Dirección</span><strong>' + esc(order.customer && order.customer.address || 'Recojo coordinado') + '</strong></div><div class="gx-summary-line"><span>Método de pago</span><strong>' + esc(order.payment) + '</strong></div><div class="gx-summary-line"><span>Estado del pago</span><strong>' + esc(order.status === 'paid' ? 'Confirmado por el proveedor' : 'No confirmado') + '</strong></div></div></div>' +
+          '<h2 class="gx-mt-lg">Entrega y pago</h2><div class="gx-summary-list"><div class="gx-summary-line"><span>Cliente</span><strong>' + esc(order.customer && order.customer.name || '') + '</strong></div><div class="gx-summary-line"><span>Teléfono</span><strong>' + esc(order.customer && order.customer.phone || '') + '</strong></div><div class="gx-summary-line"><span>Dirección</span><strong>' + esc(order.customer && order.customer.address || 'Recojo coordinado') + '</strong></div><div class="gx-summary-line"><span>Método de pago</span><strong>' + esc(order.payment) + '</strong></div><div class="gx-summary-line"><span>Estado del pago</span><strong>' + esc(({ paid: 'Confirmado', pending: 'Pendiente de confirmación', failed: 'No confirmado / rechazado', refunded: 'Reembolsado' })[order.paymentStatus] || (order.status === 'paid' || order.status === 'pagado' ? 'Confirmado' : 'Pendiente de confirmación')) + '</strong></div></div></div>' +
           '<aside class="gx-summary-card"><h2>Totales</h2><div class="gx-summary-list"><div class="gx-summary-line"><span>Subtotal</span><strong>' + money(order.subtotal) + '</strong></div><div class="gx-summary-line"><span>Envío</span><strong>' + (order.shippingCost == null ? 'Por cotizar' : money(order.shippingCost)) + '</strong></div><div class="gx-summary-line total"><span>Total</span><strong>' + (order.total == null ? 'Por cotizar' : money(order.total)) + '</strong></div></div>' +
             '<div class="gx-summary-actions"><button type="button" class="btn btn-primary btn-block" data-download-receipt="' + attr(order.code) + '">' + icon('download', 'icon-sm') + 'Descargar recibo PDF</button><button type="button" class="btn btn-soft btn-block" data-copy-order="' + attr(order.code) + '">' + icon('copy', 'icon-sm') + 'Copiar resumen</button><a class="btn btn-ghost btn-block" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Coordinar por WhatsApp</a></div>' +
             '<p class="gx-tiny gx-muted" style="margin-top:10px">Recibo interno generado con datos reales. No es factura SUNAT. ' + (order.source === 'local' ? 'Solicitud local: no confirmada.' : '') + '</p></aside></div></div>',
@@ -2566,7 +2580,16 @@
     });
   }
   async function downloadReceipt(code) {
-    const order = findOrder(code);
+    let order = findOrder(code);
+    if (!order && state.cloudConfigured && isLoggedIn() && CLOUD && CLOUD.configured()) {
+      try {
+        order = await CLOUD.getOrderByCode(code);
+        if (order) {
+          state.cloudOrders = (state.cloudOrders || []).filter((o) => o.code !== order.code);
+          state.cloudOrders.unshift(order);
+        }
+      } catch (error) { console.warn('[GALAX] Recibo nube:', error.message); }
+    }
     if (!order) { toast('No se encontró el pedido para generar el recibo.', 'error'); return; }
     try {
       if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('Librería PDF no cargada.');
