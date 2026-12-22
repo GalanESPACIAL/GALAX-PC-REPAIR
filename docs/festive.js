@@ -674,16 +674,17 @@
   function makeFallItem(list, initial) {
     var it = pickWeighted(list);
     var size = it.min + Math.random() * (it.max - it.min);
+    var still = !!fall.reduced;
     return {
       glyph: it.glyph, color: it.color || '#ffffff', size: size,
       x: Math.random() * fall.w,
       y: initial ? Math.random() * fall.h : -size * 2,
       vy: (26 + fall.speed * 15) * (0.7 + size / 32) * (0.85 + Math.random() * 0.3),
-      vx: (Math.random() - 0.5) * 16,
-      sway: 6 + Math.random() * 16,
+      vx: still ? 0 : (Math.random() - 0.5) * 16,
+      sway: still ? 0 : 6 + Math.random() * 16,
       phase: Math.random() * Math.PI * 2,
-      rot: (Math.random() - 0.5) * 0.7,
-      vr: (Math.random() - 0.5) * 1.4,
+      rot: still ? 0 : (Math.random() - 0.5) * 0.7,
+      vr: still ? 0 : (Math.random() - 0.5) * 1.4,
       alpha: 0.5 + Math.random() * 0.4
     };
   }
@@ -742,10 +743,13 @@
   function applyFall(c, cel) {
     var fx = c.effects || {};
     var isAdminRoute = /^#\/admin/i.test(location.hash || '');
-    var on = !!cel && fx.visual !== false && !isAdminRoute && !reducedMotion();
+    var on = !!cel && fx.visual !== false && !isAdminRoute;
     if (!on) { stopFall(); return; }
     var speed = Math.min(10, Math.max(1, Number(c.fallSpeed) || 5));
     var intensity = Math.min(10, Math.max(1, Number(c.fallIntensity) || 5));
+    var reduced = reducedMotion();
+    fall.reduced = reduced;
+    if (reduced) intensity = Math.min(intensity, 3);
     var ids = (c.fallItems && c.fallItems[cel]) || null;
     startFall(cel, speed, intensity, ids);
   }
