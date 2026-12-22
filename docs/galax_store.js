@@ -28,7 +28,8 @@
     settings: 'galax_store_settings_v1',
     consent: 'galax_store_cookie_consent_v1',
     localOrders: 'galax_store_local_orders_v1',
-    voice: 'galax_airi_voice_out_v1'
+    voice: 'galax_airi_voice_out_v1',
+    compare: 'galax_compare_v1'
   };
 
   /* ------------------------------------------------------------------ */
@@ -246,7 +247,7 @@
     catalog: { page: 1, items: [], total: 0, loading: false, error: null, source: 'local', notice: '' },
     media: null,
     sections: [],
-    catalogFilters: { q: '', category: '', brand: '', min: '', max: '', inStock: false, sort: 'relevance' },
+    catalogFilters: { q: '', category: '', brand: '', min: '', max: '', inStock: false, sort: 'relevance', cpu: '', ram: '', storage: '', screen: '', gpu: '', use: '' },
     search: { page: 1, items: [], total: 0, loading: false, error: null, query: '', filters: { category: '', brand: '', min: '', max: '', inStock: false, sort: 'relevance' } },
     overlaySearch: { query: '', items: [], loading: false, error: null, source: 'local', token: 0 },
     ads: { index: 0, paused: false, timer: null, ready: false },
@@ -727,6 +728,86 @@
       btn.title = active ? 'Quitar de favoritos' : 'Agregar a favoritos';
     });
   }
+  /* ------------------------------------------------------------------ */
+  /* Comparador de productos (hasta 4)                                  */
+  /* ------------------------------------------------------------------ */
+  const COMPARE_MAX = 4;
+  let compareList = uniq(readJSON(LS.compare, [])).slice(0, COMPARE_MAX);
+  function saveCompare() { writeJSON(LS.compare, compareList); }
+  function isComparing(code) { return compareList.indexOf(String(code)) >= 0; }
+  function toggleCompare(code) {
+    const c = String(code || '');
+    if (!c || !getProduct(c)) return;
+    if (isComparing(c)) {
+      compareList = compareList.filter((x) => x !== c);
+      toast('Producto retirado del comparador.', 'info');
+    } else {
+      if (compareList.length >= COMPARE_MAX) { toast('Puedes comparar hasta ' + COMPARE_MAX + ' productos. Quita uno para agregar otro.', 'info'); return; }
+      compareList.push(c);
+      toast('Agregado al comparador (' + compareList.length + '/' + COMPARE_MAX + ').', 'success');
+    }
+    saveCompare();
+    refreshCompareButtons();
+    renderCompareBar();
+  }
+  function clearCompare() {
+    compareList = [];
+    saveCompare();
+    refreshCompareButtons();
+    renderCompareBar();
+  }
+  function refreshCompareButtons() {
+    $$('[data-compare-toggle]').forEach((btn) => {
+      const on = isComparing(btn.getAttribute('data-compare-toggle'));
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.innerHTML = icon('grid', 'icon-sm') + '<span>' + (on ? 'Comparando' : 'Comparar') + '</span>';
+    });
+  }
+  function renderCompareBar() {
+    let bar = $('#compareBar');
+    if (!compareList.length) { if (bar) bar.remove(); return; }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'compareBar';
+      bar.className = 'gx-compare-bar';
+      document.body.appendChild(bar);
+    }
+    const names = compareList.map((c) => { const p = getProduct(c); return p ? (p.model || p.name).split(' — ')[0] : c; });
+    bar.innerHTML = '<span class="gx-compare-count">' + icon('grid', 'icon-sm') + ' ' + compareList.length + ' en el comparador</span>' +
+      '<span class="gx-compare-names">' + esc(names.join(' · ')) + '</span>' +
+      '<button type="button" class="btn btn-primary btn-sm" data-compare-open' + (compareList.length < 2 ? ' disabled' : '') + '>Comparar</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-compare-clear>Limpiar</button>';
+  }
+  function openCompare() {
+    const items = compareList.map((c) => getProduct(c)).filter(Boolean);
+    if (items.length < 2) { toast('Elige al menos 2 productos para comparar.', 'info'); return; }
+    const specLabels = [];
+    items.forEach((p) => (p.specList || []).forEach((s) => { if (specLabels.indexOf(s.label) < 0) specLabels.push(s.label); }));
+    const pct = (p) => p.compareAt && p.price != null && p.compareAt > p.price ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
+    const cell = (fn) => items.map(fn).join('');
+    const head = '<tr><th></th>' + cell((p) => '<th><img src="' + attr(productImage(p)) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + attr(imageFallback(p)) + '\'"><div>' + esc(p.name) + '</div><small class="gx-muted">' + esc(p.code) + '</small></th>') + '</tr>';
+    const row = (label, fn) => '<tr><th class="gx-compare-attr">' + esc(label) + '</th>' + cell((p) => '<td>' + fn(p) + '</td>') + '</tr>';
+    const body =
+      row('Precio', (p) => '<strong>' + money(p.price) + '</strong>' + (p.compareAt ? ' <del>' + money(p.compareAt) + '</del>' : '') + (pct(p) ? ' <span class="badge badge-red">-' + pct(p) + '%</span>' : '')) +
+      row('Stock', (p) => esc(stockInfo(p).text) + ' <span class="gx-muted">(' + p.stock + ' uds.)</span>') +
+      row('Marca', (p) => esc(p.brand || '—')) +
+      row('Categoría', (p) => esc(p.categoryName || categoryName(p.category))) +
+      row('Garantía', (p) => esc(p.garantia || 'Consulta con el equipo')) +
+      specLabels.map((label) => row(label, (p) => { const s = (p.specList || []).find((x) => x.label === label); return s ? esc(s.value) : '<span class="gx-muted">—</span>'; })).join('') +
+      row('', (p) => '<div class="gx-flex gx-wrap"><button type="button" class="btn btn-primary btn-sm" data-compare-add="' + attr(p.code) + '" ' + (p.available ? '' : 'disabled') + '>' + icon('cart', 'icon-sm') + 'Añadir</button><button type="button" class="btn btn-ghost btn-sm" data-compare-fav="' + attr(p.code) + '" aria-pressed="' + isFavorite(p.code) + '">' + icon('heart', 'icon-sm') + (isFavorite(p.code) ? 'En favoritos' : 'Favorito') + '</button><button type="button" class="btn btn-soft btn-sm" data-compare-view="' + attr(p.code) + '">Ver ficha</button></div>');
+    openModal('<div class="modal" role="dialog" aria-modal="true" aria-labelledby="compareTitle"><div class="backdrop is-open" data-close-modal></div><div class="modal-card"><button type="button" class="icon-btn modal-close" data-close-modal aria-label="Cerrar comparador">' + icon('close') + '</button><h2 id="compareTitle">Comparar productos</h2><p class="gx-muted gx-small">Datos reales del catálogo registrado. El precio y el stock se validan al crear el pedido.</p><div class="gx-compare-wrap"><table class="gx-compare-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></div></div>');
+    $$('#modalRoot [data-compare-add]').forEach((btn) => btn.addEventListener('click', function () { addToCart(btn.getAttribute('data-compare-add'), 1); }));
+    $$('#modalRoot [data-compare-fav]').forEach((btn) => btn.addEventListener('click', function () {
+      const code = btn.getAttribute('data-compare-fav');
+      toggleFavorite(code);
+      const on = isFavorite(code);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.innerHTML = icon('heart', 'icon-sm') + (on ? 'En favoritos' : 'Favorito');
+    }));
+    $$('#modalRoot [data-compare-view]').forEach((btn) => btn.addEventListener('click', function () { openProduct(btn.getAttribute('data-compare-view')); }));
+  }
+
   function updateBadges() {
     const count = cartCount();
     $$('[data-cart-count]').forEach((el) => { el.textContent = String(count); el.classList.toggle('is-empty', count === 0); });
@@ -741,6 +822,50 @@
   /* ------------------------------------------------------------------ */
   /* Búsqueda local                                                     */
   /* ------------------------------------------------------------------ */
+  function specHay(p) {
+    return normalize([p.name, p.model, p.brand, p.description, p.specText, (p.specList || []).map((s) => s.label + ' ' + s.value).join(' ')].join(' '));
+  }
+  function specValue(p, labelRe) {
+    const hit = (p.specList || []).find((s) => labelRe.test(normalize(s.label)));
+    return hit ? String(hit.value) : '';
+  }
+  function productCpu(p) {
+    const hay = specHay(p);
+    if (/\bamd\b|ryzen|athlon/.test(hay)) return 'amd';
+    if (/intel|core i[3579]|celeron|pentium/.test(hay)) return 'intel';
+    return '';
+  }
+  function productRamGB(p) {
+    let m = specValue(p, /ram|memoria/).match(/(\d+)\s*gb/i);
+    if (m) return Number(m[1]);
+    const hay = specHay(p);
+    m = hay.match(/(\d+)\s*gb\s*(?:de\s*)?(?:ram|memoria)/) || hay.match(/(?:ram|memoria)\s*(\d+)\s*gb/);
+    return m ? Number(m[1]) : null;
+  }
+  function productStorageGB(p) {
+    const parse = (txt) => { const m = String(txt || '').match(/(\d+(?:[.,]\d+)?)\s*(tb|gb)/i); return m ? Math.round(parseFloat(m[1].replace(',', '.')) * (/tb/i.test(m[2]) ? 1024 : 1)) : null; };
+    const fromSpec = parse(specValue(p, /ssd|almacenamiento|disco|storage/));
+    if (fromSpec != null) return fromSpec;
+    const hay = specHay(p);
+    return parse((hay.match(/(\d+(?:[.,]\d+)?\s*(?:tb|gb)\s*(?:ssd|hdd|nvme)?)/i) || [])[1] || (hay.match(/(?:ssd|hdd|nvme)\s*(\d+(?:[.,]\d+)?\s*(?:tb|gb))/i) || [])[0] || '');
+  }
+  function productScreenInches(p) {
+    const fromSpec = specValue(p, /pantalla|display|panel/);
+    let m = String(fromSpec || '').match(/(\d+(?:[.,]\d+)?)/);
+    if (m) return parseFloat(m[1].replace(',', '.'));
+    m = specHay(p).match(/(\d{2}(?:[.,]\d)?)\s*(?:"|pulgadas|pulg|inch|fhd|qhd|uhd|ips|oled)/);
+    return m ? parseFloat(m[1].replace(',', '.')) : null;
+  }
+  function productGpuDedicated(p) {
+    return /\b(rtx|gtx|geforce|radeon rx)\b|gpu dedicada|video dedicada|graficos dedicados/.test(specHay(p));
+  }
+  function productMatchesUse(p, use) {
+    if (use === 'gaming') return productGpuDedicated(p);
+    if (use === 'study') return p.category === 'laptops' && p.price != null && p.price <= 3500;
+    if (use === 'office') return (p.category === 'laptops' || p.category === 'computadoras') && !productGpuDedicated(p);
+    return true;
+  }
+
   function localSearch(query, options) {
     const opts = options || {};
     const q = normalize(query);
@@ -751,6 +876,19 @@
     if (opts.min != null && opts.min !== '') list = list.filter((p) => p.price >= Number(opts.min));
     if (opts.max != null && opts.max !== '') list = list.filter((p) => p.price <= Number(opts.max));
     if (opts.inStock) list = list.filter((p) => p.stock > 0);
+    if (opts.cpu) list = list.filter((p) => productCpu(p) === opts.cpu);
+    if (opts.ram) list = list.filter((p) => productRamGB(p) === Number(opts.ram));
+    if (opts.storage) list = list.filter((p) => { const v = productStorageGB(p); return v != null && v >= Number(opts.storage); });
+    if (opts.screen) list = list.filter((p) => {
+      const v = productScreenInches(p);
+      if (v == null) return false;
+      if (opts.screen === 'le14') return v <= 14.5;
+      if (opts.screen === '15-16') return v > 14.5 && v <= 16.5;
+      if (opts.screen === '17plus') return v > 16.5;
+      return true;
+    });
+    if (opts.gpu === 'dedicada') list = list.filter((p) => productGpuDedicated(p));
+    if (opts.use) list = list.filter((p) => productMatchesUse(p, opts.use));
     if (tokens.length) {
       list = list.filter((p) => tokens.every((token) => p.searchBlob.includes(token)));
     }
@@ -1014,8 +1152,8 @@
         '<h3 class="product-title"><button type="button" data-open-product="' + attr(p.code) + '">' + esc(p.name) + '</button></h3>' +
         '<div class="gx-spec-line">' + esc(specs.join(' · ') || p.specText || 'Consulta especificaciones con el equipo.') + '</div>' +
         '<div class="gx-price-row"><div class="price"><small>Precio</small><strong>' + money(p.price) + '</strong>' + compare + '</div><span class="gx-stock ' + stock.cls + '">' + esc(stock.text) + '</span></div>' +
-        '<div class="gx-badge-row">' + (p.compareAt ? '<span class="badge badge-red">Oferta</span>' : '') + '<span class="badge ' + photoClass + '">' + photoBadge + '</span>' + (p.isNew ? '<span class="badge badge-cyan">Nuevo</span>' : '') + (p.featured ? '<span class="badge badge-violet">Destacado</span>' : '') + '</div>' +
-        '<div class="gx-card-actions"><button type="button" class="btn btn-primary btn-sm" data-add="' + attr(p.code) + '">' + icon('cart', 'icon-sm') + 'Añadir</button>' + '<button type="button" class="btn btn-ghost btn-sm" data-open-product="' + attr(p.code) + '">Ver ficha</button></div>' +
+        '<div class="gx-badge-row">' + (p.compareAt && p.price != null && p.compareAt > p.price ? '<span class="badge badge-red">Oferta -' + Math.round((1 - p.price / p.compareAt) * 100) + '%</span>' : '') + '<span class="badge ' + photoClass + '">' + photoBadge + '</span>' + (p.isNew ? '<span class="badge badge-cyan">Nuevo</span>' : '') + (p.featured ? '<span class="badge badge-violet">Destacado</span>' : '') + '</div>' +
+        '<div class="gx-card-actions"><button type="button" class="btn btn-primary btn-sm" data-add="' + attr(p.code) + '">' + icon('cart', 'icon-sm') + 'Añadir</button>' + '<button type="button" class="btn btn-ghost btn-sm" data-open-product="' + attr(p.code) + '">Ver ficha</button>' + '<button type="button" class="btn btn-ghost btn-sm' + (isComparing(p.code) ? ' is-active' : '') + '" data-compare-toggle="' + attr(p.code) + '" aria-pressed="' + isComparing(p.code) + '">' + icon('grid', 'icon-sm') + '<span>' + (isComparing(p.code) ? 'Comparando' : 'Comparar') + '</span></button></div>' +
       '</div></article>';
   }
 
@@ -1262,6 +1400,12 @@
       max: params.get('max') || '',
       inStock: params.get('stock') === '1',
       sort: params.get('sort') || 'relevance',
+      cpu: params.get('cpu') || '',
+      ram: params.get('ram') || '',
+      storage: params.get('storage') || '',
+      screen: params.get('screen') || '',
+      gpu: params.get('gpu') || '',
+      use: params.get('use') || '',
       page: Math.max(1, Number(params.get('page')) || 1)
     };
   }
@@ -1274,6 +1418,12 @@
     if (filters.max !== '' && filters.max != null) params.set('max', filters.max);
     if (filters.inStock) params.set('stock', '1');
     if (filters.sort && filters.sort !== 'relevance') params.set('sort', filters.sort);
+    if (filters.cpu) params.set('cpu', filters.cpu);
+    if (filters.ram) params.set('ram', filters.ram);
+    if (filters.storage) params.set('storage', filters.storage);
+    if (filters.screen) params.set('screen', filters.screen);
+    if (filters.gpu) params.set('gpu', filters.gpu);
+    if (filters.use) params.set('use', filters.use);
     if (page > 1) params.set('page', String(page));
     const text = params.toString();
     return text ? '?' + text : '';
@@ -1305,6 +1455,25 @@
         (state.sections.length ? '<optgroup label="Secciones con fotos reales">' + state.sections.map((s) => '<option value="' + attr(s.slug) + '"' + (String(filters.category) === String(s.slug) ? ' selected' : '') + '>' + esc(s.name + ' (' + s.count + ')') + '</option>').join('') + '</optgroup>' : '') +
         '</select></div>' +
       '<div class="gx-filter-group"><label for="' + prefix + 'Brand">Marca</label><select class="select-full" id="' + prefix + 'Brand" data-filter="brand">' + filterOptions(filters.brand, state.brands.map((b) => ({ value: b.name, label: b.name + ' (' + b.count + ')' })), 'Todas las marcas') + '</select></div>' +
+      '<div class="gx-filter-group"><label for="' + prefix + 'Use">Uso</label><select class="select-full" id="' + prefix + 'Use" data-filter="use">' + filterOptions(filters.use, [
+        { value: 'gaming', label: 'Gaming (GPU dedicada)' }, { value: 'study', label: 'Estudio (laptops hasta S/ 3,500)' },
+        { value: 'office', label: 'Oficina / trabajo' }
+      ], 'Todos los usos') + '</select></div>' +
+      '<div class="gx-filter-group"><label for="' + prefix + 'Cpu">Procesador</label><select class="select-full" id="' + prefix + 'Cpu" data-filter="cpu">' + filterOptions(filters.cpu, [
+        { value: 'intel', label: 'Intel' }, { value: 'amd', label: 'AMD / Ryzen' }
+      ], 'Todos') + '</select></div>' +
+      '<div class="gx-filter-group"><label for="' + prefix + 'Ram">Memoria RAM</label><select class="select-full" id="' + prefix + 'Ram" data-filter="ram">' + filterOptions(filters.ram, [
+        { value: '8', label: '8 GB' }, { value: '16', label: '16 GB' }, { value: '32', label: '32 GB' }, { value: '64', label: '64 GB' }
+      ], 'Todas') + '</select></div>' +
+      '<div class="gx-filter-group"><label for="' + prefix + 'Storage">Almacenamiento</label><select class="select-full" id="' + prefix + 'Storage" data-filter="storage">' + filterOptions(filters.storage, [
+        { value: '256', label: '256 GB o más' }, { value: '512', label: '512 GB o más' }, { value: '1024', label: '1 TB o más' }, { value: '2048', label: '2 TB o más' }
+      ], 'Todos') + '</select></div>' +
+      '<div class="gx-filter-group"><label for="' + prefix + 'Screen">Pantalla</label><select class="select-full" id="' + prefix + 'Screen" data-filter="screen">' + filterOptions(filters.screen, [
+        { value: 'le14', label: 'Hasta 14"' }, { value: '15-16', label: '15" - 16"' }, { value: '17plus', label: '17" o más' }
+      ], 'Todas') + '</select></div>' +
+      '<div class="gx-filter-group"><label for="' + prefix + 'Gpu">Tarjeta de video</label><select class="select-full" id="' + prefix + 'Gpu" data-filter="gpu">' + filterOptions(filters.gpu, [
+        { value: 'dedicada', label: 'GPU dedicada' }
+      ], 'Todas') + '</select></div>' +
       '<div class="gx-filter-group"><span class="gx-filter-label">Precio (S/)</span><div class="price-range"><input type="number" min="0" inputmode="numeric" data-filter="min" value="' + attr(filters.min || '') + '" placeholder="Mín." aria-label="Precio mínimo"><span>—</span><input type="number" min="0" inputmode="numeric" data-filter="max" value="' + attr(filters.max || '') + '" placeholder="Máx." aria-label="Precio máximo"></div></div>' +
       '<label class="gx-filter-check"><input type="checkbox" data-filter="inStock"' + (filters.inStock ? ' checked' : '') + '> Solo con stock</label>' +
       '<div class="gx-filter-group"><label for="' + prefix + 'Sort">Ordenar por</label><select class="select-full" id="' + prefix + 'Sort" data-filter="sort">' + filterOptions(filters.sort, [
@@ -1375,6 +1544,14 @@
     if (filters.brand) chips.push('<button type="button" class="badge badge-amber" data-clear-filter="brand">' + esc(filters.brand) + ' ' + icon('close', 'icon-sm') + '</button>');
     if (filters.inStock) chips.push('<button type="button" class="badge badge-green" data-clear-filter="inStock">Solo con stock ' + icon('close', 'icon-sm') + '</button>');
     if (filters.min !== '' || filters.max !== '') chips.push('<button type="button" class="badge badge-red" data-clear-filter="price">Precio ' + (filters.min || '0') + '–' + (filters.max || '∞') + ' ' + icon('close', 'icon-sm') + '</button>');
+    const useLabels = { gaming: 'Gaming', study: 'Estudio', office: 'Oficina' };
+    if (filters.use) chips.push('<button type="button" class="badge badge-cyan" data-clear-filter="use">Uso: ' + esc(useLabels[filters.use] || filters.use) + ' ' + icon('close', 'icon-sm') + '</button>');
+    if (filters.cpu) chips.push('<button type="button" class="badge badge-cyan" data-clear-filter="cpu">' + (filters.cpu === 'amd' ? 'AMD / Ryzen' : 'Intel') + ' ' + icon('close', 'icon-sm') + '</button>');
+    if (filters.ram) chips.push('<button type="button" class="badge badge-cyan" data-clear-filter="ram">RAM ' + esc(filters.ram) + ' GB ' + icon('close', 'icon-sm') + '</button>');
+    if (filters.storage) chips.push('<button type="button" class="badge badge-cyan" data-clear-filter="storage">' + (Number(filters.storage) >= 1024 ? (Number(filters.storage) / 1024) + ' TB o más' : esc(filters.storage) + ' GB o más') + ' ' + icon('close', 'icon-sm') + '</button>');
+    const screenLabels = { le14: 'Pantalla hasta 14"', '15-16': 'Pantalla 15"-16"', '17plus': 'Pantalla 17"+' };
+    if (filters.screen) chips.push('<button type="button" class="badge badge-cyan" data-clear-filter="screen">' + esc(screenLabels[filters.screen] || filters.screen) + ' ' + icon('close', 'icon-sm') + '</button>');
+    if (filters.gpu) chips.push('<button type="button" class="badge badge-cyan" data-clear-filter="gpu">GPU dedicada ' + icon('close', 'icon-sm') + '</button>');
 
     renderView(
       '<div class="container"><div class="gx-page-head"><nav class="gx-breadcrumbs" aria-label="Ruta"><a href="#/inicio">Inicio</a><span>/</span><span>Catálogo</span></nav>' +
@@ -1416,7 +1593,7 @@
           applyCatalogFilters(next, 1);
         }));
         $$('[data-filter-apply]').forEach((btn) => btn.addEventListener('click', function () { applyCatalogFilters(readCatalogFiltersFromForm(), 1); }));
-        $$('[data-filter-reset]').forEach((btn) => btn.addEventListener('click', function () { applyCatalogFilters({ q: '', category: '', brand: '', min: '', max: '', inStock: false, sort: 'relevance' }, 1); }));
+        $$('[data-filter-reset]').forEach((btn) => btn.addEventListener('click', function () { applyCatalogFilters({ q: '', category: '', brand: '', min: '', max: '', inStock: false, sort: 'relevance', cpu: '', ram: '', storage: '', screen: '', gpu: '', use: '' }, 1); }));
         $$('[data-filter-open]').forEach((btn) => btn.addEventListener('click', function () { const panel = $('#gxFilters'); if (panel) panel.classList.add('is-open'); document.body.classList.add('gx-filter-open'); }));
         $$('[data-filter-close]').forEach((btn) => btn.addEventListener('click', function () { const panel = $('#gxFilters'); if (panel) panel.classList.remove('is-open'); document.body.classList.remove('gx-filter-open'); }));
       }
@@ -1437,7 +1614,7 @@
   }
 
   function readCatalogFiltersFromForm() {
-    const base = Object.assign({ q: '', category: '', brand: '', min: '', max: '', inStock: false, sort: 'relevance' }, state.catalogFilters || {});
+    const base = Object.assign({ q: '', category: '', brand: '', min: '', max: '', inStock: false, sort: 'relevance', cpu: '', ram: '', storage: '', screen: '', gpu: '', use: '' }, state.catalogFilters || {});
     const form = $('#gxFilters');
     if (!form) return base;
     const read = (name) => { const el = form.querySelector('[data-filter="' + name + '"]'); return el ? el.value : ''; };
@@ -1449,7 +1626,8 @@
       min: read('min'),
       max: read('max'),
       inStock: stock ? stock.checked : false,
-      sort: read('sort') || base.sort || 'relevance'
+      sort: read('sort') || base.sort || 'relevance',
+      cpu: read('cpu'), ram: read('ram'), storage: read('storage'), screen: read('screen'), gpu: read('gpu'), use: read('use')
     });
   }
 
@@ -2112,7 +2290,7 @@
     } catch (e) {}
     const specs = p.specList && p.specList.length ? p.specList : [];
     const active = isFavorite(p.code);
-    const compare = p.compareAt ? '<del>' + money(p.compareAt) + '</del>' : '';
+    const compare = p.compareAt ? '<del>' + money(p.compareAt) + '</del>' + (p.price != null && p.compareAt > p.price ? '<span class="badge badge-red">-' + Math.round((1 - p.price / p.compareAt) * 100) + '%</span>' : '') : '';
     const maxQty = Math.max(1, Math.min(p.stock, MAX_QTY));
     openModal('<div class="modal gx-product-modal" role="dialog" aria-modal="true" aria-labelledby="productTitle"><div class="backdrop is-open" data-close-modal></div><div class="modal-card"><button type="button" class="icon-btn modal-close" data-close-modal aria-label="Cerrar ficha">' + icon('close') + '</button>' +
       '<div class="gx-product-layout">' + galleryMarkup(p) +
@@ -4280,6 +4458,12 @@
       if (searchOpenBtn) { event.preventDefault(); closeMenu(); openSearch(''); return; }
       const showcaseBtn = event.target.closest('[data-open-showcase]');
       if (showcaseBtn) { event.preventDefault(); openShowcase(); return; }
+      const compareToggle = event.target.closest('[data-compare-toggle]');
+      if (compareToggle) { event.preventDefault(); toggleCompare(compareToggle.getAttribute('data-compare-toggle')); return; }
+      const compareOpen = event.target.closest('[data-compare-open]');
+      if (compareOpen) { event.preventDefault(); openCompare(); return; }
+      const compareClear = event.target.closest('[data-compare-clear]');
+      if (compareClear) { event.preventDefault(); clearCompare(); return; }
       if (event.target.closest('#modalRoot')) return;
       const openProductBtn = event.target.closest('[data-open-product]');
       if (openProductBtn) { event.preventDefault(); openProduct(openProductBtn.getAttribute('data-open-product')); return; }
@@ -4468,6 +4652,7 @@
     renderMenu();
     renderFooter();
     await initCloud();
+    renderCompareBar();
     renderRoute();
     initFestive();
     initCookies();
