@@ -37,7 +37,7 @@ try {
   if (savedVoice !== null) voiceOut = savedVoice === '1';
 } catch {}
 
-const context = { category: null, brand: null, use: null, max: null, min: null, lastList: [], lastQuery: null };
+const context = { category: null, brand: null, use: null, max: null, min: null, lastList: [], lastQuery: null, desiredCount: 3, sort: null, seen: [] };
 const history = [];
 const HISTORY_KEY = 'galax_airi_history_v1';
 function loadHistory() {
@@ -311,14 +311,81 @@ function scoreProduct(p, q) {
   return s;
 }
 
-function findProducts(q, limit = 3) {
+function findProducts(q, limit = 3, exclude) {
+  const ex = new Set((exclude || []).map(String));
   return (catalog?.products || [])
-    .filter((p) => p.published !== false && p.stock > 0)
+    .filter((p) => p.published !== false && p.stock > 0 && !ex.has(String(p.code)))
     .map((p) => ({ p, s: scoreProduct(p, q) }))
     .filter((x) => x.s > 3)
     .sort((a, b) => b.s - a.s || a.p.price - b.p.price)
     .slice(0, limit)
     .map((x) => x.p);
+}
+
+const NUM_WORDS = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
+const NUM_RE = '(\\d+|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)';
+
+function clampCount(n, def) {
+  const v = Number(n);
+  return Number.isFinite(v) && v > 0 ? Math.max(1, Math.min(10, Math.round(v))) : (def || 3);
+}
+
+function parseQuantity(t) {
+  const s = String(t || '');
+  let m = s.match(new RegExp('\\b' + NUM_RE + '\\s+(productos?|opcion(?:es)?|alternativas?|resultados?|modelos?|equipos?)\\b'));
+  if (m) return { count: clampCount(NUM_WORDS[m[1]] != null ? NUM_WORDS[m[1]] : parseInt(m[1], 10)), additional: /\b(otra|otras|otros)\b/.test(s) };
+  m = s.match(new RegExp('\\b' + NUM_RE + '\\s+mas\\b'));
+  if (m) return { count: clampCount(NUM_WORDS[m[1]] != null ? NUM_WORDS[m[1]] : parseInt(m[1], 10)), additional: true };
+  m = s.match(new RegExp('\\b(?:reduce|reducir|deja(?:lo)?|dejalo|baja(?:lo)?)\\b[^.;]{0,30}?\\b' + NUM_RE + '\\b'));
+  if (m) return { count: clampCount(NUM_WORDS[m[1]] != null ? NUM_WORDS[m[1]] : parseInt(m[1], 10)), additional: false };
+  m = s.match(new RegExp('\\b(?:aumenta|incrementa|sube|amplia|pasa a|dejalo en|deja(?:lo)? en|llevalo a)\\b[^.;]{0,18}?\\b' + NUM_RE + '\\b'));
+  if (m) return { count: clampCount(NUM_WORDS[m[1]] != null ? NUM_WORDS[m[1]] : parseInt(m[1], 10)), additional: false };
+  m = s.match(new RegExp('\\b(?:quiero|dame|muestrame|muestra|ensename|mostrar|ver|busco|buscar|necesito|presentame|quieres)\\b[^.;]{0,28}?\\b' + NUM_RE + '\\b'));
+  if (m) return { count: clampCount(NUM_WORDS[m[1]] != null ? NUM_WORDS[m[1]] : parseInt(m[1], 10)), additional: /\b(otra|otras|otros)\b/.test(s) };
+  return null;
+}
+
+function parseSort(t) {
+  const s = String(t || '');
+  if (/(mas caros|mas caras|mas costosos|mas costosas|precio mas alto|los mas caros)/.test(s)) return 'desc';
+  if (/(mas economico|mas economica|mas economicos|mas barato|mas barata|menos caro|menos cara)/.test(s)) return 'asc';
+  return null;
+}
+
+function meaningfulTokens(q) {
+  return (q.tokens || []).filter((w) => NUM_WORDS[w] == null && !/^(caros?|caras?|costosos?|costosas?|economicos?|economicas?|baratos?|baratas?|tienda|mas|menos|solo|solamente|unicamente|ahora|vez|esta|este|opcion|opciones|alternativa|alternativas|producto|productos|resultado|resultados|modelo|modelos|equipo|equipos)$/.test(w));
+}
+
+function searchCatalog(q, count, sort, exclude) {
+  const ex = new Set((exclude || []).map(String));
+  const n = clampCount(count, 3);
+  const pool = (catalog?.products || []).filter((p) => p.published !== false && p.stock > 0 && !ex.has(String(p.code)));
+  if (sort) {
+    const hasCriteria = q.category || q.brand || q.use || q.max || q.min || q.cheap || meaningfulTokens(q).length;
+    const filtered = hasCriteria
+      ? pool.filter((p) => scoreProduct(p, q) > 3 || (q.category && p.category === q.category))
+      : pool.slice();
+    filtered.sort((a, b) => sort === 'desc' ? (Number(b.price) || 0) - (Number(a.price) || 0) : (Number(a.price) || 0) - (Number(b.price) || 0));
+    return filtered.slice(0, n);
+  }
+  return pool
+    .map((p) => ({ p, s: scoreProduct(p, q) }))
+    .filter((x) => x.s > 3)
+    .sort((a, b) => b.s - a.s || a.p.price - b.p.price)
+    .slice(0, n)
+    .map((x) => x.p);
+}
+
+function rememberResults(list, q, count, sort, seenCodes) {
+  const codes = (list || []).map((p) => p.code);
+  context.lastList = codes;
+  if (q) {
+    context.lastQuery = q;
+    context.category = q.category; context.brand = q.brand; context.use = q.use; context.max = q.max; context.min = q.min;
+  }
+  if (count) context.desiredCount = clampCount(count, 3);
+  context.sort = sort || null;
+  context.seen = seenCodes ? seenCodes.slice() : codes.slice();
 }
 
 function placeholderFor(cat) {
@@ -393,6 +460,9 @@ function answerFor(text) {
   const t = norm(text);
   const topic = (re) => re.test(t);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const qtyReq = parseQuantity(t);
+  const sortReq = parseSort(t);
+  const wantedCount = qtyReq ? qtyReq.count : (context.desiredCount || 3);
   const codeMatch = String(text || '').toUpperCase().match(/\b[A-Z]{2,4}-\d{2,4}\b/);
   if (codeMatch) {
     const found = (catalog?.products || []).find((p) => String(p.code).toUpperCase() === codeMatch[0]);
@@ -432,17 +502,18 @@ function answerFor(text) {
   }
   if (topic(/precios y presupuestos|precios|presupuesto|cuanto cuesta|cuanto sale|cuanto vale/)) {
     const qp = parseQ(text);
-    const match = findProducts(qp, 3);
-    if (match.length && (qp.category || qp.brand || qp.tokens.length)) {
-      context.lastList = match.map((p) => p.code); context.lastQuery = qp;
+    const match = searchCatalog(qp, wantedCount, sortReq || context.sort, []);
+    if (match.length && (qp.category || qp.brand || meaningfulTokens(qp).length)) {
+      rememberResults(match, qp, wantedCount, sortReq || context.sort, match.map((p) => p.code));
       return { text: 'Estas opciones coinciden y su precio registrado es el del catálogo. Se valida otra vez al crear el pedido:', products: match.map((p) => p.code) };
     }
     const m = catalog?.meta || {};
     return { text: 'El catálogo real tiene ' + m.productCount + ' productos. Los precios van de ' + money(m.priceMin) + ' a ' + money(m.priceMax) + '. Dime tu presupuesto máximo (por ejemplo “hasta 3000”) o el equipo que te interesa y te muestro opciones reales.' };
   }
   if (topic(/disponibilidad y stock|stock|disponible|existencia/)) {
-    const list = findProducts(parseQ(text), 3);
-    if (list.length) { context.lastList = list.map((p) => p.code); context.lastQuery = parseQ(text); return { text: 'Estos equipos figuran con stock registrado en el catálogo. El stock se valida otra vez al crear el pedido.', products: list.map((p) => p.code) }; }
+    const qs = parseQ(text);
+    const list = searchCatalog(qs, wantedCount, sortReq || context.sort, []);
+    if (list.length) { rememberResults(list, qs, wantedCount, sortReq || context.sort, list.map((p) => p.code)); return { text: 'Estos equipos figuran con stock registrado en el catálogo. El stock se valida otra vez al crear el pedido.', products: list.map((p) => p.code) }; }
     return { text: 'No encontré coincidencias con stock disponible para esa búsqueda. Puedo mostrarte otras categorías o derivarte por WhatsApp para consultar disponibilidad.' };
   }
   if (topic(/whatsapp|contacto|telefono|direccion|horario/)) return { text: 'La atención principal es por el grupo oficial de WhatsApp. Coordinamos compras, recojo y servicio técnico por ese canal. No publicamos una dirección que no esté confirmada.', links: [{ text: 'Abrir grupo de WhatsApp', url: WA_GROUP }] };
@@ -463,19 +534,24 @@ function answerFor(text) {
     return { text: brands.length ? 'Trabajo con marcas como ' + brands.slice(0, 10).join(', ') + '. Dime la marca y el uso que le darás y te muestro opciones.' : 'Dime la marca que buscas y la encuentro en el catálogo.' };
   }
   if (topic(/recomiend|mejor para|comparar|diferencia|vale la pena/)) {
-    const list = findProducts(parseQ(text), 3);
-    if (list.length) return { text: 'Según el catálogo real, estas son buenas opciones para lo que pides. Precios y stock se validan al crear el pedido.', products: list.map((p) => p.code) };
+    const qr = parseQ(text);
+    const list = searchCatalog(qr, wantedCount, sortReq || context.sort, []);
+    if (list.length) { rememberResults(list, qr, wantedCount, sortReq || context.sort, list.map((p) => p.code)); return { text: 'Según el catálogo real, estas son buenas opciones para lo que pides. Precios y stock se validan al crear el pedido.', products: list.map((p) => p.code) }; }
     return { text: 'Dime para qué lo usarás (gaming, estudio, diseño, programar) y tu presupuesto máximo, y te recomiendo opciones reales del catálogo.' };
   }
 
   if (topic(/^(ok|okay|dale|listo|si|claro)$/)) return { text: pick(['Perfecto. ¿Seguimos? Puedo buscar equipos, revisar stock o resolver dudas de envío y pagos.', 'Listo. Dime si quieres ver más opciones o consultar otro tema de la tienda.']) };
   if (topic(/mas barato|mas economico|lo mas barato|menos caro/) && context.lastList.length) {
-    const list = context.lastList.map((code) => (catalog?.products || []).find((p) => p.code === code)).filter(Boolean).sort((a, b) => a.price - b.price).slice(0, 3);
-    if (list.length) return { text: 'De lo que vimos, esto es lo más económico:', products: list.map((p) => p.code) };
+    const list = context.lastList.map((code) => (catalog?.products || []).find((p) => p.code === code)).filter(Boolean).sort((a, b) => a.price - b.price).slice(0, wantedCount);
+    if (list.length) { rememberResults(list, context.lastQuery, wantedCount, 'asc', (context.seen || []).concat(list.map((p) => p.code).filter((c) => (context.seen || []).indexOf(c) < 0))); return { text: 'De lo que vimos, esto es lo más económico:', products: list.map((p) => p.code) }; }
+    if (context.lastQuery) {
+      const list2 = searchCatalog(context.lastQuery, wantedCount, 'asc', context.seen || []);
+      if (list2.length) { rememberResults(list2, context.lastQuery, wantedCount, 'asc', (context.seen || []).concat(list2.map((p) => p.code))); return { text: 'Esto es lo más económico que tengo registrado para lo que buscas:', products: list2.map((p) => p.code) }; }
+    }
   }
   if (topic(/otro|otra opcion|mas opciones|mostrar mas|ver mas|mas productos|siguiente|diferente|algo mas/) && context.lastQuery) {
-    const list = findProducts(context.lastQuery, 6).filter((p) => context.lastList.indexOf(p.code) < 0).slice(0, 3);
-    if (list.length) { context.lastList = list.map((p) => p.code); return { text: 'Aquí tienes otras opciones que no te había mostrado:', products: list.map((p) => p.code) }; }
+    const list = searchCatalog(context.lastQuery, wantedCount, sortReq || context.sort, context.seen && context.seen.length ? context.seen : context.lastList);
+    if (list.length) { rememberResults(list, context.lastQuery, wantedCount, sortReq || context.sort, (context.seen || []).concat(list.map((p) => p.code).filter((c) => (context.seen || []).indexOf(c) < 0))); return { text: 'Aquí tienes otras opciones que no te había mostrado:', products: list.map((p) => p.code) }; }
   }
   if (topic(/oferta|descuento|promo|rebaja|liquidacion/)) {
     const deals = (catalog?.products || []).filter((p) => p.published !== false && p.stock > 0 && p.compareAt && p.price < p.compareAt).slice(0, 3);
@@ -485,14 +561,26 @@ function answerFor(text) {
   if (topic(/contra entrega|pago al recibir|efectivo/)) return { text: 'Los pagos se coordinan por Yape, Plin o transferencia, y el pedido queda pendiente hasta que el equipo confirme el abono. Para pago contra entrega o en efectivo, consulta con el equipo por WhatsApp antes de comprar.', links: [{ text: 'Consultar por WhatsApp', url: WA_GROUP }] };
   if (topic(/demora|cuanto tarda|tiempo de envio|cuando llega/)) return { text: 'El envío se coordina según tu ciudad: en Lima suele ser más rápido y a provincias se cotiza con courier. El plazo exacto se confirma al validar stock y destino; escríbenos por WhatsApp con tu ciudad si necesitas una fecha precisa.' };
 
-  const q = parseQ(text);
-  if (!q.category && context.category && /otro|mas|sigue|tambien|otras|distinto|ademas/.test(t)) q.category = context.category;
-  if (!q.brand && context.brand && /otro|mas|sigue|tambien|otras/.test(t)) q.brand = context.brand;
-  if (!q.max && context.max && /mas barato|menos de|otro|sigue/.test(t)) q.max = context.max;
-  const list = findProducts(q, 3);
+  const parsedQ = parseQ(text);
+  const hasNewCriteria = parsedQ.category || parsedQ.brand || parsedQ.use || parsedQ.max || parsedQ.min || parsedQ.cheap || meaningfulTokens(parsedQ).length;
+  const followUpOnly = !hasNewCriteria && context.lastQuery && (qtyReq || sortReq || /otro|mas|sigue|tambien|otras|distinto|ademas|ahora|solamente|solo|unicamente/.test(t));
+  const q = followUpOnly ? context.lastQuery : parsedQ;
+  if (!followUpOnly) {
+    if (!q.category && context.category && /otro|mas|sigue|tambien|otras|distinto|ademas/.test(t)) q.category = context.category;
+    if (!q.brand && context.brand && /otro|mas|sigue|tambien|otras/.test(t)) q.brand = context.brand;
+    if (!q.max && context.max && /mas barato|menos de|otro|sigue/.test(t)) q.max = context.max;
+  }
+  const sort = sortReq || (followUpOnly ? context.sort : null);
+  const exclude = qtyReq && qtyReq.additional ? (context.seen || []) : [];
+  const list = searchCatalog(q, wantedCount, sort, exclude);
   if (list.length) {
-    Object.assign(context, { category: q.category, brand: q.brand, use: q.use, max: q.max, min: q.min, lastList: list.map((p) => p.code), lastQuery: q });
+    const seenNext = (followUpOnly && qtyReq && qtyReq.additional)
+      ? (context.seen || []).concat(list.map((p) => p.code).filter((c) => (context.seen || []).indexOf(c) < 0))
+      : list.map((p) => p.code);
+    rememberResults(list, q, wantedCount, sort, seenNext);
     const parts = [];
+    if (sort === 'desc') parts.push('los más caros');
+    if (sort === 'asc') parts.push('los más económicos');
     if (q.category) parts.push('en ' + (catalog.categories.find((c) => c.slug === q.category)?.name || q.category));
     if (q.brand) parts.push('de ' + q.brand);
     if (q.use) parts.push(q.use === 'gaming' ? 'con GPU dedicada registrada' : q.use === 'study' ? 'para estudio' : q.use === 'design' ? 'para diseño' : 'para desarrollo');
@@ -768,7 +856,7 @@ function clearChat() {
   history.length = 0;
   try { localStorage.removeItem(HISTORY_KEY); } catch {}
   try { localStorage.removeItem(AI_SESSION_KEY); } catch {}
-  Object.assign(context, { category: null, brand: null, use: null, max: null, min: null, lastList: [], lastQuery: null });
+  Object.assign(context, { category: null, brand: null, use: null, max: null, min: null, lastList: [], lastQuery: null, desiredCount: 3, sort: null, seen: [] });
   greeted = false;
 }
 
