@@ -204,6 +204,18 @@
   /* ------------------------------------------------------------------ */
   /* Estado                                                             */
   /* ------------------------------------------------------------------ */
+  function readInitialFavorites() {
+    return uniq([].concat(readJSON(LS.favsGuest, []), readJSON(LS.favsSession, [])));
+  }
+  function readInitialCart() {
+    const out = readJSON(LS.cartGuest, []).slice();
+    readJSON(LS.cartSession, []).forEach((item) => {
+      const ex = out.find((x) => String(x.code) === String(item.code));
+      if (ex) ex.qty = Math.max(Number(ex.qty) || 0, Number(item.qty) || 0);
+      else out.push(item);
+    });
+    return out;
+  }
   const state = {
     catalog: null,
     content: null,
@@ -221,9 +233,9 @@
     user: null,
     profile: null,
     isAdmin: false,
-    favorites: readJSON(LS.favsGuest, []),
+    favorites: readInitialFavorites(),
     guestFavorites: readJSON(LS.favsGuest, []),
-    cart: readJSON(LS.cartGuest, []),
+    cart: readInitialCart(),
     guestCart: readJSON(LS.cartGuest, []),
     localOrders: readJSON(LS.localOrders, []),
     settings: Object.assign({ effects: true, motion: true }, readJSON(LS.settings, {})),
