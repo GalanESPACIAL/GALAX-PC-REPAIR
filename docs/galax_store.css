@@ -1721,8 +1721,9 @@ a, button, .btn, .gx-page-btn, .gx-icon-btn, .gx-product-card, .gx-contact-card,
   --ent-hover: #131C31;
 }
 
-/* Adornos festivos visibles; mascotas y efectos de partículas ocultos por pedido del usuario */
-#galaxitoWidget, #festiveFxCanvas, #festiveCanvas { display: none !important; }
+/* Nuevo sistema festivo: solo elementos pequeños que caen; sin luces, mascotas ni adornos */
+#festiveLights, #galaxitoWidget, #festiveFxCanvas, #festiveCanvas { display: none !important; }
+#festiveFall { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2; }
 
 html, body { background: #060911 !important; }
 body {

@@ -586,6 +586,170 @@
     if (want) { el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; }
   }
 
+  /* ------------------------------------------------------------------
+     Sistema elegante: elementos pequenos que caen desde arriba.
+     Se configura desde la APK y el panel web (misma configuracion).
+     ------------------------------------------------------------------ */
+  var FALL_ITEMS = {
+    navidad: [
+      { id: 'snow', glyph: '❄', color: 'rgba(200,225,255,.85)', min: 7, max: 15, weight: 5 },
+      { id: 'star', glyph: '★', color: 'rgba(255,214,102,.85)', min: 6, max: 11, weight: 2 },
+      { id: 'bell', glyph: '🔔', color: '', min: 12, max: 18, weight: 1 },
+      { id: 'gift', glyph: '🎁', color: '', min: 12, max: 18, weight: 1 },
+      { id: 'ball', glyph: '●', color: 'rgba(248,113,113,.8)', min: 5, max: 9, weight: 2 }
+    ],
+    anonuevo: [
+      { id: 'spark', glyph: '✨', color: '', min: 10, max: 16, weight: 3 },
+      { id: 'star', glyph: '★', color: 'rgba(255,214,102,.9)', min: 6, max: 12, weight: 3 },
+      { id: 'dot', glyph: '●', color: 'rgba(34,211,238,.8)', min: 4, max: 8, weight: 3 },
+      { id: 'glass', glyph: '🥂', color: '', min: 12, max: 16, weight: 1 }
+    ],
+    sanvalentin: [
+      { id: 'heart', glyph: '♥', color: 'rgba(244,114,182,.85)', min: 8, max: 16, weight: 4 },
+      { id: 'heart2', glyph: '❥', color: 'rgba(251,113,133,.8)', min: 7, max: 13, weight: 2 },
+      { id: 'spark', glyph: '✨', color: '', min: 9, max: 14, weight: 1 }
+    ],
+    halloween: [
+      { id: 'pumpkin', glyph: '🎃', color: '', min: 12, max: 18, weight: 2 },
+      { id: 'bat', glyph: '🦇', color: '', min: 12, max: 18, weight: 2 },
+      { id: 'spider', glyph: '🕷', color: '', min: 9, max: 14, weight: 1 },
+      { id: 'star', glyph: '★', color: 'rgba(251,146,60,.85)', min: 5, max: 10, weight: 2 }
+    ],
+    pascua: [
+      { id: 'egg', glyph: '🥚', color: '', min: 11, max: 16, weight: 3 },
+      { id: 'flower', glyph: '🌸', color: '', min: 10, max: 15, weight: 3 },
+      { id: 'leaf', glyph: '❧', color: 'rgba(134,239,172,.8)', min: 8, max: 14, weight: 2 }
+    ],
+    fiestaspatrias: [
+      { id: 'star', glyph: '★', color: 'rgba(248,113,113,.9)', min: 6, max: 12, weight: 3 },
+      { id: 'dot', glyph: '●', color: 'rgba(255,255,255,.85)', min: 4, max: 9, weight: 3 },
+      { id: 'spark', glyph: '✦', color: 'rgba(252,211,77,.9)', min: 7, max: 13, weight: 2 }
+    ],
+    personalizado: [
+      { id: 'star', glyph: '★', color: 'rgba(255,214,102,.9)', min: 6, max: 12, weight: 3 },
+      { id: 'spark', glyph: '✨', color: '', min: 9, max: 15, weight: 2 },
+      { id: 'dot', glyph: '●', color: 'rgba(34,211,238,.8)', min: 4, max: 8, weight: 2 }
+    ]
+  };
+
+  var fall = { canvas: null, ctx: null, items: [], raf: 0, cel: null, speed: 5, intensity: 5, currentIds: null, key: '', last: 0, w: 0, h: 0 };
+
+  function ensureFallCanvas() {
+    if (fall.canvas && document.body.contains(fall.canvas)) return fall.canvas;
+    var cv = document.createElement('canvas');
+    cv.id = 'festiveFall';
+    cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    fall.canvas = cv;
+    fall.ctx = cv.getContext('2d');
+    return cv;
+  }
+
+  function resizeFall() {
+    if (!fall.canvas) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fall.w = window.innerWidth;
+    fall.h = window.innerHeight;
+    fall.canvas.width = Math.floor(fall.w * dpr);
+    fall.canvas.height = Math.floor(fall.h * dpr);
+    fall.canvas.style.width = fall.w + 'px';
+    fall.canvas.style.height = fall.h + 'px';
+    if (fall.ctx) fall.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function pickWeighted(list) {
+    var total = list.reduce(function (a, it) { return a + (it.weight || 1); }, 0);
+    var roll = Math.random() * total;
+    for (var i = 0; i < list.length; i++) { roll -= (list[i].weight || 1); if (roll <= 0) return list[i]; }
+    return list[0];
+  }
+
+  function enabledPreset(cel, ids) {
+    var preset = FALL_ITEMS[cel] || FALL_ITEMS.navidad;
+    if (!ids || !ids.length) return preset;
+    var out = preset.filter(function (it) { return ids.indexOf(it.id) >= 0; });
+    return out.length ? out : preset;
+  }
+
+  function makeFallItem(list, initial) {
+    var it = pickWeighted(list);
+    var size = it.min + Math.random() * (it.max - it.min);
+    return {
+      glyph: it.glyph, color: it.color || '#ffffff', size: size,
+      x: Math.random() * fall.w,
+      y: initial ? Math.random() * fall.h : -size * 2,
+      vy: (26 + fall.speed * 15) * (0.7 + size / 32) * (0.85 + Math.random() * 0.3),
+      vx: (Math.random() - 0.5) * 16,
+      sway: 6 + Math.random() * 16,
+      phase: Math.random() * Math.PI * 2,
+      rot: (Math.random() - 0.5) * 0.7,
+      vr: (Math.random() - 0.5) * 1.4,
+      alpha: 0.5 + Math.random() * 0.4
+    };
+  }
+
+  function fallFrame(ts) {
+    if (!fall.ctx) { fall.raf = 0; return; }
+    var dt = Math.min(0.05, Math.max(0.001, (ts - (fall.last || ts)) / 1000));
+    fall.last = ts;
+    if (fall.canvas && fall.canvas.clientWidth && Math.abs(fall.canvas.clientWidth - fall.w) > 2) resizeFall();
+    var ctx = fall.ctx;
+    ctx.clearRect(0, 0, fall.w, fall.h);
+    var list = enabledPreset(fall.cel, fall.currentIds);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (var i = 0; i < fall.items.length; i++) {
+      var p = fall.items[i];
+      p.y += p.vy * dt;
+      p.phase += dt * 1.1;
+      p.x += (p.vx + Math.sin(p.phase) * p.sway) * dt;
+      p.rot += p.vr * dt;
+      if (p.y > fall.h + 30 || p.x < -40 || p.x > fall.w + 40) { fall.items[i] = makeFallItem(list, false); continue; }
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.font = p.size.toFixed(1) + 'px "Segoe UI Emoji", "Segoe UI Symbol", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.glyph, 0, 0);
+      ctx.restore();
+    }
+    fall.raf = requestAnimationFrame(fallFrame);
+  }
+
+  function stopFall() {
+    if (fall.raf) cancelAnimationFrame(fall.raf);
+    fall.raf = 0;
+    fall.items = [];
+    fall.cel = null;
+    fall.key = '';
+    if (fall.ctx) fall.ctx.clearRect(0, 0, fall.w, fall.h);
+  }
+
+  function startFall(cel, speed, intensity, ids) {
+    var key = cel + '|' + speed + '|' + intensity + '|' + (ids || []).join(',');
+    if (fall.raf && fall.key === key) return;
+    ensureFallCanvas();
+    resizeFall();
+    fall.cel = cel; fall.speed = speed; fall.intensity = intensity; fall.currentIds = ids || null; fall.key = key;
+    var list = enabledPreset(cel, ids);
+    var target = Math.round(10 + intensity * 6);
+    fall.items = [];
+    for (var i = 0; i < target; i++) fall.items.push(makeFallItem(list, true));
+    if (!fall.raf) { fall.last = 0; fall.raf = requestAnimationFrame(fallFrame); }
+  }
+
+  function applyFall(c, cel) {
+    var fx = c.effects || {};
+    var isAdminRoute = /^#\/admin/i.test(location.hash || '');
+    var on = !!cel && fx.visual !== false && !isAdminRoute && !reducedMotion();
+    if (!on) { stopFall(); return; }
+    var speed = Math.min(10, Math.max(1, Number(c.fallSpeed) || 5));
+    var intensity = Math.min(10, Math.max(1, Number(c.fallIntensity) || 5));
+    var ids = (c.fallItems && c.fallItems[cel]) || null;
+    startFall(cel, speed, intensity, ids);
+  }
+
   function apply(c) {
     if (!c) return;
     var cel = resolveCelebration(c);
@@ -612,29 +776,14 @@
     var catHost = document.querySelector('.gx-catalog-toolbar');
     setBg(catHost ? catHost.closest('.container') : null, (bgMaster && bgsOn) ? bgUrlFor(c, 'catalog', cel) : '');
 
-    /* --- Banner decorativo (respeta el motor de eventos existente) --- */
-    var banner = document.getElementById('festiveBanner');
-    if (banner) banner.style.display = (fxOn.decorations === false || !master) ? 'none' : '';
-
-    /* --- Luces --- */
+    /* --- Nuevo sistema: elementos pequenos que caen (sin luces, mascotas ni adornos) --- */
     var lights = ensureLightsEl();
-    var effCel = cel || 'normal';
-    var lightsOn = c.masterEnabled !== false && fxOn.lights === true;
-    lights.style.display = lightsOn ? 'flex' : 'none';
-    if (lightsOn && lights.dataset.cel !== effCel) buildLights(lights, effCel);
-    if (lightsOn) startLightPulse(effCel); else stopLightPulse();
-
-    /* --- Particulas (nieve/corazones/confeti/petalos) --- */
-    var partsOn = master && fxOn.particles === true && fxOn.animations !== false && (cel !== 'fiestaspatrias' || fxOn.patrioticEffects !== false) && !reducedMotion();
-    var snowGate = cel === 'navidad' ? fxOn.snow !== false : true;
-    if (partsOn && snowGate && !(cel === 'navidad' && fxOn.snow === false)) {
-      if (!fx.raf || fx.type !== (PALETTES[cel] || PALETTES.navidad).type) {
-        stopParticles();
-        startParticles(cel);
-      }
-    } else {
-      stopParticles();
-    }
+    lights.style.display = 'none';
+    stopLightPulse();
+    stopParticles();
+    var fxCanvas = document.getElementById('festiveFxCanvas');
+    if (fxCanvas) fxCanvas.style.display = 'none';
+    applyFall(c, cel);
 
     /* --- Sonido festivo: automatico al ingresar (desde la APK se activa/desactiva) --- */
     wireSoundButton();
@@ -680,11 +829,9 @@
       // reaplica fondos y luces (la vista puede haber cambiado de ruta) sin tocar el resto
       var fxOn = cfg.effects || {};
       var lightsEl = ensureLightsEl();
-      var effCelNow = cel || 'normal';
-      var lightsOnNow = cfg.masterEnabled !== false && fxOn.lights === true;
-      lightsEl.style.display = lightsOnNow ? 'flex' : 'none';
-      if (lightsOnNow && lightsEl.dataset.cel !== effCelNow) buildLights(lightsEl, effCelNow);
-      if (lightsOnNow) startLightPulse(effCelNow); else stopLightPulse();
+      lightsEl.style.display = 'none';
+      stopLightPulse();
+      applyFall(cfg, cel);
       if (fxOn.backgrounds !== false && cfg.masterEnabled !== false) {
         setBg(document.querySelector('.airi-stage'), bgUrlFor(cfg, 'airi'));
         setBg(document.querySelector('.gx-auth-wrap'), bgUrlFor(cfg, 'login'));

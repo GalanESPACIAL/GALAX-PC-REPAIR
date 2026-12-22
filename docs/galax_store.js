@@ -3526,6 +3526,14 @@
       });
     });
   }
+  const FESTIVE_ELEMENTS = {
+    navidad: [{ id: 'snow', label: 'Copos de nieve' }, { id: 'star', label: 'Estrellas' }, { id: 'bell', label: 'Campanas' }, { id: 'gift', label: 'Regalos' }, { id: 'ball', label: 'Adornos' }],
+    anonuevo: [{ id: 'spark', label: 'Destellos' }, { id: 'star', label: 'Estrellas' }, { id: 'dot', label: 'Puntos' }, { id: 'glass', label: 'Brindis' }],
+    sanvalentin: [{ id: 'heart', label: 'Corazones' }, { id: 'heart2', label: 'Corazón doble' }, { id: 'spark', label: 'Destellos' }],
+    halloween: [{ id: 'pumpkin', label: 'Calabazas' }, { id: 'bat', label: 'Murciélagos' }, { id: 'spider', label: 'Arañas' }, { id: 'star', label: 'Estrellas' }],
+    pascua: [{ id: 'egg', label: 'Huevos' }, { id: 'flower', label: 'Flores' }, { id: 'leaf', label: 'Hojas' }],
+    fiestaspatrias: [{ id: 'star', label: 'Estrellas' }, { id: 'dot', label: 'Puntos' }, { id: 'spark', label: 'Destellos' }]
+  };
   async function adminFestiveTab(host) {
     const events = await CLOUD.listFestive();
     let festiveCfg = null;
@@ -3543,6 +3551,8 @@
     const manual = (festiveCfg && festiveCfg.manualCelebration) || 'none';
     const mode = manual === 'normal' ? 'normal' : (manual && manual !== 'none' ? 'manual' : 'auto');
     const activeCel = mode === 'manual' ? manual : 'navidad';
+    const speedVal = Math.min(10, Math.max(1, Math.round(Number(festiveCfg && festiveCfg.fallSpeed) || 5)));
+    const intVal = Math.min(10, Math.max(1, Math.round(Number(festiveCfg && festiveCfg.fallIntensity) || 5)));
     const configCard = festiveCfg ? '<div class="gx-summary-card gx-mt" id="festiveConfigCard">' +
       '<div class="gx-between gx-wrap"><h3>Modo festivo</h3><span class="badge badge-cyan">Motor de la APK</span></div>' +
       '<label class="gx-filter-check"><input type="checkbox" id="fcMaster" ' + (festiveCfg.masterEnabled !== false ? 'checked' : '') + '> Modo festivo activado</label>' +
@@ -3555,13 +3565,19 @@
         const s = schedule.find((it) => it.celebration === c.id) || {};
         return '<div class="gx-flex gx-wrap" data-fc-schedule="' + c.id + '" style="align-items:center;gap:8px"><label class="gx-filter-check"><input type="checkbox" data-fc-sch-enabled ' + (s.enabled !== false ? 'checked' : '') + '> ' + esc(c.label) + '</label><input class="input" data-fc-sch-start style="width:86px" maxlength="5" placeholder="MM-DD" value="' + attr(s.startMMDD || '') + '"><input class="input" data-fc-sch-end style="width:86px" maxlength="5" placeholder="MM-DD" value="' + attr(s.endMMDD || '') + '"></div>';
       }).join('') + '</div>' +
-      '<h4 style="margin:12px 0 4px">Apariencia</h4><div class="gx-form-grid">' +
-      '<label class="gx-filter-check"><input type="checkbox" id="fcDecorations" ' + (fx.decorations !== false ? 'checked' : '') + '> Adornos (banner)</label>' +
-      '<label class="gx-filter-check"><input type="checkbox" id="fcLights" ' + (fx.lights === true ? 'checked' : '') + '> Luces (guirnalda)</label>' +
-      '<label class="gx-filter-check"><input type="checkbox" id="fcSounds" ' + (fx.sounds !== false ? 'checked' : '') + '> Sonidos festivos</label>' +
-      '<label class="gx-filter-check"><input type="checkbox" id="fcMascot" ' + (festiveCfg.mascotEnabled ? 'checked' : '') + '> Mascotas</label>' +
-      '<label class="gx-filter-check"><input type="checkbox" id="fcEffects" ' + (fx.particles === true ? 'checked' : '') + '> Efectos (partículas)</label>' +
-      '</div><button type="button" class="btn btn-primary btn-sm gx-mt" id="fcSave">Guardar configuración</button><div class="gx-form-message" id="fcMsg" hidden></div></div>' : '';
+      '<h4 style="margin:12px 0 4px">Efectos elegantes</h4><div class="gx-form-grid">' +
+      '<label class="gx-filter-check"><input type="checkbox" id="fcVisual" ' + (fx.visual !== false ? 'checked' : '') + '> Efectos visuales (elementos que caen)</label>' +
+      '<label class="gx-filter-check"><input type="checkbox" id="fcSounds" ' + (fx.sounds !== false ? 'checked' : '') + '> Música festiva</label>' +
+      '<div class="field"><label for="fcSpeed">Velocidad de caída: ' + speedVal + '/10</label><input type="range" id="fcSpeed" min="1" max="10" step="1" value="' + speedVal + '"></div>' +
+      '<div class="field"><label for="fcIntensity">Intensidad: ' + intVal + '/10</label><input type="range" id="fcIntensity" min="1" max="10" step="1" value="' + intVal + '"></div>' +
+      '</div>' +
+      '<h4 style="margin:12px 0 4px">Elementos por festividad</h4>' +
+      celebrations.map((celItem) => {
+        const saved = (festiveCfg.fallItems || {})[celItem.id];
+        const opts = FESTIVE_ELEMENTS[celItem.id] || [];
+        return '<details class="gx-faq-item"><summary>' + esc(celItem.label) + '</summary><div class="gx-flex gx-wrap" style="padding:8px 0">' + opts.map((op) => '<label class="gx-filter-check"><input type="checkbox" data-fall-item="' + op.id + '" data-fall-cel="' + celItem.id + '" ' + (!saved || saved.indexOf(op.id) >= 0 ? 'checked' : '') + '> ' + esc(op.label) + '</label>').join('') + '</div></details>';
+      }).join('') +
+      '<button type="button" class="btn btn-primary btn-sm gx-mt" id="fcSave">Guardar configuración</button><div class="gx-form-message" id="fcMsg" hidden></div></div>' : '';
     host.innerHTML = '<div class="gx-between gx-wrap"><h2>Eventos festivos (' + (events || []).length + ')</h2><button type="button" class="btn btn-primary btn-sm" id="adminNewFestive">' + icon('plus', 'icon-sm') + 'Nuevo evento</button></div><div class="gx-notice is-info">' + icon('info') + '<div>Los eventos se guardan para la tienda. Respeta el movimiento reducido y no bloquees la navegación. Los efectos son decorativos, no sustituyen campañas reales.</div></div>' + configCard +
       '<div class="gx-stack">' + ((events || []).length ? events.map((e) => '<details class="gx-faq-item"><summary>' + esc(e.name || e.id) + ' · ' + esc(e.start_at || '') + ' → ' + esc(e.end_at || '') + ' · ' + (e.enabled ? 'Activo' : 'Inactivo') + '</summary><div class="gx-admin-editor"><div><textarea data-festive-json="' + attr(e.id) + '" spellcheck="false">' + esc(JSON.stringify({
         name: e.name, theme: e.theme, effect: e.effect, message: e.message, cta: { text: e.cta_text, url: e.cta_url },
@@ -3628,20 +3644,29 @@
         const known = scheduleRows.map((s) => s.celebration);
         const preserved = (festiveCfg.schedule || []).filter((s) => known.indexOf(s.celebration) < 0);
         const effects = Object.assign({}, festiveCfg.effects, {
-          decorations: $('#fcDecorations').checked,
-          lights: $('#fcLights').checked,
+          visual: $('#fcVisual').checked,
           sounds: $('#fcSounds').checked,
-          particles: $('#fcEffects').checked,
-          animations: $('#fcEffects').checked,
-          snow: $('#fcEffects').checked
+          decorations: false,
+          lights: false,
+          particles: false,
+          animations: false,
+          snow: false
+        });
+        const fallItemsNext = Object.assign({}, festiveCfg.fallItems || {});
+        celebrations.forEach((celItem) => {
+          const boxes = $$('[data-fall-cel="' + celItem.id + '"]');
+          fallItemsNext[celItem.id] = boxes.filter((b) => b.checked).map((b) => b.getAttribute('data-fall-item'));
         });
         const next = Object.assign({}, festiveCfg, {
           masterEnabled: $('#fcMaster').checked,
           autoSchedule: mode === 'auto' ? true : (mode === 'manual' ? false : $('#fcAutoSchedule').checked),
           manualCelebration: mode === 'normal' ? 'normal' : (mode === 'manual' ? cel : 'none'),
           schedule: scheduleRows.concat(preserved),
-          mascotEnabled: $('#fcMascot').checked,
-          mostrarMascotaFestiva: $('#fcMascot').checked,
+          mascotEnabled: false,
+          mostrarMascotaFestiva: false,
+          fallSpeed: Number($('#fcSpeed').value) || 5,
+          fallIntensity: Number($('#fcIntensity').value) || 5,
+          fallItems: fallItemsNext,
           effects: effects
         });
         try {
