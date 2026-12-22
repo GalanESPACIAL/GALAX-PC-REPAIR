@@ -1220,7 +1220,8 @@
     const featured = featuredProducts(8);
     const gamingList = state.products.filter((p) => p.published && p.stock > 0 && productGpuDedicated(p)).sort((a, b) => (b.price || 0) - (a.price || 0)).slice(0, 8);
     const gamingHero = gamingList[0] || null;
-    const gamingMin = gamingList.length ? Math.min.apply(null, gamingList.map((p) => p.price).filter((n) => n != null)) : null;
+    const gamingPrices = state.products.filter((p) => p.published && p.stock > 0 && productGpuDedicated(p)).map((p) => p.price).filter((n) => n != null);
+    const gamingMin = gamingPrices.length ? Math.min.apply(null, gamingPrices) : null;
     const studyList = state.products.filter((p) => p.published && p.stock > 0 && p.category === 'laptops' && p.price != null && p.price <= 3500).sort((a, b) => a.price - b.price);
     const studyHero = studyList[0] || null;
     const bannerImg = (p) => p ? '<img src="' + attr(productImage(p)) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + attr(imageFallback(p)) + '\'">' : '';
