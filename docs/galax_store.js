@@ -1156,7 +1156,7 @@
         '<div class="gx-spec-line">' + esc(specs.join(' · ') || p.specText || 'Consulta especificaciones con el equipo.') + '</div>' +
         '<div class="gx-price-row"><div class="price"><small>Precio</small><strong>' + money(p.price) + '</strong>' + compare + '</div><span class="gx-stock ' + stock.cls + '">' + esc(stock.text) + '</span></div>' +
         '<div class="gx-badge-row">' + (p.compareAt && p.price != null && p.compareAt > p.price ? '<span class="badge badge-red">Oferta -' + Math.round((1 - p.price / p.compareAt) * 100) + '%</span>' : '') + '<span class="badge ' + photoClass + '">' + photoBadge + '</span>' + (p.isNew ? '<span class="badge badge-cyan">Nuevo</span>' : '') + (p.featured ? '<span class="badge badge-violet">Destacado</span>' : '') + '</div>' +
-        '<div class="gx-card-actions"><button type="button" class="btn btn-primary btn-sm" data-add="' + attr(p.code) + '">' + icon('cart', 'icon-sm') + 'Añadir</button>' + '<button type="button" class="btn btn-ghost btn-sm" data-open-product="' + attr(p.code) + '">Ver ficha</button>' + '<button type="button" class="btn btn-ghost btn-sm' + (isComparing(p.code) ? ' is-active' : '') + '" data-compare-toggle="' + attr(p.code) + '" aria-pressed="' + isComparing(p.code) + '">' + icon('grid', 'icon-sm') + '<span>' + (isComparing(p.code) ? 'Comparando' : 'Comparar') + '</span></button></div>' +
+        '<div class="gx-card-actions"><button type="button" class="btn btn-primary btn-sm" data-add="' + attr(p.code) + '">' + icon('cart', 'icon-sm') + 'Añadir</button>' + '<button type="button" class="btn btn-ghost btn-sm" data-open-product="' + attr(p.code) + '">Ver ficha</button></div>' +
       '</div></article>';
   }
 
