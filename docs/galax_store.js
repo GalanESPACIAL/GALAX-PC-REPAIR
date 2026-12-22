@@ -3552,7 +3552,7 @@
     const savedManualRaw = festiveCfg && Array.isArray(festiveCfg.manualCelebrations) ? festiveCfg.manualCelebrations : null;
     const selectedManual = celebrations.map((c) => c.id).filter((id) => savedManualRaw ? savedManualRaw.indexOf(id) >= 0 : manual === id);
     const storedMode = festiveCfg && festiveCfg.festiveMode;
-    const mode = storedMode === 'normal' || manual === 'normal' ? 'normal' : (storedMode === 'manual' || selectedManual.length ? 'manual' : 'auto');
+    const mode = storedMode === 'normal' || manual === 'normal' ? 'normal' : (storedMode === 'manual' || (!storedMode && selectedManual.length) ? 'manual' : 'auto');
     const speedVal = Math.min(10, Math.max(1, Math.round(Number(festiveCfg && festiveCfg.fallSpeed) || 5)));
     const intVal = Math.min(10, Math.max(1, Math.round(Number(festiveCfg && festiveCfg.fallIntensity) || 5)));
     const configCard = festiveCfg ? '<div class="gx-summary-card gx-mt" id="festiveConfigCard">' +
