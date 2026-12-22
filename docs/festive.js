@@ -592,43 +592,60 @@
      ------------------------------------------------------------------ */
   var FALL_ITEMS = {
     navidad: [
-      { id: 'snow', glyph: '❄', color: 'rgba(200,225,255,.85)', min: 7, max: 15, weight: 5 },
-      { id: 'star', glyph: '★', color: 'rgba(255,214,102,.85)', min: 6, max: 11, weight: 2 },
-      { id: 'bell', glyph: '🔔', color: '', min: 12, max: 18, weight: 1 },
-      { id: 'gift', glyph: '🎁', color: '', min: 12, max: 18, weight: 1 },
-      { id: 'ball', glyph: '●', color: 'rgba(248,113,113,.8)', min: 5, max: 9, weight: 2 }
+      { id: 'tree', glyph: '🎄', color: '', min: 34, max: 68, weight: 1 },
+      { id: 'snowman', glyph: '⛄', color: '', min: 26, max: 48, weight: 1 },
+      { id: 'santa', glyph: '🎅', color: '', min: 24, max: 44, weight: 1 },
+      { id: 'gift', glyph: '🎁', color: '', min: 16, max: 32, weight: 2 },
+      { id: 'bell', glyph: '🔔', color: '', min: 14, max: 28, weight: 2 },
+      { id: 'candy', glyph: '🍬', color: '', min: 14, max: 26, weight: 2 },
+      { id: 'bow', glyph: '🎀', color: '', min: 14, max: 26, weight: 1 },
+      { id: 'star', glyph: '⭐', color: '', min: 10, max: 20, weight: 2 },
+      { id: 'snow', glyph: '❄', color: 'rgba(220,235,255,.9)', min: 9, max: 20, weight: 4 },
+      { id: 'sock', glyph: '🧦', color: '', min: 14, max: 26, weight: 1 },
+      { id: 'deer', glyph: '🦌', color: '', min: 22, max: 38, weight: 1 },
+      { id: 'cookie', glyph: '🍪', color: '', min: 12, max: 22, weight: 1 }
     ],
     anonuevo: [
-      { id: 'spark', glyph: '✨', color: '', min: 10, max: 16, weight: 3 },
-      { id: 'star', glyph: '★', color: 'rgba(255,214,102,.9)', min: 6, max: 12, weight: 3 },
-      { id: 'dot', glyph: '●', color: 'rgba(34,211,238,.8)', min: 4, max: 8, weight: 3 },
-      { id: 'glass', glyph: '🥂', color: '', min: 12, max: 16, weight: 1 }
+      { id: 'party', glyph: '🎉', color: '', min: 26, max: 52, weight: 1 },
+      { id: 'confetti', glyph: '🎊', color: '', min: 18, max: 36, weight: 2 },
+      { id: 'glass', glyph: '🥂', color: '', min: 16, max: 30, weight: 2 },
+      { id: 'spark', glyph: '✨', color: '', min: 12, max: 24, weight: 3 },
+      { id: 'star', glyph: '⭐', color: '', min: 10, max: 20, weight: 2 },
+      { id: 'dot', glyph: '●', color: 'rgba(34,211,238,.85)', min: 5, max: 10, weight: 3 }
     ],
     sanvalentin: [
-      { id: 'heart', glyph: '♥', color: 'rgba(244,114,182,.85)', min: 8, max: 16, weight: 4 },
-      { id: 'heart2', glyph: '❥', color: 'rgba(251,113,133,.8)', min: 7, max: 13, weight: 2 },
-      { id: 'spark', glyph: '✨', color: '', min: 9, max: 14, weight: 1 }
+      { id: 'heart', glyph: '💖', color: '', min: 20, max: 40, weight: 2 },
+      { id: 'heart2', glyph: '❤️', color: '', min: 14, max: 30, weight: 3 },
+      { id: 'love', glyph: '💘', color: '', min: 16, max: 30, weight: 1 },
+      { id: 'rose', glyph: '🌹', color: '', min: 18, max: 34, weight: 1 },
+      { id: 'spark', glyph: '✨', color: '', min: 10, max: 20, weight: 2 }
     ],
     halloween: [
-      { id: 'pumpkin', glyph: '🎃', color: '', min: 12, max: 18, weight: 2 },
-      { id: 'bat', glyph: '🦇', color: '', min: 12, max: 18, weight: 2 },
-      { id: 'spider', glyph: '🕷', color: '', min: 9, max: 14, weight: 1 },
-      { id: 'star', glyph: '★', color: 'rgba(251,146,60,.85)', min: 5, max: 10, weight: 2 }
+      { id: 'pumpkin', glyph: '🎃', color: '', min: 26, max: 50, weight: 2 },
+      { id: 'bat', glyph: '🦇', color: '', min: 20, max: 40, weight: 2 },
+      { id: 'ghost', glyph: '👻', color: '', min: 22, max: 40, weight: 1 },
+      { id: 'spider', glyph: '🕷', color: '', min: 14, max: 26, weight: 1 },
+      { id: 'web', glyph: '🕸', color: '', min: 16, max: 30, weight: 1 },
+      { id: 'candy', glyph: '🍬', color: '', min: 12, max: 22, weight: 1 },
+      { id: 'star', glyph: '⭐', color: '', min: 9, max: 18, weight: 2 }
     ],
     pascua: [
-      { id: 'egg', glyph: '🥚', color: '', min: 11, max: 16, weight: 3 },
-      { id: 'flower', glyph: '🌸', color: '', min: 10, max: 15, weight: 3 },
-      { id: 'leaf', glyph: '❧', color: 'rgba(134,239,172,.8)', min: 8, max: 14, weight: 2 }
+      { id: 'chick', glyph: '🐣', color: '', min: 24, max: 42, weight: 1 },
+      { id: 'egg', glyph: '🥚', color: '', min: 16, max: 30, weight: 3 },
+      { id: 'flower', glyph: '🌸', color: '', min: 14, max: 28, weight: 3 },
+      { id: 'tulip', glyph: '🌷', color: '', min: 16, max: 30, weight: 2 },
+      { id: 'butterfly', glyph: '🦋', color: '', min: 18, max: 32, weight: 1 }
     ],
     fiestaspatrias: [
-      { id: 'star', glyph: '★', color: 'rgba(248,113,113,.9)', min: 6, max: 12, weight: 3 },
-      { id: 'dot', glyph: '●', color: 'rgba(255,255,255,.85)', min: 4, max: 9, weight: 3 },
-      { id: 'spark', glyph: '✦', color: 'rgba(252,211,77,.9)', min: 7, max: 13, weight: 2 }
+      { id: 'star', glyph: '⭐', color: '', min: 10, max: 20, weight: 3 },
+      { id: 'dot', glyph: '●', color: 'rgba(248,113,113,.9)', min: 5, max: 10, weight: 3 },
+      { id: 'trumpet', glyph: '🎺', color: '', min: 18, max: 32, weight: 1 },
+      { id: 'party', glyph: '🎉', color: '', min: 22, max: 40, weight: 1 }
     ],
     personalizado: [
-      { id: 'star', glyph: '★', color: 'rgba(255,214,102,.9)', min: 6, max: 12, weight: 3 },
-      { id: 'spark', glyph: '✨', color: '', min: 9, max: 15, weight: 2 },
-      { id: 'dot', glyph: '●', color: 'rgba(34,211,238,.8)', min: 4, max: 8, weight: 2 }
+      { id: 'star', glyph: '⭐', color: '', min: 10, max: 20, weight: 3 },
+      { id: 'spark', glyph: '✨', color: '', min: 12, max: 22, weight: 2 },
+      { id: 'dot', glyph: '●', color: 'rgba(34,211,238,.85)', min: 5, max: 10, weight: 2 }
     ]
   };
 
@@ -749,7 +766,6 @@
     var intensity = Math.min(10, Math.max(1, Number(c.fallIntensity) || 5));
     var reduced = reducedMotion();
     fall.reduced = reduced;
-    if (reduced) intensity = Math.min(intensity, 3);
     var ids = (c.fallItems && c.fallItems[cel]) || null;
     startFall(cel, speed, intensity, ids);
   }

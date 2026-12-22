@@ -3527,12 +3527,12 @@
     });
   }
   const FESTIVE_ELEMENTS = {
-    navidad: [{ id: 'snow', label: 'Copos de nieve' }, { id: 'star', label: 'Estrellas' }, { id: 'bell', label: 'Campanas' }, { id: 'gift', label: 'Regalos' }, { id: 'ball', label: 'Adornos' }],
-    anonuevo: [{ id: 'spark', label: 'Destellos' }, { id: 'star', label: 'Estrellas' }, { id: 'dot', label: 'Puntos' }, { id: 'glass', label: 'Brindis' }],
-    sanvalentin: [{ id: 'heart', label: 'Corazones' }, { id: 'heart2', label: 'Corazón doble' }, { id: 'spark', label: 'Destellos' }],
-    halloween: [{ id: 'pumpkin', label: 'Calabazas' }, { id: 'bat', label: 'Murciélagos' }, { id: 'spider', label: 'Arañas' }, { id: 'star', label: 'Estrellas' }],
-    pascua: [{ id: 'egg', label: 'Huevos' }, { id: 'flower', label: 'Flores' }, { id: 'leaf', label: 'Hojas' }],
-    fiestaspatrias: [{ id: 'star', label: 'Estrellas' }, { id: 'dot', label: 'Puntos' }, { id: 'spark', label: 'Destellos' }]
+    navidad: [{ id: 'tree', label: 'Árboles' }, { id: 'snowman', label: 'Muñecos de nieve' }, { id: 'santa', label: 'Papá Noel' }, { id: 'gift', label: 'Regalos' }, { id: 'bell', label: 'Campanas' }, { id: 'candy', label: 'Dulces' }, { id: 'bow', label: 'Lazos' }, { id: 'star', label: 'Estrellas' }, { id: 'snow', label: 'Copos de nieve' }, { id: 'sock', label: 'Calcetines' }, { id: 'deer', label: 'Renos' }, { id: 'cookie', label: 'Galletas' }],
+    anonuevo: [{ id: 'party', label: 'Fiestas' }, { id: 'confetti', label: 'Confeti' }, { id: 'glass', label: 'Brindis' }, { id: 'spark', label: 'Destellos' }, { id: 'star', label: 'Estrellas' }, { id: 'dot', label: 'Puntos' }],
+    sanvalentin: [{ id: 'heart', label: 'Corazones' }, { id: 'heart2', label: 'Corazones rojos' }, { id: 'love', label: 'Flechas' }, { id: 'rose', label: 'Rosas' }, { id: 'spark', label: 'Destellos' }],
+    halloween: [{ id: 'pumpkin', label: 'Calabazas' }, { id: 'bat', label: 'Murciélagos' }, { id: 'ghost', label: 'Fantasmas' }, { id: 'spider', label: 'Arañas' }, { id: 'web', label: 'Telarañas' }, { id: 'candy', label: 'Dulces' }, { id: 'star', label: 'Estrellas' }],
+    pascua: [{ id: 'chick', label: 'Pollitos' }, { id: 'egg', label: 'Huevos' }, { id: 'flower', label: 'Flores' }, { id: 'tulip', label: 'Tulipanes' }, { id: 'butterfly', label: 'Mariposas' }],
+    fiestaspatrias: [{ id: 'star', label: 'Estrellas' }, { id: 'dot', label: 'Puntos' }, { id: 'trumpet', label: 'Trompetas' }, { id: 'party', label: 'Fiestas' }]
   };
   async function adminFestiveTab(host) {
     const events = await CLOUD.listFestive();
