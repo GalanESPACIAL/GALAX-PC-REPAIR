@@ -237,7 +237,7 @@ function parseQ(text) {
     [/monitor|pantalla/, 'monitores'],
     [/audifono|auricular|headphones|headset/, 'accesorios'],
     [/teclado|tecldo|mouse|raton|perifer/, 'perifericos'],
-    [/ssd|ram|memoria|procesador|gpu|componente|tarjeta grafica|placa de video|tarjeta de video/, 'componentes'],
+    [/\bssd\b|\bram\b|memoria|procesador|\bgpu\b|componente|tarjeta grafica|placa de video|tarjeta de video/, 'componentes'],
     [/router|wifi/, 'redes']
   ];
   let bestIdx = Infinity;
@@ -353,7 +353,7 @@ function parseSort(t) {
 }
 
 function meaningfulTokens(q) {
-  return (q.tokens || []).filter((w) => NUM_WORDS[w] == null && !/^(caros?|caras?|costosos?|costosas?|economicos?|economicas?|baratos?|baratas?|tienda|mas|menos|solo|solamente|unicamente|ahora|vez|esta|este|opcion|opciones|alternativa|alternativas|producto|productos|resultado|resultados|modelo|modelos|equipo|equipos|muestrame|muestra|muestrenme|ensename|dame|presentame|aumenta|incrementa|sube|amplia|reduce|reducir|dejalo|bajalo|llevalo|pasa)$/.test(w));
+  return (q.tokens || []).filter((w) => NUM_WORDS[w] == null && !/^(caros?|caras?|costosos?|costosas?|economicos?|economicas?|baratos?|baratas?|tienda|mas|menos|solo|solamente|unicamente|ahora|vez|esta|este|opcion|opciones|alternativa|alternativas|otra|otras|otro|otros|producto|productos|resultado|resultados|modelo|modelos|equipo|equipos|muestrame|muestra|muestrenme|ensename|dame|presentame|aumenta|incrementa|sube|amplia|reduce|reducir|dejalo|bajalo|llevalo|pasa)$/.test(w));
 }
 
 function searchCatalog(q, count, sort, exclude) {
