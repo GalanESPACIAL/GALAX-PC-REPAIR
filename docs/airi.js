@@ -227,9 +227,10 @@ function parseQ(text) {
   if (/portatil/.test(t)) addTok('laptop');
   if (/tarjeta grafica|placa de video|tarjeta de video/.test(t)) addTok('rtx', 'geforce', 'radeon', 'gpu');
   if (/economic|barat/.test(t)) q.cheap = true;
-  if (/tecl/.test(t)) addTok('teclado');
-  if (/audif|auricul/.test(t)) addTok('audifono');
-  if (/mous|raton/.test(t)) addTok('mouse');
+  if (/tecl/.test(t)) { addTok('teclado'); q.noun = 'teclado'; }
+  if (/audif|auricul/.test(t)) { addTok('audifono', 'auricular'); q.noun = 'auricular'; }
+  if (/mous|raton/.test(t)) { addTok('mouse'); q.noun = q.noun || 'mouse'; }
+  if (/monitor|pantalla/.test(t)) q.noun = q.noun || 'monitor';
   const catCandidates = [
     [/laptop|portatil|notebook/, 'laptops'],
     [/desktop|computadora|pc de escritorio|torre|mini pc/, 'computadoras'],
@@ -292,6 +293,7 @@ function scoreProduct(p, q) {
     else if (fuzzyHit(t, hayWords)) s += t.length >= 8 ? 2 : 1;
     if (nameHay.includes(t)) s += 4;
   }
+  if (q.noun && nameHay.includes(q.noun)) s += 10;
   if (q.cheap && p.price != null) {
     if (p.price <= 2000) s += 8;
     else if (p.price <= 3500) s += 4;

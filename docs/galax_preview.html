@@ -314,7 +314,7 @@
   window.__galaxLoadAiri = function () {
     if (window.GALAX_AIRI) return Promise.resolve(window.GALAX_AIRI);
     if (!loading) {
-      loading = import('./airi.js?v=20261218f').then(function () {
+      loading = import('./airi.js?v=20261218g').then(function () {
         return window.GALAX_AIRI || null;
       }).catch(function () { return null; });
     }
@@ -450,6 +450,7 @@ if ('serviceWorker' in navigator) {
 <script src="block-inspect.js"></script>
 </body>
 </html>
+
 
 
 
