@@ -234,7 +234,8 @@ function parseQ(text) {
     [/laptop|portatil|notebook/, 'laptops'],
     [/desktop|computadora|pc de escritorio|torre|mini pc/, 'computadoras'],
     [/monitor|pantalla/, 'monitores'],
-    [/teclado|tecldo|mouse|raton|perifer|audifono|auricular|headphones|headset/, 'perifericos'],
+    [/audifono|auricular|headphones|headset/, 'accesorios'],
+    [/teclado|tecldo|mouse|raton|perifer/, 'perifericos'],
     [/ssd|ram|memoria|procesador|gpu|componente|tarjeta grafica|placa de video|tarjeta de video/, 'componentes'],
     [/router|wifi/, 'redes']
   ];
@@ -285,9 +286,11 @@ function scoreProduct(p, q) {
   const hay = norm([p.name, p.model, p.brand, p.code, p.category, p.categoryName, p.description, p.specText].join(' '));
   const hayWords = hay.split(/\W+/).filter((w) => w.length > 2);
   let s = 0;
+  const nameHay = norm([p.name, p.model, p.brand].join(' '));
   for (const t of q.tokens) {
     if (hay.includes(t)) s += t.length >= 5 ? 3 : t.length >= 3 ? 2 : 1;
     else if (fuzzyHit(t, hayWords)) s += t.length >= 8 ? 2 : 1;
+    if (nameHay.includes(t)) s += 4;
   }
   if (q.cheap && p.price != null) {
     if (p.price <= 2000) s += 8;
