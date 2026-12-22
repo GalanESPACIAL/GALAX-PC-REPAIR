@@ -1218,6 +1218,12 @@
     const meta = catalogMeta();
     const cats = state.categories;
     const featured = featuredProducts(8);
+    const gamingList = state.products.filter((p) => p.published && p.stock > 0 && productGpuDedicated(p)).sort((a, b) => (b.price || 0) - (a.price || 0)).slice(0, 8);
+    const gamingHero = gamingList[0] || null;
+    const gamingMin = gamingList.length ? Math.min.apply(null, gamingList.map((p) => p.price).filter((n) => n != null)) : null;
+    const studyList = state.products.filter((p) => p.published && p.stock > 0 && p.category === 'laptops' && p.price != null && p.price <= 3500).sort((a, b) => a.price - b.price);
+    const studyHero = studyList[0] || null;
+    const bannerImg = (p) => p ? '<img src="' + attr(productImage(p)) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + attr(imageFallback(p)) + '\'">' : '';
     const realPhotos = state.products.filter((p) => p.imageKind === 'foto').slice(0, 4);
     const showcaseRaw = state.catalog && state.catalog.showcase && state.catalog.showcase[0];
     const services = (state.content.services || []).slice(0, 6);
@@ -1271,8 +1277,13 @@
       '</div></div></div>' +
       '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Catálogo real</span><h2>Compra por categoría</h2><p>' + meta.productCount + ' productos publicados con precio y stock registrados. Cada tarjeta muestra su fotografía principal.</p></div><a class="gx-link-more" href="#/catalogo">Ver todo el catálogo ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
         '<div class="gx-category-grid">' + cats.map((c) => '<a class="gx-cat-card" href="#/catalogo?cat=' + encodeURIComponent(c.slug) + '"><span class="gx-cat-count">' + c.count + '</span><span class="icon-wrap">' + icon(categoryIcon(c.slug)) + '</span><h3>' + esc(c.name) + '</h3><p>' + esc(c.blurb || 'Productos de la categoría ' + c.name) + '</p></a>').join('') + '</div></div></section>' +
+      ((gamingHero || studyHero) ? '<section class="gx-section-tight"><div class="container"><div class="gx-promo-banners">' +
+        (gamingHero ? '<article class="gx-promo-banner gx-promo-gaming"><div class="gx-promo-copy"><span class="gx-promo-eyebrow">GALAX GAMING</span><h2>GAMING</h2><p>Laptops | Desktop | Monitores | Componentes | Periféricos</p><a class="btn btn-primary gx-promo-cta" href="#/catalogo?use=gaming&gpu=dedicada">Ver gaming</a></div><div class="gx-promo-media">' + bannerImg(gamingHero) + '<span class="gx-promo-badge">GPU dedicada' + (gamingMin != null ? '<small>desde ' + money(gamingMin) + '</small>' : '') + '</span></div></article>' : '') +
+        (studyHero ? '<article class="gx-promo-banner gx-promo-study"><div class="gx-promo-copy"><span class="gx-promo-eyebrow">PARA CLASES Y TRABAJO</span><h2>ESTUDIO</h2><p>Laptops económicas | Rendimiento para el día a día | Lista para clases y oficina</p><a class="btn btn-primary gx-promo-cta" href="#/catalogo?use=study">Ver estudio</a></div><div class="gx-promo-media">' + bannerImg(studyHero) + '<span class="gx-promo-badge">Desde<small>' + money(studyHero.price) + '</small></span></div></article>' : '') +
+        '</div></div></section>' : '') +
       '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Selección del catálogo</span><h2>Productos destacados</h2><p>Precios y stock tomados del inventario real. Todas las tarjetas muestran la etiqueta Foto real.</p></div><a class="gx-link-more" href="#/catalogo?sort=relevance">Explorar más ' + icon('arrowRight', 'icon-sm') + '</a></div>' +
         productGrid(featured, '') + '</div></section>' +
+      (gamingList.length ? '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Carrusel gaming</span><h2 class="gx-display-title">Gaming destacado</h2><p>Equipos con GPU dedicada del catálogo real, de mayor a menor precio.</p></div><div class="gx-rail-nav"><button type="button" data-rail-prev aria-label="Anterior">' + icon('chevronLeft') + '</button><button type="button" data-rail-next aria-label="Siguiente">' + icon('chevronRight') + '</button></div></div><div class="gx-rail-track" data-rail-track tabindex="0" aria-label="Productos gaming destacados">' + gamingList.map(productCard).join('') + '</div></div></section>' : '') +
       (realPhotos.length ? '<section class="gx-section gx-section-band"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Material real</span><h2>Productos con foto real</h2><p>Todos los productos del catálogo muestran la etiqueta <strong>Foto real</strong> en su tarjeta.</p></div></div>' + productGrid(realPhotos, '') + '</div></section>' : '') +
       (showcase ? '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Monitor destacado</span><h2>' + esc(showcase.name) + '</h2><p>' + esc(showcase.description) + '</p></div><button type="button" class="btn btn-soft btn-sm" data-open-product="MON-003">' + icon('camera', 'icon-sm') + 'Ver ficha</button></div>' +
         '<div class="gx-showcase-grid"><article class="gx-showcase-card"><div class="gx-showcase-media"><img src="' + attr(showcase.images[0] || '') + '" alt="' + attr(showcase.name) + '" loading="lazy" width="600" height="400"><div class="gx-media-badges"><span class="gx-media-btn">' + icon('camera') + '<span>' + showcase.images.length + '</span></span>' + (showcase.video ? '<span class="gx-media-btn gx-video-btn">' + icon('video') + '<span>Video</span></span>' : '') + '</div></div><div class="gx-showcase-body"><h3>' + esc(showcase.name) + '</h3><p>' + esc(showcase.brand || 'Samsung') + ' · ' + esc((showcase.specs || []).join(' · ')) + '</p><div class="gx-price-row"><div class="price"><small>Precio</small><strong>' + money(showcaseProduct ? showcaseProduct.price : 499) + '</strong></div><span class="gx-stock">' + esc(showcaseProduct ? stockInfo(showcaseProduct).text : 'Stock: 5') + '</span></div><div class="gx-showcase-actions"><button type="button" class="btn btn-primary btn-sm" data-add="MON-003">' + icon('cart', 'icon-sm') + 'Añadir</button><button type="button" class="btn btn-ghost btn-sm" data-open-product="MON-003">Ver ficha</button></div></div></article></div></div></section>' : '') +
@@ -1282,8 +1293,22 @@
       '<section class="gx-section gx-section-band"><div class="container"><div class="gx-contact-grid"><div><span class="eyebrow">Identidad y taller</span><h2 style="font-size:clamp(1.5rem,2.6vw,2.2rem);margin:6px 0 8px">' + esc((state.content.about && state.content.about.title) || home.aboutTitle) + '</h2><p class="gx-muted" style="font-size:.86rem;line-height:1.7">' + esc(home.aboutText || '') + '</p><div class="gx-flex gx-wrap" style="margin-top:14px"><a class="btn btn-primary btn-sm" href="#/acerca">Acerca de GALAX</a><a class="btn btn-ghost btn-sm" href="#/contacto">Contacto y horarios</a></div></div><div class="gx-showcase-card"><div class="gx-showcase-media"><img src="' + attr(aboutImage) + '" alt="Tienda y taller GALAX PC REPAIR" loading="lazy" width="600" height="400"></div></div></div></div></section>' +
       '<section class="gx-section"><div class="container"><div class="gx-section-head"><div><span class="eyebrow">Antes de comprar</span><h2>Preguntas frecuentes</h2><p>Respuestas basadas en la operación real del proyecto y en las políticas publicadas.</p></div><a class="gx-link-more" href="#/soporte">Centro de soporte ' + icon('arrowRight', 'icon-sm') + '</a></div><div class="gx-faq-list">' + faq.map((f) => '<details class="gx-faq-item"><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>').join('') + '</div></div></section>' +
       '<section class="gx-section gx-section-band"><div class="container" style="text-align:center"><span class="eyebrow">Siguiente paso</span><h2 style="font-size:clamp(1.5rem,3vw,2.4rem);margin:8px 0">¿Listo para tu próximo equipo?</h2><p class="gx-muted" style="max-width:640px;margin:0 auto 16px">Explora el catálogo real, guarda tus favoritos y consulta stock. Si necesitas una cotización o servicio técnico, usa el grupo oficial de WhatsApp.</p><div class="gx-flex gx-center gx-wrap"><a class="btn btn-primary btn-lg" href="#/catalogo">' + icon('grid', 'icon-sm') + 'Explorar catálogo</a><a class="btn btn-ghost btn-lg" href="' + attr(WA_GROUP) + '" target="_blank" rel="noopener">' + icon('whatsapp', 'icon-sm') + 'Grupo oficial</a></div></div></section>',
-      initAds
+      function () { initAds(); initPromoRails(); }
     );
+  }
+
+  function initPromoRails() {
+    $$('[data-rail-next], [data-rail-prev]').forEach((btn) => {
+      if (btn.dataset.railBound) return;
+      btn.dataset.railBound = '1';
+      btn.addEventListener('click', function () {
+        const section = btn.closest('section');
+        const track = section ? section.querySelector('[data-rail-track]') : null;
+        if (!track) return;
+        const dir = btn.hasAttribute('data-rail-next') ? 1 : -1;
+        track.scrollBy({ left: dir * Math.min(track.clientWidth * 0.8, 640), behavior: 'smooth' });
+      });
+    });
   }
 
   function marqueeItems() {
